@@ -91,12 +91,12 @@ export function ToolsList() {
  *  the work, pointing down to the full list rather than repeating it. */
 export function InTheWorksTeaser() {
   return (
-    <p style={{ marginTop: "0.4em", maxWidth: "56ch" }}>
+    <p className="subnote">
       <Editable id="inTheWorks.teaser" as="span">
-        Recent projects, including international touring and festival work, are
-        still being documented.
+        Still being documented: 2026 visuals for a world tour and two Asia tours,
+        festival stages, a temple performance in Tokyo, and workshops.
       </Editable>{" "}
-      <a href="#in-the-works">See in the works ↓</a>
+      <a href="#in-the-works">in the works ↓</a>
     </p>
   );
 }

@@ -761,6 +761,21 @@ html::-webkit-scrollbar {
   font-size: 12px;
   color: var(--soft);
 }
+/* Small grey line under a section label, e.g. the in-the-works pointer under
+   selected works: reads as a subtitle, not as body copy or a heading. */
+.subnote {
+  font-family: var(--font-data);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--soft);
+  max-width: 60ch;
+  margin-top: 0.35em;
+}
+.subnote a,
+.subnote a:visited {
+  color: inherit;
+  text-decoration: underline;
+}
 
 /* ---------------------------------------------------------------------------
    LEFT COLUMN + RIGHT PREVIEW ZONE — screenwalks immediacy
