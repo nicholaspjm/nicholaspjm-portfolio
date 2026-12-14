@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { site } from "@/content/site";
+import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
 import { getListedProjects } from "@/lib/projects";
 import {
@@ -19,8 +21,8 @@ export const metadata: Metadata = {
       "Curriculum vitae for Nicholas Marriott: installations, festival and live-visual commissions, awards, press, teaching and education.",
     path: "/cv/",
   }),
-  // The live page only says "Coming soon" (the sheet renders in dev only), so
-  // keep it out of the index until it does. Drop this, and add /cv/ back to
+  // The live page only carries a holding note (the sheet renders in dev only),
+  // so keep it out of the index until it does. Drop this, and add /cv/ back to
   // sitemap.ts, when the CV goes live.
   robots: { index: false, follow: true },
 };
@@ -90,15 +92,19 @@ export default function CVPage() {
       {process.env.NODE_ENV === "development" ? (
         <>
           <p className="foot" style={{ color: "#c00" }}>
-            [localhost only: the live site shows "coming soon" here]
+            [localhost only: the live site shows a holding note here]
           </p>
           <CVSheet rows={rows} />
         </>
       ) : (
-        <p style={{ marginTop: "1.2em" }}>
-          <Editable id="cv.comingSoon" as="span">
-            Coming soon.
-          </Editable>
+        <p style={{ marginTop: "1.2em", maxWidth: "56ch" }}>
+          <Editable id="cv.inProgress" as="span">
+            The full CV is still being put together.
+          </Editable>{" "}
+          In the meantime every project is in the{" "}
+          <Link href="/work">list view</Link>, and performances, teaching and
+          press are on the <Link href="/">index</Link>. Last updated{" "}
+          {lastUpdated}.
         </p>
       )}
 

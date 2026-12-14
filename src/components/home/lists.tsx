@@ -1,6 +1,7 @@
 import { site } from "@/content/site";
 import { performances, awards, press, teaching, education } from "@/content/cv";
 import { tools } from "@/content/tools";
+import { inTheWorks, lastUpdated } from "@/content/in-the-works";
 import * as media from "@/content/project-images";
 import { Editable } from "@/components/ui/editable";
 import { ImageRow } from "@/components/ui/image-row";
@@ -84,6 +85,34 @@ export function ToolsList() {
 }
 
 /** Teaching intro + rows from content/cv.csv (teaching section). */
+/** Work that has happened but has no page yet, with the date the site last
+ *  changed, so a visitor can tell the list is current rather than stale. */
+export function InTheWorksList() {
+  return (
+    <>
+      <p style={{ marginTop: "0.4em", maxWidth: "56ch" }}>
+        <Editable id="inTheWorks.intro" as="span">
+          Recent work still being written up for the site.
+        </Editable>{" "}
+        Last updated {lastUpdated}.
+      </p>
+      <ul className="perf-list">
+        {inTheWorks.map((w) => (
+          <li key={w.title}>
+            <i>{w.title}</i>
+            {w.detail && (
+              <>
+                <br />
+                {w.detail}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function TeachingList() {
   return (
     <>

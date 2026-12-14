@@ -6,6 +6,7 @@ import Link from "next/link";
 import { NavButton } from "@/components/ui/nav-button";
 import { Editable } from "@/components/ui/editable";
 import { editableText } from "@/content/editable-text";
+import { inTheWorks, lastUpdated } from "@/content/in-the-works";
 
 export interface WorkItem {
   slug: string;
@@ -170,6 +171,11 @@ export function WorkIndex({ projects }: { projects: WorkItem[] }) {
             {g.label}
           </NavButton>
         ))}
+      </p>
+
+      <p className="foot" style={{ color: "var(--soft)" }}>
+        Last updated {lastUpdated}. Still being written up:{" "}
+        {inTheWorks.map((w) => w.title).join(", ")}.
       </p>
 
       {/* Prerender ships the complete newest-first list as the fallback; the

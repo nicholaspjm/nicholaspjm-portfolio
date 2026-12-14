@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
+import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
 import { NavButton } from "@/components/ui/nav-button";
 import { NoiseRule } from "@/components/ui/noise";
@@ -72,13 +73,7 @@ export default function InfoPage() {
       </p>
 
       <p className="foot" style={{ marginTop: "0.8em" }}>
-        Last updated{" "}
-        {new Date().toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
-        . &copy; {new Date().getFullYear()} Nicholas Marriott, Naarm /
+        Last updated {lastUpdated}. &copy; {new Date().getFullYear()} Nicholas Marriott, Naarm /
         Melbourne.
       </p>
     </>

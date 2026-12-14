@@ -3,6 +3,7 @@ import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 import { getListedProjects, getProjectBySlug } from "@/lib/projects";
 import { selectedWorks } from "@/content/selected";
+import { lastUpdated } from "@/content/in-the-works";
 import { editableText } from "@/content/editable-text";
 import type { Project } from "@/types/content";
 import { NavButton } from "@/components/ui/nav-button";
@@ -18,6 +19,7 @@ import {
 } from "@/components/home/blocks";
 import {
   PerfList,
+  InTheWorksList,
   ToolsList,
   TeachingList,
   AwardsPressList,
@@ -203,6 +205,16 @@ export default function Home() {
 
       <NoiseRule />
 
+      {/* IN THE WORKS: done but not yet written up ------------------------ */}
+      <p id="in-the-works">
+        <Editable id="label.inTheWorks" as="span" className="extra">
+          in the works
+        </Editable>
+      </p>
+      <InTheWorksList />
+
+      <NoiseRule />
+
       {/* TOOLS: each row clickable to its repo --------------------------- */}
       <p id="tools">
         <Editable id="label.tools" as="span" className="extra">
@@ -255,13 +267,7 @@ export default function Home() {
 
       {/* FOOTER ---------------------------------------------------------------- */}
       <p className="foot">
-        Last updated{" "}
-        {new Date().toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
-        . For commissions, collaborations, and press, contact{" "}
+        Last updated {lastUpdated}. For commissions, collaborations, and press, contact{" "}
         <a href={`mailto:${site.email}`}>{site.email}</a>. &copy;{" "}
         {new Date().getFullYear()} Nicholas Marriott, Naarm / Melbourne.
       </p>
