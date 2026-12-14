@@ -11,10 +11,12 @@ export interface InTheWorksEntry {
 }
 
 export const inTheWorks: InTheWorksEntry[] = [
-  { title: "System Error", detail: "Platform, July 2026." },
-  { title: "Nabii tour" },
-  { title: "Fetle Nū" },
+  { title: "Avenged Sevenfold world tour", detail: "Visuals for “See You Later”, including Rock in Rio." },
+  { title: "Nabii Asia tour" },
+  { title: "Thread Asia tour" },
+  { title: "Nū", detail: "Meredith Music Festival, and opening for Saul Williams at RISING." },
   { title: "A3 Festival 2026" },
+  { title: "System Error", detail: "Platform, July 2026." },
 ];
 
 /** The deploy date as prose, e.g. "14 December 2026". BUILD_DATE is rewritten
