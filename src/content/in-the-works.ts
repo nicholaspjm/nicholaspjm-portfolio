@@ -21,9 +21,6 @@ export const inTheWorks: InTheWorksEntry[] = [
   { title: "TouchDesigner workshops", detail: "With Touch Collective and Platform, including Asian Heritage Week and Sydney." },
 ];
 
-/** How many titles the line near the top of the index names before "and N more". */
-export const TEASER_COUNT = 3;
-
 /** The deploy date as prose, e.g. "14 December 2026". BUILD_DATE is rewritten
  *  on every build, so this is when the live site last changed. */
 export const lastUpdated = new Date(`${BUILD_DATE}T00:00:00`).toLocaleDateString(
