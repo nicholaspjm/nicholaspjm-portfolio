@@ -1,7 +1,7 @@
 import { site } from "@/content/site";
 import { performances, awards, press, teaching, education } from "@/content/cv";
 import { tools } from "@/content/tools";
-import { inTheWorks, lastUpdated } from "@/content/in-the-works";
+import { inTheWorks, lastUpdated, TEASER_COUNT } from "@/content/in-the-works";
 import * as media from "@/content/project-images";
 import { Editable } from "@/components/ui/editable";
 import { ImageRow } from "@/components/ui/image-row";
@@ -87,6 +87,23 @@ export function ToolsList() {
 /** Teaching intro + rows from content/cv.csv (teaching section). */
 /** Work that has happened but has no page yet, with the date the site last
  *  changed, so a visitor can tell the list is current rather than stale. */
+/** One line under "selected works" so the unposted work is noticed before the
+ *  scroll, pointing down to the full list. */
+export function InTheWorksTeaser() {
+  const shown = inTheWorks.slice(0, TEASER_COUNT).map((w) => w.title);
+  const rest = inTheWorks.length - shown.length;
+  return (
+    <p style={{ marginTop: "0.4em", maxWidth: "56ch" }}>
+      <Editable id="inTheWorks.teaser" as="span">
+        Not posted yet:
+      </Editable>{" "}
+      {shown.join(", ")}
+      {rest > 0 ? ` and ${rest} more` : ""}.{" "}
+      <a href="#in-the-works">in the works ↓</a>
+    </p>
+  );
+}
+
 export function InTheWorksList() {
   return (
     <>

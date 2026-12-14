@@ -20,6 +20,7 @@ import {
 import {
   PerfList,
   InTheWorksList,
+  InTheWorksTeaser,
   ToolsList,
   TeachingList,
   AwardsPressList,
@@ -132,6 +133,7 @@ export default function Home() {
           selected works
         </Editable>
       </p>
+      <InTheWorksTeaser />
       <SectionArrange sectionKey="selected" items={arrItems(selectedBase)} />
       {selected.map((p, i) => (
         <ProjectBlock
@@ -206,7 +208,7 @@ export default function Home() {
       <NoiseRule />
 
       {/* IN THE WORKS: done but not yet written up ------------------------ */}
-      <p id="in-the-works">
+      <p id="in-the-works" style={{ scrollMarginTop: "2em" }}>
         <Editable id="label.inTheWorks" as="span" className="extra">
           in the works
         </Editable>
