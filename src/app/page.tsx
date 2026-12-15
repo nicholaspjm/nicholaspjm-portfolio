@@ -118,29 +118,7 @@ export default function Home() {
         </a>
       </p>
 
-      <div className="spacer-v" aria-hidden />
-
-      {/* NOW ------------------------------------------------------------- */}
-      <p className="atm-mark">
-        now
-      </p>
-      <Editable
-        id="now.statement"
-        as="p"
-        style={{ marginTop: "0.4em", maxWidth: "52ch" }}
-      >
-        Seeking experimentation and collaborative artistic exploration through
-        the use of real-time technology.
-      </Editable>
-
-      <p className="callout" style={{ marginTop: "1.2em" }}>
-        <Editable id="availability" as="span">
-          Available for commissions, collaborations, teaching, and speaking.
-        </Editable>{" "}
-        Enquiries: <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
-
-      <div className="spacer-v" aria-hidden />
+      <div className="spacer-v spacer-short" aria-hidden />
 
       {/* SELECTED WORKS: curated, hand-ordered highlights ---------------- */}
       <p style={{ marginTop: "1.4em" }}>
@@ -159,6 +137,27 @@ export default function Home() {
         />
       ))}
       <SeeMore label="see all work" />
+
+      {/* NOW ------------------------------------------------------------- */}
+      <p className="atm-mark" style={{ marginTop: "2.4em" }}>
+        now
+      </p>
+      <Editable
+        id="now.statement"
+        as="p"
+        style={{ marginTop: "0.4em", maxWidth: "52ch" }}
+      >
+        Seeking experimentation and collaborative artistic exploration through
+        the use of real-time technology.
+      </Editable>
+
+      <p className="callout" style={{ marginTop: "1.2em" }}>
+        <Editable id="availability" as="span">
+          Available for commissions, collaborations, teaching, and speaking.
+        </Editable>{" "}
+        Enquiries: <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+
 
       <NoiseRule />
 
@@ -198,6 +197,7 @@ export default function Home() {
         Count, Mach1, 1800Play, TOPIA, Ode, and Order Up.
       </SectionFoot>
       <SeeMore href="/work?section=installation" label="see all installation & performance" />
+      <SeeMore href="/log" label="full gig log, including the small ones" />
 
       <NoiseRule char="/" />
 

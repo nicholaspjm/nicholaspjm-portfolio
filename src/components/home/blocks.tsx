@@ -92,15 +92,36 @@ export function ProjectBlock({
   /** First entry on the page: load its strip eagerly. */
   eager?: boolean;
 }) {
+  const sel = context === "selected";
+  // Selected works get the fuller treatment: the longer write-up, the work's
+  // own links beside it, and a date / place line under the pictures.
+  const actions = sel
+    ? [...(p.link ? [p.link] : []), ...(p.links ?? [])]
+    : [];
+  const place = (p.credits ?? []).find((c) => !/^client:/i.test(c));
+  const caption = sel ? [p.date ?? p.year, place].filter(Boolean).join(" · ") : "";
   return (
     <>
       <ProjectEntry
         slug={p.slug}
         title={p.title}
-        summary={p.summary}
+        summary={sel && p.writeup ? p.writeup : p.summary}
+        summaryId={sel && p.writeup ? `work.${p.slug}.writeup` : undefined}
         feature={feature}
         prev={prev(p)}
       />
+      {actions.length > 0 && (
+        <p className="entry-actions">
+          {actions.map((l, i) => (
+            <span key={l.href}>
+              {i > 0 && " · "}
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label.toLowerCase()} ↗
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
       {showImages && p.images && p.images.length > 0 && (
         <ImageRow
           images={p.images}
@@ -114,6 +135,7 @@ export function ProjectBlock({
           eager={eager}
         />
       )}
+      {caption && <p className="row-caption">{caption}</p>}
     </>
   );
 }

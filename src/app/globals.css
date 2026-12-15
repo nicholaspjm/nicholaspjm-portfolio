@@ -2323,3 +2323,46 @@ html[data-dataface="unified"] {
   flex-wrap: wrap;
   margin-top: 2.4em;
 }
+
+/* Preview: shorter gap at the top once "now" moves below selected works. */
+.spacer-v.spacer-short { height: 2.2em; }
+
+/* Selected works: the work's own links beside the write-up, and a date /
+   place line under the pictures. */
+.entry-actions {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--soft);
+  margin: 0.25em 0 0.5em;
+}
+.entry-actions a,
+.entry-actions a:visited { color: inherit; text-decoration: underline; }
+.row-caption {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--soft);
+  text-transform: uppercase;
+  margin: 0.35em 0 1.8em;
+}
+
+/* Gig log: date / what / kind columns, grouped by year. */
+.log-year { margin-top: 1.6em; }
+.log-list { list-style: none; padding: 0; margin: 0.4em 0 0; }
+.log-list li {
+  display: grid;
+  grid-template-columns: 5.5em 1fr auto;
+  gap: 0.8em;
+  padding: 0.15em 0;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.log-date, .log-kind {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--soft);
+  padding-top: 0.2em;
+}
+.log-where { color: var(--soft); }
+@media (max-width: 560px) {
+  .log-list li { grid-template-columns: 4.5em 1fr; }
+  .log-kind { display: none; }
+}

@@ -8,6 +8,8 @@ export const project: Project = {
   date: "2026",
   credits: ["Series term coined by Gabriella Brown for It's Nice That"],
   weight: 0.7,
+  writeup:
+    "Australian landscapes meet real-time growth systems (DLA, Physarum). The term was coined by Gabriella Brown for It's Nice That.",
   summary:
     "A recent series spanning multiple practices, where Australian landscapes meet real-time biomimicry (DLA, Physarum). A term coined by Gabriella Brown for It's Nice That.",
   role: "Featured artist",

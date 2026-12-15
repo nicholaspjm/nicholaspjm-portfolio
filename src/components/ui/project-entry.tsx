@@ -18,12 +18,15 @@ export function ProjectEntry({
   summary,
   feature = false,
   prev,
+  summaryId,
 }: {
   slug: string;
   title: string;
   summary: string;
   feature?: boolean;
   prev: string;
+  /** Editable key for the text under the title; defaults to the summary. */
+  summaryId?: string;
 }) {
   const editMode = useSyncExternalStore(subscribe, getEditMode, () => false);
   const cls = feature ? "entry feature" : "entry";
@@ -34,7 +37,7 @@ export function ProjectEntry({
         {title}
       </Editable>
       <br />
-      <Editable id={`work.${slug}.summary`} as="span">
+      <Editable id={summaryId ?? `work.${slug}.summary`} as="span">
         {summary}
       </Editable>
     </>
