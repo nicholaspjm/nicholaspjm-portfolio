@@ -131,6 +131,9 @@ export interface Project {
   blocks: Block[];
   /** Hidden from the index but reachable by URL. */
   unlisted?: boolean;
+  /** Longer paragraph used under selected works on the index: what it was,
+   *  who it was with, and where it was seen. Falls back to `summary`. */
+  writeup?: string;
 }
 
 export interface SiteInfo {

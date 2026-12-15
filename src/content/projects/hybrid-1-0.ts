@@ -10,6 +10,8 @@ export const project: Project = {
   date: "2025, Naarm / Melbourne",
   credits: ["Presented in Hybrid 1.0, a Platform Presents group exhibition", "640 LEDs, acrylic, aluminium, steel wire"],
   weight: 0.75,
+  writeup:
+    "A live audiovisual installation of 640 LEDs in acrylic, aluminium and steel wire, presented in Hybrid 1.0, a Platform Presents group exhibition in Naarm / Melbourne. Concept and visual design.",
   summary:
     "Live audiovisual installation, presented in the Platform Presents group exhibition, Naarm / Melbourne.",
   role: "Concept, visual design",

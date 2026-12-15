@@ -27,6 +27,8 @@ export const project: Project = {
   date: "April 2026",
   credits: ["Client: The xx", "Presented at Coachella, main stage", "Festival tour visual design"],
   weight: 1,
+  writeup:
+    "Audio-reactive TouchDesigner visual design for The xx's 2026 festival run, including the Coachella main stage in April. Built in collaboration with MTLA Studio, Axonbody and Forms.",
   summary:
     "Audio-reactive TouchDesigner visual design for The xx's 2026 festival tour, including Coachella Main Stage.",
   role: "Visual design",

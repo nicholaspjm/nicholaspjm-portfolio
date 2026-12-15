@@ -8,6 +8,8 @@ export const project: Project = {
   date: "2026",
   credits: ["Series term coined by Gabriella Brown for It's Nice That"],
   weight: 0.7,
+  writeup:
+    "A series spanning several practices, where Australian landscapes meet real-time biomimicry: diffusion-limited aggregation and Physarum growth systems. The term was coined by Gabriella Brown for It's Nice That, in a feature naming the work among the designers defining the aesthetic in Naarm.",
   summary:
     "A recent series spanning multiple practices, where Australian landscapes meet real-time biomimicry (DLA, Physarum). A term coined by Gabriella Brown for It's Nice That.",
   role: "Featured artist",
