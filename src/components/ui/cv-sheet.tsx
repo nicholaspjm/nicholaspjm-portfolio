@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Editable } from "@/components/ui/editable";
 
 export interface CVRow {
@@ -8,6 +9,8 @@ export interface CVRow {
   type: string;
   title: string;
   detail: string;
+  /** Optional link for the title cell: a project page or an external URL. */
+  href?: string;
 }
 
 const COLS = ["year", "type", "title", "detail"] as const;
@@ -21,11 +24,13 @@ const COL_LETTER: Record<Col, string> = {
 
 const TABS = [
   { label: "CV", where: "" },
-  { label: "projects", where: "type IN ('project', 'installation')" },
+  { label: "commissions", where: "type = 'commission'" },
+  { label: "installations", where: "type = 'installation'" },
   { label: "performances", where: "type = 'performance'" },
+  { label: "teaching", where: "type = 'teaching'" },
   { label: "awards", where: "type = 'award'" },
   { label: "press", where: "type = 'press'" },
-  { label: "teaching", where: "type = 'teaching'" },
+  { label: "tools", where: "type = 'tool'" },
   { label: "education", where: "type = 'education'" },
 ] as const;
 
@@ -84,7 +89,9 @@ function parseCond(s: string): ((r: CVRow) => boolean) | null {
 
 function parseQuery(raw: string): Applied | { error: string } {
   let q = raw.trim();
-  const wrapped = q.match(/^=?\s*query\s*\(\s*practice\s*,\s*["']([^"']*)["']\s*\)\s*$/i);
+  // The query string is double-quoted and may itself hold single-quoted
+  // values (WHERE type = 'press'), so only a double quote closes it.
+  const wrapped = q.match(/^=?\s*query\s*\(\s*practice\s*,\s*"(.*)"\s*\)\s*$/i);
   if (wrapped) q = wrapped[1].trim();
   if (!/^select\s+\*/i.test(q)) return { error: "expected SELECT *" };
   let rest = q.replace(/^select\s+\*\s*/i, "").trim();
@@ -135,6 +142,16 @@ function toCSV(rows: CVRow[]) {
     ),
   ];
   return lines.join("\r\n");
+}
+
+function TitleLink({ href, children }: { href: string; children: string }) {
+  return href.startsWith("/") ? (
+    <Link href={href}>{children}</Link>
+  ) : (
+    <a href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  );
 }
 
 /**
@@ -268,6 +285,7 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
         {error && <span className="qerror">#ERROR! {error}</span>}
       </div>
 
+      <div className="sheet-scroll">
       <table className="sheet" tabIndex={0} onKeyDown={onKey}>
         <thead>
           <tr>
@@ -306,7 +324,11 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
                   }
                   onClick={() => setSel({ r: ri, c: ci })}
                 >
-                  {c === "year" && !r.year ? "" : r[c]}
+                  {c === "title" && r.href ? (
+                    <TitleLink href={r.href}>{r.title}</TitleLink>
+                  ) : (
+                    r[c]
+                  )}
                 </td>
               ))}
             </tr>
@@ -321,6 +343,7 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
           )}
         </tbody>
       </table>
+      </div>
 
       <div className="sheet-tabs">
         {TABS.map((t, i) => (

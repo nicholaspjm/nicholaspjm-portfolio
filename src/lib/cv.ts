@@ -37,6 +37,8 @@ export interface CVRow {
 export interface CVSection {
   id: string;
   label: string;
+  /** Value of the spreadsheet's Type column for this section's rows. */
+  type: string;
   rows: CVRow[];
 }
 
@@ -103,6 +105,21 @@ function fromEntry(e: CVEntry): CVRow {
   };
 }
 
+/** Every section's rows as one flat list for the CV spreadsheet, in section
+ *  order and newest first within each. The sheet's own sort is stable, so
+ *  ordering by year keeps months in order inside a year. */
+export function getCVSheetRows() {
+  return getCVSections().flatMap((s) =>
+    s.rows.map((r) => ({
+      year: r.year,
+      type: s.type,
+      title: r.title,
+      detail: r.detail ?? "",
+      href: r.href,
+    })),
+  );
+}
+
 const has = (p: Project, ...cats: string[]) =>
   p.categories.some((c) => cats.includes(c));
 
@@ -136,6 +153,7 @@ export function getCVSections(): CVSection[] {
   return [
     {
       id: "commissions",
+      type: "Commission",
       label: "selected commissions & clients",
       rows: [
         ...commissioned.map(fromProject),
@@ -144,11 +162,13 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "exhibitions",
+      type: "Installation",
       label: "exhibitions & installations",
       rows: exhibited.map(fromProject).sort(byNewest),
     },
     {
       id: "performance",
+      type: "Performance",
       label: "festivals & live performance",
       rows: [
         ...performed.map(fromProject),
@@ -157,6 +177,7 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "teaching",
+      type: "Teaching",
       label: "teaching, workshops & talks",
       // Undated rows (YouTube, Touch Collective) are ongoing: keep them first.
       rows: teaching.map(fromEntry).sort((a, b) => {
@@ -166,16 +187,19 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "awards",
+      type: "Award",
       label: "awards",
       rows: awards.map(fromEntry).sort(byNewest),
     },
     {
       id: "press",
+      type: "Press",
       label: "press",
       rows: press.map(fromEntry).sort(byNewest),
     },
     {
       id: "tools",
+      type: "Tool",
       label: "public tools",
       // tools.ts is already newest first and carries no years.
       rows: tools.map((t) => ({
@@ -188,6 +212,7 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "education",
+      type: "Education",
       label: "education",
       rows: education.map(fromEntry).sort(byNewest),
     },

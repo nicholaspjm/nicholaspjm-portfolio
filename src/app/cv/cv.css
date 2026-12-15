@@ -1,0 +1,25 @@
+/* CV spreadsheet: page-only additions to the SPREADSHEET block in
+   globals.css. */
+
+.cv-head {
+  margin: 0.4em 0 0.8em 0;
+}
+
+/* Phones: four columns of text don't fit 375px, so the sheet keeps a
+   readable width and scrolls sideways inside its own box, like a real
+   spreadsheet app. Only here, because a scroll box would stop the lettered
+   header row sticking to the top of the page on wider screens. */
+@media (max-width: 700px) {
+  .sheet-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 0 0.5em 0;
+  }
+  .sheet-scroll .sheet {
+    min-width: 640px;
+    margin: 0;
+  }
+  .formula-bar .fb-input {
+    min-width: 0;
+  }
+}
