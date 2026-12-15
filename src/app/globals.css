@@ -2342,7 +2342,7 @@ html[data-dataface="unified"] {
   font-size: 11px;
   color: var(--soft);
   text-transform: uppercase;
-  margin: 0.35em 0 0;
+  margin: 0.35em 0 1.8em;
 }
 
 /* Gig log: date / what / kind columns, grouped by year. */
