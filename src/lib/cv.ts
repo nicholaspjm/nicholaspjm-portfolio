@@ -78,19 +78,49 @@ const byNewest = (a: CVRow, b: CVRow) => b.sort - a.sort;
 
 const projectHref = (slug: string) => `/work/${slug}/`;
 
+/** First sentence of a summary, without its closing full stop. */
+function firstSentence(text: string): string {
+  const t = text.trim();
+  const m = t.match(/^(.+?[.!?])(\s+[A-Z“"(]|$)/);
+  return (m ? m[1] : t).replace(/[.]$/, "");
+}
+
+/**
+ * Detail cell for a project, worded "What it was. Place, month." from the
+ * page's own summary (or its role when there is no summary) and its date.
+ * The year has its own column, so it is never repeated here, and a place the
+ * summary already names is not named twice. Wording only: every fact comes
+ * from the project file.
+ */
+function projectDetail(p: Project): string {
+  const summary = editableText[`work.${p.slug}.summary`] ?? p.summary ?? "";
+  const role = editableText[`work.${p.slug}.role`] ?? p.role ?? "";
+  const what = summary ? firstSentence(summary) : role;
+
+  // p.date is "March 2025, Boonwurrung Country", "2026, Naarm / Melbourne",
+  // "September 2025", "2024-2025, Naarm / Melbourne" or just "2026".
+  const raw = (p.date ?? "").trim();
+  const comma = raw.indexOf(",");
+  const whenPart = comma === -1 ? raw : raw.slice(0, comma).trim();
+  let place = comma === -1 ? "" : raw.slice(comma + 1).trim();
+  // A span of years stays; a single year (already in its column) goes.
+  const when = /\d{4}\s*[-–]\s*\d{2,4}/.test(whenPart)
+    ? whenPart.replace("-", "–")
+    : whenPart.replace(/\b\d{4}\b/, "").trim();
+  if (place && what.includes(place.split(",")[0].trim())) place = "";
+
+  const where = [place, when].filter(Boolean).join(", ");
+  return [what, where].filter(Boolean).map((x) => `${x}.`).join(" ");
+}
+
 function fromProject(p: Project): CVRow {
   const title = editableText[`work.${p.slug}.title`] ?? p.title;
-  const role = editableText[`work.${p.slug}.role`] ?? p.role ?? "";
-  // The year already has its own column: drop a leading "2026, " from the
-  // date, and a date that is only a year.
-  const date = (p.date ?? "").replace(new RegExp(`^${p.year},\\s*`), "");
-  const when = /^\d{4}$/.test(date) ? "" : date;
-  const detail = [role, when].filter(Boolean).join(". ");
+  const detail = projectDetail(p);
   return {
     year: p.year,
     title,
     href: projectHref(p.slug),
-    detail: detail ? `${detail}.` : undefined,
+    detail: detail || undefined,
     sort: sortKey(p.year, p.date),
   };
 }
@@ -153,7 +183,7 @@ export function getCVSections(): CVSection[] {
   return [
     {
       id: "commissions",
-      type: "Commission",
+      type: "commission",
       label: "selected commissions & clients",
       rows: [
         ...commissioned.map(fromProject),
@@ -162,13 +192,13 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "exhibitions",
-      type: "Installation",
+      type: "installation",
       label: "exhibitions & installations",
       rows: exhibited.map(fromProject).sort(byNewest),
     },
     {
       id: "performance",
-      type: "Performance",
+      type: "performance",
       label: "festivals & live performance",
       rows: [
         ...performed.map(fromProject),
@@ -177,7 +207,7 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "teaching",
-      type: "Teaching",
+      type: "teaching",
       label: "teaching, workshops & talks",
       // Undated rows (YouTube, Touch Collective) are ongoing: keep them first.
       rows: teaching.map(fromEntry).sort((a, b) => {
@@ -187,19 +217,19 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "awards",
-      type: "Award",
+      type: "award",
       label: "awards",
       rows: awards.map(fromEntry).sort(byNewest),
     },
     {
       id: "press",
-      type: "Press",
+      type: "press",
       label: "press",
       rows: press.map(fromEntry).sort(byNewest),
     },
     {
       id: "tools",
-      type: "Tool",
+      type: "tool",
       label: "public tools",
       // tools.ts is already newest first and carries no years.
       rows: tools.map((t) => ({
@@ -212,7 +242,7 @@ export function getCVSections(): CVSection[] {
     },
     {
       id: "education",
-      type: "Education",
+      type: "education",
       label: "education",
       rows: education.map(fromEntry).sort(byNewest),
     },

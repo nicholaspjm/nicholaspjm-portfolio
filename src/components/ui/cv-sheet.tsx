@@ -47,7 +47,11 @@ interface Applied {
   limit: number | null;
 }
 
-const num = (s: string) => parseInt(s, 10) || 0;
+/** Rows with no year are ongoing (YouTube, Touch Collective, tools): they
+ *  read as "ongoing" and sort above every dated year. */
+const ONGOING = 9999;
+const num = (s: string) => (s.trim() ? parseInt(s, 10) || 0 : ONGOING);
+const yearLabel = (y: string) => (y.trim() ? y : "ongoing");
 const strip = (s: string) => s.trim().replace(/^['"]|['"]$/g, "");
 
 function parseCond(s: string): ((r: CVRow) => boolean) | null {
@@ -154,24 +158,39 @@ function TitleLink({ href, children }: { href: string; children: string }) {
   );
 }
 
+/** How many rows a tab's WHERE clause matches, for its label. */
+function tabCount(rows: CVRow[], where: string) {
+  if (!where) return rows.length;
+  const f = parseCond(where);
+  return f ? rows.filter(f).length : 0;
+}
+
 /**
- * The spreadsheet, functional end to end: an editable QUERY formula bar
- * (working WHERE / ORDER BY / LIMIT), sortable columns, selectable cells
- * with arrow-key navigation, filter tabs that write real queries, and CSV
- * export of the full dataset.
+ * The spreadsheet, functional end to end: tabs that write real queries, an
+ * editable QUERY formula bar (WHERE / ORDER BY / LIMIT), a plain filter box,
+ * sortable columns, selectable cells with arrow-key navigation, a row count,
+ * CSV export and a print stylesheet for saving a PDF. Below 700px the same
+ * rows restack as cards (see cv.css), so phones never scroll sideways.
  */
 export function CVSheet({ rows }: { rows: CVRow[] }) {
-  const [tab, setTab] = useState(0);
-  const [text, setText] = useState(serialize({ whereText: "", where: null, orderCol: "year", orderAsc: false, limit: null }));
-  const [applied, setApplied] = useState<Applied>({
+  const initial: Applied = {
     whereText: "",
     where: null,
     orderCol: "year",
     orderAsc: false,
     limit: null,
-  });
+  };
+  const [tab, setTab] = useState(0);
+  const [text, setText] = useState(serialize(initial));
+  const [applied, setApplied] = useState<Applied>(initial);
+  const [filter, setFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sel, setSel] = useState<{ r: number; c: number } | null>(null);
+
+  const counts = useMemo(
+    () => TABS.map((t) => tabCount(rows, t.where)),
+    [rows],
+  );
 
   const run = (q: string, tabIdx: number | null) => {
     const res = parseQuery(q);
@@ -188,6 +207,15 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
 
   const visible = useMemo(() => {
     let out = applied.where ? rows.filter(applied.where) : [...rows];
+    const needle = filter.trim().toLowerCase();
+    if (needle) {
+      out = out.filter((r) =>
+        [yearLabel(r.year), r.type, r.title, r.detail]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+      );
+    }
     const col = applied.orderCol;
     if (col) {
       const dir = applied.orderAsc ? 1 : -1;
@@ -199,7 +227,7 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
     }
     if (applied.limit != null) out = out.slice(0, applied.limit);
     return out;
-  }, [rows, applied]);
+  }, [rows, applied, filter]);
 
   const sortBy = (c: Col) => {
     const next: Applied = {
@@ -249,106 +277,67 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
     if (e.key === "Escape") setSel(null);
   };
 
-  const selValue = sel ? visible[sel.r]?.[COLS[sel.c]] ?? "" : null;
+  const cellText = (r: CVRow, c: Col) =>
+    c === "year" ? yearLabel(r.year) : r[c];
+  const selRow = sel ? visible[sel.r] : undefined;
+  const selValue = sel && selRow ? cellText(selRow, COLS[sel.c]) : null;
   const selRef = sel ? `${COL_LETTER[COLS[sel.c]]}${sel.r + 2}` : null;
+  // Show each year once while the sheet is ordered by year.
+  const groupByYear = applied.orderCol === "year";
+  const arrow = (c: Col) =>
+    applied.orderCol === c ? (applied.orderAsc ? " ▲" : " ▼") : "";
 
   return (
-    <>
-      <p>
-        <button onClick={download}>export .csv</button>{" "}
-        <span className="foot">
-          <Editable id="cv.formulaHint" as="span">
-            the formula bar runs for real. Try WHERE year &gt;= 2026, WHERE
-            title CONTAINS &apos;xx&apos;, or LIMIT 5 · click headers to sort ·
-            click cells to inspect
-          </Editable>
-        </span>
+    <div className="cv-sheet">
+      <p className="cv-hint">
+        <Editable id="cv.formulaHint" as="span">
+          filter, pick a tab, or edit the query · click a header to sort ·
+          click a cell to read it in full
+        </Editable>
       </p>
 
-      <div className="formula-bar">
-        <span className="fx">{sel ? selRef : "fx"}</span>
-        {sel ? (
-          <span className="fb-value" onClick={() => setSel(null)}>
-            {selValue}
-          </span>
-        ) : (
-          <input
-            className="fb-input"
-            value={text}
-            spellCheck={false}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") run(text, null);
-            }}
-          />
-        )}
-        {error && <span className="qerror">#ERROR! {error}</span>}
-      </div>
-
-      <div className="sheet-scroll">
-      <table className="sheet" tabIndex={0} onKeyDown={onKey}>
-        <thead>
-          <tr>
-            <th className="rownum"></th>
-            {COLS.map((c) => (
-              <th
-                key={c}
-                className="sortable"
-                onClick={() => sortBy(c)}
-                title={`sort by ${c}`}
-              >
-                {COL_LETTER[c]}
-                {applied.orderCol === c && (applied.orderAsc ? " ▲" : " ▼")}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="head-row">
-            <td className="rownum">1</td>
-            {COLS.map((c) => (
-              <td key={c} className="sortable" onClick={() => sortBy(c)}>
-                {c[0].toUpperCase() + c.slice(1)}
-                {applied.orderCol === c && (applied.orderAsc ? " ▲" : " ▼")}
-              </td>
-            ))}
-          </tr>
-          {visible.map((r, ri) => (
-            <tr key={`${r.title}-${ri}`}>
-              <td className="rownum">{ri + 2}</td>
-              {COLS.map((c, ci) => (
-                <td
-                  key={c}
-                  className={
-                    sel && sel.r === ri && sel.c === ci ? "sel" : undefined
-                  }
-                  onClick={() => setSel({ r: ri, c: ci })}
-                >
-                  {c === "title" && r.href ? (
-                    <TitleLink href={r.href}>{r.title}</TitleLink>
-                  ) : (
-                    r[c]
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
-          {visible.length === 0 && (
-            <tr>
-              <td className="rownum">2</td>
-              <td colSpan={4}>
-                <i>#N/A: query matched nothing</i>
-              </td>
-            </tr>
+      <div className="cv-toolbar">
+        <button onClick={download}>export .csv</button>
+        <button onClick={() => window.print()}>print / PDF</button>
+        <div className="formula-bar">
+          <span className="fx">{sel ? selRef : "fx"}</span>
+          {sel ? (
+            <span className="fb-value" onClick={() => setSel(null)}>
+              {selValue}
+            </span>
+          ) : (
+            <input
+              className="fb-input"
+              value={text}
+              spellCheck={false}
+              aria-label="query"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") run(text, null);
+              }}
+            />
           )}
-        </tbody>
-      </table>
+          {error && <span className="qerror">#ERROR! {error}</span>}
+        </div>
+        <input
+          className="cv-filter"
+          type="search"
+          placeholder="filter"
+          aria-label="filter rows"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setSel(null);
+          }}
+        />
       </div>
 
-      <div className="sheet-tabs">
+      <div className="sheet-tabs" role="tablist">
         {TABS.map((t, i) => (
           <button
             key={t.label}
+            role="tab"
+            aria-selected={i === tab}
             className={i === tab ? "tab active" : "tab"}
             onClick={() =>
               run(
@@ -357,10 +346,96 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
               )
             }
           >
-            {t.label}
+            {t.label} ({counts[i]})
           </button>
         ))}
       </div>
-    </>
+
+      <table className="sheet" tabIndex={0} onKeyDown={onKey}>
+        <thead>
+          <tr className="letters">
+            <th className="rownum"></th>
+            {COLS.map((c) => (
+              <th
+                key={c}
+                className={`sortable col-${c}`}
+                onClick={() => sortBy(c)}
+                title={`sort by ${c}`}
+              >
+                {COL_LETTER[c]}
+              </th>
+            ))}
+          </tr>
+          <tr className="names">
+            <th className="rownum">1</th>
+            {COLS.map((c) => (
+              <th
+                key={c}
+                className={`sortable col-${c}`}
+                onClick={() => sortBy(c)}
+              >
+                {c[0].toUpperCase() + c.slice(1)}
+                {arrow(c)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((r, ri) => {
+            const prev = visible[ri - 1];
+            const repeat = groupByYear && !!prev && prev.year === r.year;
+            const start = groupByYear && !!prev && prev.year !== r.year;
+            return (
+              <tr
+                key={`${r.type}-${r.title}-${ri}`}
+                className={start ? "yr-start" : undefined}
+              >
+                <td className="rownum">{ri + 2}</td>
+                {COLS.map((c, ci) => {
+                  const cls = [
+                    `col-${c}`,
+                    c === "year" && repeat ? "yr-repeat" : "",
+                    sel && sel.r === ri && sel.c === ci ? "sel" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
+                  return (
+                    <td
+                      key={c}
+                      className={cls}
+                      title={c === "detail" || c === "title" ? cellText(r, c) : undefined}
+                      onClick={() => setSel({ r: ri, c: ci })}
+                    >
+                      {c === "year" ? (
+                        <span className="yr">{yearLabel(r.year)}</span>
+                      ) : c === "type" ? (
+                        <span className="type-tag">{r.type}</span>
+                      ) : c === "title" && r.href ? (
+                        <TitleLink href={r.href}>{r.title}</TitleLink>
+                      ) : (
+                        r[c]
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+          {visible.length === 0 && (
+            <tr>
+              <td className="rownum">2</td>
+              <td colSpan={4}>
+                <i>#N/A: nothing matches</i>
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <p className="cv-status">
+        Count: {visible.length}
+        {visible.length !== rows.length && ` of ${rows.length}`}
+      </p>
+    </div>
   );
 }
