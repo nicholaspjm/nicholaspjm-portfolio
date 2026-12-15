@@ -118,7 +118,7 @@ export default function Home() {
         </a>
       </p>
 
-      <div className="spacer-v spacer-short" aria-hidden />
+      <div className="spacer-v" aria-hidden />
 
       {/* SELECTED WORKS: curated, hand-ordered highlights ---------------- */}
       <p style={{ marginTop: "1.4em" }}>

@@ -2324,8 +2324,6 @@ html[data-dataface="unified"] {
   margin-top: 2.4em;
 }
 
-/* Preview: shorter gap at the top once "now" moves below selected works. */
-.spacer-v.spacer-short { height: 2.2em; }
 
 /* Selected works: the work's own links beside the write-up, and a date /
    place line under the pictures. */
