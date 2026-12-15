@@ -3,7 +3,6 @@ import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 import { getListedProjects, getProjectBySlug } from "@/lib/projects";
 import { selectedWorks } from "@/content/selected";
-import { lastUpdated } from "@/content/in-the-works";
 import { editableText } from "@/content/editable-text";
 import type { Project } from "@/types/content";
 import { NavButton } from "@/components/ui/nav-button";
@@ -55,6 +54,19 @@ export default function Home() {
   const installations = arrange(installationsBase, "installation");
   const explorations = arrange(explorationsBase, "sketch");
   const selected = arrange(selectedBase, "selected");
+  // Works already shown under selected works. On a phone they are dropped
+  // from their own section further down, which otherwise repeats them.
+  const selSlugs = new Set(selected.map((p) => p.slug));
+  // On a phone the sections below selected works are also text-only lists:
+  // selected works carries the pictures, the sections are for scanning.
+  const sectionBlock = (p: Project) => (
+    <div
+      key={p.slug}
+      className={selSlugs.has(p.slug) ? "sec-item dup-sel" : "sec-item"}
+    >
+      <ProjectBlock context="section" p={p} />
+    </div>
+  );
 
   const arrItems = (l: Project[]) =>
     l.map((p) => ({
@@ -64,13 +76,16 @@ export default function Home() {
 
   const rich = (
     <div className="leftcol">
-      {/* The index has no visible title — the work is the title. Search
-          engines still need one, so it is here for them and for screen
-          readers, carrying the terms the practice should be found by. */}
+      {/* The name is the visible title; the rest of the heading is for search
+          engines and screen readers, carrying the terms the practice should
+          be found by. */}
       <ImageWarmer />
-      <h1 className="sr-only">
-        Nicholas Marriott (nicholaspjm), TouchDesigner, projection and new
-        media artist in Naarm / Melbourne
+      <h1 className="namemark">
+        <span className="extra">Nicholas Marriott</span>{" "}
+        <span className="namemark-handle">(nicholaspjm)</span>
+        <span className="sr-only">
+          , TouchDesigner, projection and new media artist in Naarm / Melbourne
+        </span>
       </h1>
 
       {/* INTRO: first person --------------------------------------------- */}
@@ -143,7 +158,7 @@ export default function Home() {
           eager={i === 0}
         />
       ))}
-      <SeeMore />
+      <SeeMore label="see all work" />
 
       <NoiseRule />
 
@@ -157,14 +172,12 @@ export default function Home() {
         sectionKey="commissioned"
         items={arrItems(commissionedBase)}
       />
-      {commissioned.map((p) => (
-        <ProjectBlock key={p.slug} context="section" p={p} />
-      ))}
+      {commissioned.map(sectionBlock)}
       <SectionFoot id="foot.visual">
         Further commissions and collaborations include work with MTLA Studio,
         1080p Studios, Phase 3 Concepts, and Lyrical Lemonade.
       </SectionFoot>
-      <SeeMore />
+      <SeeMore href="/work?section=visual" label="see all visual work" />
 
       <NoiseRule />
 
@@ -178,15 +191,13 @@ export default function Home() {
         sectionKey="installation"
         items={arrItems(installationsBase)}
       />
-      {installations.map((p) => (
-        <ProjectBlock key={p.slug} context="section" p={p} />
-      ))}
+      {installations.map(sectionBlock)}
       <PerfList />
       <SectionFoot id="foot.installation">
         Work has also been presented at Concordia, Pythia, Atmos, Thread, Step
         Count, Mach1, 1800Play, TOPIA, Ode, and Order Up.
       </SectionFoot>
-      <SeeMore />
+      <SeeMore href="/work?section=installation" label="see all installation & performance" />
 
       <NoiseRule char="/" />
 
@@ -197,9 +208,7 @@ export default function Home() {
         </Editable>
       </p>
       <SectionArrange sectionKey="sketch" items={arrItems(explorationsBase)} />
-      {explorations.map((p) => (
-        <ProjectBlock key={p.slug} context="section" p={p} />
-      ))}
+      {explorations.map(sectionBlock)}
       {/* /sketches had been reachable only from the old /info header. Folding
           the headers into one left it with no inbound link at all, so this
           section points at it, which is where it belonged anyway. */}
@@ -269,7 +278,7 @@ export default function Home() {
 
       {/* FOOTER ---------------------------------------------------------------- */}
       <p className="foot">
-        Last updated {lastUpdated}. For commissions, collaborations, and press, contact{" "}
+        For commissions, collaborations, and press, contact{" "}
         <a href={`mailto:${site.email}`}>{site.email}</a>. &copy;{" "}
         {new Date().getFullYear()} Nicholas Marriott, Naarm / Melbourne.
       </p>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
+import { videoPosters } from "@/content/project-images";
 import { ytEmbed } from "@/lib/yt";
 import { editableText } from "@/content/editable-text";
 import { isEditorEnabled, getEditMode, subscribe } from "@/lib/edit-store";
@@ -163,6 +164,7 @@ export function VisualField({ items }: { items: VisualItem[] }) {
           <video
             className="vid"
             src={asset(it.video)}
+            poster={videoPosters[it.video] ? asset(videoPosters[it.video]) : undefined}
             muted
             loop
             playsInline

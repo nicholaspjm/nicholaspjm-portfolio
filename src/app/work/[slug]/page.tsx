@@ -50,10 +50,36 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
   const blocks = project.blocks.filter(
     (b) => !(b.kind === "embed" && galleryYt.some((id) => b.url.includes(id))),
   );
-  // luciarebolino-style order: title + date + brief description/links up top,
-  // then ALL the media, then the longer text at the bottom.
+  // Order: title, date and credits, then the description and longer text,
+  // then all the media.
   const mediaBlocks = blocks.filter((b) => b.kind !== "text");
-  const textBlocks = blocks.filter((b) => b.kind === "text");
+  let textBlocks = blocks.filter((b) => b.kind === "text");
+
+  // Many pages open their longer text with a fuller version of the summary.
+  // Showing both reads as the same sentence twice, so when the first
+  // paragraph covers the summary, it replaces it instead.
+  const words = (t: string) =>
+    new Set(t.toLowerCase().replace(/<[^>]+>/g, "").match(/[a-z0-9']+/g) ?? []);
+  const sumWords = words(project.summary);
+  const firstPara =
+    textBlocks[0]?.kind === "text" ? textBlocks[0].paragraphs[0] : undefined;
+  const covered =
+    firstPara !== undefined &&
+    sumWords.size > 0 &&
+    [...sumWords].filter((w) => words(firstPara).has(w)).length / sumWords.size >= 0.6;
+  if (covered && textBlocks[0].kind === "text") {
+    const [, ...rest] = textBlocks[0].paragraphs;
+    textBlocks = [
+      ...(rest.length ? [{ ...textBlocks[0], paragraphs: rest }] : []),
+      ...textBlocks.slice(1),
+    ];
+  }
+  // The role belongs with the credits, and only once.
+  const showRole =
+    project.role &&
+    !(project.credits ?? []).some((c) =>
+      c.toLowerCase().includes(project.role!.toLowerCase()),
+    );
 
   return (
     <div className="bluepage">
@@ -79,6 +105,11 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             {c}
           </Editable>
         ))}
+        {showRole && (
+          <Editable id={`work.${project.slug}.role`} as="p">
+            {project.role!}
+          </Editable>
+        )}
         {project.tags && project.tags.length > 0 && (
           <Editable id={`meta.${project.slug}.tools`} as="p">
             {project.tags.join(", ")}
@@ -86,22 +117,19 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
         )}
       </div>
 
-      {/* Brief description + links */}
+      {/* Description, links and the longer text, all above the media so the
+          collaborators and context are read before the gallery. */}
       <div style={{ maxWidth: "72ch" }}>
-        <p>
-          <Editable id={`work.${project.slug}.summary`} as="span">
-            {project.summary}
-          </Editable>
-          {project.role && (
-            <>
-              {" "}
-              <Editable id={`work.${project.slug}.role`} as="span">
-                {project.role}
-              </Editable>
-              .
-            </>
-          )}
-        </p>
+        {covered ? (
+          <p dangerouslySetInnerHTML={{ __html: firstPara! }} />
+        ) : (
+          <p>
+            <Editable id={`work.${project.slug}.summary`} as="span">
+              {project.summary}
+            </Editable>
+          </p>
+        )}
+        {textBlocks.length > 0 && <Blocks blocks={textBlocks} />}
         {(project.link || (project.links && project.links.length > 0)) && (
           <p>
             {project.link && (
@@ -128,29 +156,23 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
         />
       )}
 
-      {/* The longer read lives at the bottom. */}
-      {textBlocks.length > 0 && (
-        <div style={{ maxWidth: "72ch", marginTop: "1.2em" }}>
-          <Blocks blocks={textBlocks} />
-        </div>
-      )}
-
-      <p>
-        <br />
-      </p>
-
-      <p>
-        {prev && (
+      <nav className="pn" aria-label="More work">
+        {prev ? (
           <NavButton href={`/work/${prev.slug}`}>
-            {prev.title.toLowerCase()}
+            {`← ${prev.title.toLowerCase()}`}
           </NavButton>
+        ) : (
+          <span />
         )}
-        {next && (
+        <NavButton href="/work">index of work</NavButton>
+        {next ? (
           <NavButton href={`/work/${next.slug}`}>
-            {next.title.toLowerCase()}
+            {`${next.title.toLowerCase()} →`}
           </NavButton>
+        ) : (
+          <span />
         )}
-      </p>
+      </nav>
     </div>
   );
 }

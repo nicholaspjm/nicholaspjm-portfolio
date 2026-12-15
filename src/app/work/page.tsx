@@ -41,6 +41,8 @@ export default function WorkPage() {
     slug: p.slug,
     title: p.title,
     year: p.year,
+    date: p.date,
+    section: p.section ?? "commissioned",
     summary: p.summary,
     categories: p.categories,
   }));
@@ -55,6 +57,7 @@ export default function WorkPage() {
       year: e.year,
       summary: e.detail ?? "",
       categories: ["Performance", "Live Visuals"],
+      section: "installation",
       unlinked: true,
     }));
 
@@ -66,6 +69,7 @@ export default function WorkPage() {
       year: "", // tools are ongoing; no single year to show
       summary: t.summary,
       categories: ["Tool", "Personal"],
+      section: "sketch",
       unlinked: true,
     }));
 

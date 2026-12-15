@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
-import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
 import { NavButton } from "@/components/ui/nav-button";
 import { NoiseRule } from "@/components/ui/noise";
@@ -28,7 +27,7 @@ export default function InfoPage() {
 
       <div style={{ maxWidth: "64ch" }}>
         <Editable id="info.about.p1" as="p" style={{ marginTop: "0.6em" }}>
-          I&rsquo;m a designer and technologist based in Naarm / Melbourne, b.
+          I&rsquo;m an artist and creative technologist based in Naarm / Melbourne, b.
           1999 in Aotearoa New Zealand. My practice works across audio-reactive
           visuals, interactive installation, and motion, building real-time
           systems for touring artists, brands, and cultural institutions.
@@ -73,7 +72,7 @@ export default function InfoPage() {
       </p>
 
       <p className="foot" style={{ marginTop: "0.8em" }}>
-        Last updated {lastUpdated}. &copy; {new Date().getFullYear()} Nicholas Marriott, Naarm /
+        &copy; {new Date().getFullYear()} Nicholas Marriott, Naarm /
         Melbourne.
       </p>
     </>
