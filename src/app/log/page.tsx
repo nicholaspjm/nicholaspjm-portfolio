@@ -55,10 +55,6 @@ export default function LogPage() {
         Every show, set, workshop and talk, including the small ones. The
         written-up projects are in the <Link href="/work">list view</Link>.
       </p>
-      <p className="subnote">
-        Preview: the newest rows are a first pass from Notion, still to be
-        checked.
-      </p>
       {years.map((y) => (
         <section key={y} className="log-year">
           <p className="static-label">{y}</p>

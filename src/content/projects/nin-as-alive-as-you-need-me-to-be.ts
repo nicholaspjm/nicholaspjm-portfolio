@@ -8,7 +8,7 @@ export const project: Project = {
   credits: ["Client: Nine Inch Nails", "Official music video", "Award: Best Rock Song, 68th Grammy Awards, 2026"],
   weight: 1,
   writeup:
-    "Visual design for Nine Inch Nails' official music video for “As Alive As You Need Me To Be”, commissioned by 1080p Studios. Built entirely in TouchDesigner from custom GLSL shaders, lidar and 3D footage, real-time particle systems and layered feedback, tuned live on set against different edits of the track. The single won Best Rock Song at the 68th Grammy Awards, and the video was covered by Rolling Stone Australia.",
+    "Visuals for Nine Inch Nails' “As Alive As You Need Me To Be” music video, built in TouchDesigner for 1080p Studios. The single won Best Rock Song at the 68th Grammy Awards.",
   summary:
     "Official music video visual design for Nine Inch Nails. Winner, Best Rock Song, 68th Grammy Awards (2026).",
   role: "Visual design",

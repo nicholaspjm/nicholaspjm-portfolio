@@ -11,7 +11,7 @@ export const project: Project = {
   credits: ["Presented in Hybrid 1.0, a Platform Presents group exhibition", "640 LEDs, acrylic, aluminium, steel wire"],
   weight: 0.75,
   writeup:
-    "A live audiovisual installation of 640 LEDs in acrylic, aluminium and steel wire, presented in Hybrid 1.0, a Platform Presents group exhibition in Naarm / Melbourne. Concept and visual design.",
+    "A live audiovisual installation of 640 LEDs in acrylic, aluminium and steel wire, shown in Platform Presents' Hybrid 1.0, Naarm / Melbourne.",
   summary:
     "Live audiovisual installation, presented in the Platform Presents group exhibition, Naarm / Melbourne.",
   role: "Concept, visual design",
