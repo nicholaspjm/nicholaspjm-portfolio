@@ -2270,3 +2270,56 @@ html[data-dataface="georgia"] {
 html[data-dataface="unified"] {
   --font-data: var(--font-body);
 }
+
+/* ---------------------------------------------------------------------------
+   WIDER INDEX (desktop): a wider reading column and bigger strips that run
+   most of the way across, so the work fills the page instead of a narrow
+   column beside empty space. Phones keep their own one-image layout above.
+   ------------------------------------------------------------------------ */
+@media (min-width: 901px) {
+  .leftcol { max-width: 76ch; }
+  .preview-zone { left: calc(76ch + 4vw); }
+  .image-row { width: 90vw; max-width: 90vw; max-height: 172px; }
+  .image-module img,
+  .image-module video.vid,
+  .image-module .yt { height: 172px; }
+  .image-row.size-m { max-height: 260px; }
+  .image-row.size-m img,
+  .image-row.size-m .image-module video.vid,
+  .image-row.size-m .image-module .yt { height: 260px; }
+  .image-row.size-l { max-height: 400px; }
+  .image-row.size-l img,
+  .image-row.size-l .image-module video.vid,
+  .image-row.size-l .image-module .yt { height: 400px; }
+}
+
+/* Visible name at the top of the index. */
+.namemark { margin: 0 0 0.8em; }
+.namemark-handle {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--soft);
+}
+
+/* Works already under selected works: kept in their section on wide
+   screens, dropped on phones where the repeat costs whole screens. */
+.sec-item { display: contents; }
+@media (max-width: 700px) {
+  .dup-sel { display: none; }
+  .sec-item .image-row { display: none; }
+}
+
+/* "↑ top" exists only for phones. */
+.to-top { display: none; }
+@media (max-width: 700px) {
+  .to-top { display: inline-block; }
+}
+
+/* Previous / index / next under a project page. */
+.pn {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  margin-top: 2.4em;
+}

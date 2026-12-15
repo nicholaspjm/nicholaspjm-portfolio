@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/asset";
 import { ytEmbed } from "@/lib/yt";
-import { imageDims } from "@/content/project-images";
+import { imageDims, videoPosters } from "@/content/project-images";
 import { editableText } from "@/content/editable-text";
 import { isEditorEnabled, getEditMode, subscribe } from "@/lib/edit-store";
 import type { RowImage } from "./image-row";
@@ -169,6 +169,7 @@ export function ProjectGallery({
           <video
             className="vid"
             src={asset(img.video)}
+            poster={videoPosters[img.video] ? asset(videoPosters[img.video]) : undefined}
             muted
             loop
             playsInline

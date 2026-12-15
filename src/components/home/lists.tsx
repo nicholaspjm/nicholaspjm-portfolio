@@ -1,7 +1,7 @@
 import { site } from "@/content/site";
 import { performances, awards, press, teaching, education } from "@/content/cv";
 import { tools } from "@/content/tools";
-import { inTheWorks, lastUpdated } from "@/content/in-the-works";
+import { inTheWorks } from "@/content/in-the-works";
 import * as media from "@/content/project-images";
 import { Editable } from "@/components/ui/editable";
 import { ImageRow } from "@/components/ui/image-row";
@@ -116,8 +116,7 @@ export function InTheWorksList() {
       <p style={{ marginTop: "0.4em", maxWidth: "56ch" }}>
         <Editable id="inTheWorks.intro" as="span">
           Recent work still being written up for the site.
-        </Editable>{" "}
-        Last updated {lastUpdated}.
+        </Editable>
       </p>
       <ul className="perf-list">
         {inTheWorks.map((w) => (

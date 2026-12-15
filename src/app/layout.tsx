@@ -6,6 +6,7 @@ import { Readout } from "@/components/ui/readout";
 import { PointCloud } from "@/components/ui/point-cloud";
 import { GenerativeField } from "@/components/ui/generative-field";
 import { PreviewZone } from "@/components/ui/preview-zone";
+import { ToTop } from "@/components/ui/to-top";
 import { DarkToggle } from "@/components/ui/dark-toggle";
 import { EditBar } from "@/components/ui/edit-bar";
 import { Analytics } from "@/components/layout/analytics";
@@ -76,6 +77,7 @@ export default function RootLayout({
         <Readout />
         <PreviewZone />
         <div className="top-toggles">
+          <ToTop />
           <DarkToggle />
         </div>
         <EditBar />

@@ -60,10 +60,16 @@ export function SectionFoot({
 }
 
 /** "see more" pointer at the end of a section, to the full list view. */
-export function SeeMore({ href = "/work" }: { href?: string }) {
+export function SeeMore({
+  href = "/work",
+  label = "see more",
+}: {
+  href?: string;
+  label?: string;
+}) {
   return (
     <p className="see-more">
-      <Link href={href}>see more</Link>
+      <Link href={href}>{label} →</Link>
     </p>
   );
 }

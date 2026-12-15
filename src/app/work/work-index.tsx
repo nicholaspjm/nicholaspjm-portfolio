@@ -6,7 +6,7 @@ import Link from "next/link";
 import { NavButton } from "@/components/ui/nav-button";
 import { Editable } from "@/components/ui/editable";
 import { editableText } from "@/content/editable-text";
-import { inTheWorks, lastUpdated } from "@/content/in-the-works";
+import { inTheWorks } from "@/content/in-the-works";
 
 export interface WorkItem {
   slug: string;
@@ -14,6 +14,11 @@ export interface WorkItem {
   year: string;
   summary: string;
   categories: string[];
+  /** Precise date, e.g. "April 2026", used to order works within a year. */
+  date?: string;
+  /** Home-page section, so each home section's "see all" can land here
+   *  showing just that section. */
+  section?: string;
   /** No dedicated page: the row is listed but not a link. Performances and
    *  tools that never got written up still belong in the index. */
   unlinked?: boolean;
@@ -64,13 +69,30 @@ const GROUPS: { id: string; label: string; cats: string[] }[] = [
   },
 ];
 
-const yr = (p: WorkItem) => parseInt(p.year, 10) || 0;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** Year plus month when the work has a precise date, so "newest first"
+ *  really is newest first inside a year instead of alphabetical. */
+const when = (p: WorkItem) => {
+  const y = parseInt(p.year, 10) || 0;
+  const m = p.date
+    ? MONTHS.findIndex((mm) => p.date!.toLowerCase().includes(mm)) + 1
+    : 0;
+  return y * 100 + m;
+};
 const applySort = (list: WorkItem[], sort: Sort) =>
   [...list].sort((a, b) => {
-    if (sort === "newest") return yr(b) - yr(a);
-    if (sort === "oldest") return yr(a) - yr(b);
+    if (sort === "newest") return when(b) - when(a);
+    if (sort === "oldest") return when(a) - when(b);
     return a.title.localeCompare(b.title);
   });
+
+/** The home page's sections, reachable as /work/?section=… from each
+ *  section's "see all" link. */
+const SECTIONS: { id: string; label: string; section: string }[] = [
+  { id: "visual", label: "visual", section: "commissioned" },
+  { id: "installation", label: "installation & performance", section: "installation" },
+  { id: "personal", label: "personal explorations", section: "sketch" },
+];
 
 /** The rows themselves — also used as the Suspense fallback, so the full list
  *  is present in the prerendered HTML instead of popping in after hydration. */
@@ -127,19 +149,26 @@ function SortRow({
 function ListBody({ projects }: { projects: WorkItem[] }) {
   const search = useSearchParams();
   const filter = search.get("cat") ?? undefined;
+  const sec = SECTIONS.find((x) => x.id === search.get("section"));
   const [sort, setSort] = useState<Sort>("newest");
 
   const group = filter
     ? GROUPS.find((g) => g.id === filter || g.label === filter)
     : undefined;
-  const filtered = !filter
+  const byCat = !filter
     ? projects
     : group
       ? projects.filter((p) => p.categories.some((c) => group.cats.includes(c)))
       : projects.filter((p) => p.categories.includes(filter));
+  const filtered = sec ? byCat.filter((p) => p.section === sec.section) : byCat;
 
   return (
     <>
+      {sec && (
+        <p className="foot">
+          Showing {sec.label} only. <Link href="/work">show all</Link>
+        </p>
+      )}
       <SortRow sort={sort} onChange={setSort} />
       <Rows items={applySort(filtered, sort)} />
       {filtered.length === 0 && (
@@ -174,8 +203,7 @@ export function WorkIndex({ projects }: { projects: WorkItem[] }) {
       </p>
 
       <p className="foot" style={{ color: "var(--soft)" }}>
-        Last updated {lastUpdated}. Still being written up:{" "}
-        {inTheWorks.map((w) => w.title).join(", ")}.
+        Still being written up: {inTheWorks.map((w) => w.title).join(", ")}.
       </p>
 
       {/* Prerender ships the complete newest-first list as the fallback; the
