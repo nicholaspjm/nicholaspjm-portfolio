@@ -23,7 +23,7 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "A3 Festival 2026",
-    "detail": "Visual design, with lasers and towers alongside Joli Boardman. November 2026."
+    "detail": "Visuals, November 2026."
   },
   {
     "year": "2026",
@@ -43,7 +43,7 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "System Error, Platform",
-    "detail": "SYS_ERROR at Platform, Naarm / Melbourne, 17 July 2026."
+    "detail": "Visuals. SYS_ERROR at Platform, Naarm / Melbourne, 17 July 2026."
   },
   {
     "year": "2026",
@@ -142,8 +142,8 @@ export const teaching: CVEntry[] = [
   },
   {
     "year": "2026",
-    "title": "Talk, GUM, Foshan",
-    "detail": "“Living Systems”: biological systems and biomimicry in TouchDesigner. 7 October 2026."
+    "title": "Talk, GUM, Foshan, Guangdong",
+    "detail": "Biological systems and biomimicry in TouchDesigner. 7 October 2026."
   },
   {
     "year": "2026",
