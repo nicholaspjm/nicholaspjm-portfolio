@@ -135,8 +135,10 @@ function fromEntry(e: CVEntry): CVRow {
   };
 }
 
-/** Every section's rows as one flat list for the CV spreadsheet, in section
- *  order and newest first within each. The sheet's own sort is stable, so
+/** Every section's rows as one flat list for the CV spreadsheet, in the home
+ *  page's section order (visual, installation & performance, public tools,
+ *  teaching and talks, awards & press, education) and newest first within
+ *  each; this is the sheet's default order. The sheet's own sort is stable, so
  *  ordering by year keeps months in order inside a year. */
 export function getCVSheetRows() {
   return getCVSections().flatMap((s) =>
@@ -206,6 +208,19 @@ export function getCVSections(): CVSection[] {
       ].sort(byNewest),
     },
     {
+      id: "tools",
+      type: "tool",
+      label: "public tools",
+      // tools.ts is already newest first and carries no years.
+      rows: tools.map((t) => ({
+        year: "",
+        title: t.name,
+        href: t.links[0]?.href,
+        detail: `${t.summary} (${t.stack})`,
+        sort: 0,
+      })),
+    },
+    {
       id: "teaching",
       type: "teaching",
       label: "teaching, workshops & talks",
@@ -226,19 +241,6 @@ export function getCVSections(): CVSection[] {
       type: "press",
       label: "press",
       rows: press.map(fromEntry).sort(byNewest),
-    },
-    {
-      id: "tools",
-      type: "tool",
-      label: "public tools",
-      // tools.ts is already newest first and carries no years.
-      rows: tools.map((t) => ({
-        year: "",
-        title: t.name,
-        href: t.links[0]?.href,
-        detail: `${t.summary} (${t.stack})`,
-        sort: 0,
-      })),
     },
     {
       id: "education",

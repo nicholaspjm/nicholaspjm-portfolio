@@ -173,10 +173,12 @@ function tabCount(rows: CVRow[], where: string) {
  * rows restack as cards (see cv.css), so phones never scroll sideways.
  */
 export function CVSheet({ rows }: { rows: CVRow[] }) {
+  // No ORDER BY by default: rows keep the order they arrive in, which is
+  // the home page's section order (see getCVSheetRows), newest first.
   const initial: Applied = {
     whereText: "",
     where: null,
-    orderCol: "year",
+    orderCol: null,
     orderAsc: false,
     limit: null,
   };
@@ -283,7 +285,10 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
   const selValue = sel && selRow ? cellText(selRow, COLS[sel.c]) : null;
   const selRef = sel ? `${COL_LETTER[COLS[sel.c]]}${sel.r + 2}` : null;
   // Show each year once while the sheet is ordered by year.
+  // Year groups when ordered by year; type groups (the home page's
+  // sections) in the default order. Each year shows once within a group.
   const groupByYear = applied.orderCol === "year";
+  const groupByType = applied.orderCol === null;
   const arrow = (c: Col) =>
     applied.orderCol === c ? (applied.orderAsc ? " ▲" : " ▼") : "";
 
@@ -341,7 +346,9 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
             className={i === tab ? "tab active" : "tab"}
             onClick={() =>
               run(
-                `=QUERY(PRACTICE, "SELECT *${t.where ? ` WHERE ${t.where}` : ""} ORDER BY year DESC")`,
+                t.where
+                  ? `=QUERY(PRACTICE, "SELECT * WHERE ${t.where} ORDER BY year DESC")`
+                  : `=QUERY(PRACTICE, "SELECT *")`,
                 i,
               )
             }
@@ -383,8 +390,13 @@ export function CVSheet({ rows }: { rows: CVRow[] }) {
         <tbody>
           {visible.map((r, ri) => {
             const prev = visible[ri - 1];
-            const repeat = groupByYear && !!prev && prev.year === r.year;
-            const start = groupByYear && !!prev && prev.year !== r.year;
+            const sameGroup = !!prev && (!groupByType || prev.type === r.type);
+            const repeat =
+              (groupByYear || groupByType) && sameGroup && prev.year === r.year;
+            const start =
+              !!prev &&
+              ((groupByYear && prev.year !== r.year) ||
+                (groupByType && prev.type !== r.type));
             return (
               <tr
                 key={`${r.type}-${r.title}-${ri}`}
