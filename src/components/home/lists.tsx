@@ -92,9 +92,18 @@ export function ToolsList() {
 export function InTheWorksTeaser() {
   return (
     <p className="subnote">
-      <Editable id="inTheWorks.teaser" as="span">
-        Still being documented: 2026 visuals for a world tour and two Asia tours,
-        festival stages, a temple performance in Tokyo, and workshops.
+      <Editable id="inTheWorks.teaser.lead">
+        Documentation coming soon for the Avenged Sevenfold
+      </Editable>{" "}
+      <strong>
+        <Editable id="inTheWorks.teaser.tour">world tour</Editable>
+      </strong>
+      <Editable id="inTheWorks.teaser.mid">, the Nabii and Thread</Editable>{" "}
+      <strong>
+        <Editable id="inTheWorks.teaser.asia">Asia tours</Editable>
+      </strong>
+      <Editable id="inTheWorks.teaser.rest">
+        , the 2026 A3 and Meredith festivals, and more.
       </Editable>{" "}
       <a href="#in-the-works">in the works ↓</a>
     </p>

@@ -769,7 +769,11 @@ html::-webkit-scrollbar {
   line-height: 1.45;
   color: var(--soft);
   max-width: 60ch;
-  margin-top: 0.35em;
+  margin: 0.9em 0 1.8em;
+}
+.subnote strong {
+  font-weight: 700;
+  white-space: nowrap;
 }
 .subnote a,
 .subnote a:visited {
