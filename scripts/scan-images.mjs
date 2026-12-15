@@ -288,9 +288,12 @@ for (const d of dirs(toolImagesOut)) {
 // --- CV: content/cv.csv -> src/content/cv-data.ts ---------------------------
 // The CV is edited as a spreadsheet: open content/cv.csv in Excel / Numbers /
 // Sheets, change rows, save it back. Columns:
-//   section (performance|award|press|teaching|education), year, title,
-//   detail, link_href, link_label
-// Rows keep their file order on the site.
+//   section (commission|performance|award|press|teaching|education), year,
+//   title, detail, link_href, link_label
+// Rows keep their file order on the site. "commission" rows are for client
+// work that has no project page yet; work with a page is read from
+// src/content/projects. A performance row whose link_href is a project page
+// (/work/<slug>/) stands for that project, so the CV lists it once.
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -337,6 +340,7 @@ if (existsSync(cvCsvPath)) {
   const iHref = col("link_href");
   const iLabel = col("link_label");
   const buckets = {
+    commission: [],
     performance: [],
     award: [],
     press: [],
@@ -371,6 +375,8 @@ export interface CVEntry {
   detail?: string;
   link?: { href: string; label: string };
 }
+
+export const commissions: CVEntry[] = ${JSON.stringify(buckets.commission, null, 2)};
 
 export const performances: CVEntry[] = ${JSON.stringify(buckets.performance, null, 2)};
 

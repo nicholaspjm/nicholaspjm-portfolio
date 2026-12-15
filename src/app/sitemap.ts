@@ -19,13 +19,14 @@ export const dynamic = "force-static";
 // all 31 pages changed on every deploy; it learns to ignore a lastmod that
 // always moves, so an honest omission beats a date that means nothing.
 //
-// /cv and /sketches are left out while they are placeholders (see their
-// noindex); add them back once they carry real content.
+// /sketches is left out while it is a placeholder (see its noindex); add it
+// back once it carries real content.
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: loc("/"), changeFrequency: "monthly", priority: 1 },
     { url: loc("/work/"), changeFrequency: "monthly", priority: 0.9 },
     { url: loc("/visual/"), changeFrequency: "monthly", priority: 0.7 },
+    { url: loc("/cv/"), changeFrequency: "monthly", priority: 0.6 },
     { url: loc("/info/"), changeFrequency: "yearly", priority: 0.6 },
   ];
 

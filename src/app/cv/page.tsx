@@ -3,116 +3,91 @@ import Link from "next/link";
 import { site } from "@/content/site";
 import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
-import { getListedProjects } from "@/lib/projects";
-import {
-  performances,
-  awards,
-  press,
-  teaching,
-  education,
-} from "@/content/cv";
-import { CVSheet, type CVRow } from "@/components/ui/cv-sheet";
+import { getCVSections, type CVRow } from "@/lib/cv";
 import { Editable } from "@/components/ui/editable";
+import styles from "./cv.module.css";
 
-export const metadata: Metadata = {
-  ...pageMeta({
-    title: "CV of exhibitions, festivals, commissions & teaching",
-    description:
-      "Curriculum vitae for Nicholas Marriott: installations, festival and live-visual commissions, awards, press, teaching and education.",
-    path: "/cv/",
-  }),
-  // The live page only carries a holding note (the sheet renders in dev only),
-  // so keep it out of the index until it does. Drop this, and add /cv/ back to
-  // sitemap.ts, when the CV goes live.
-  robots: { index: false, follow: true },
-};
+export const metadata: Metadata = pageMeta({
+  title: "CV of exhibitions, festivals, commissions & teaching",
+  description:
+    "Curriculum vitae for Nicholas Marriott: commissions, installations, festival and live-visual performance, teaching, awards, press, public tools and education.",
+  path: "/cv/",
+});
+
+function RowTitle({ row }: { row: CVRow }) {
+  if (!row.href) return <span className={styles.title}>{row.title}</span>;
+  if (row.href.startsWith("/")) {
+    return (
+      <Link href={row.href} className={styles.title}>
+        {row.title}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={row.href}
+      className={styles.title}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {row.title}
+    </a>
+  );
+}
 
 export default function CVPage() {
-  const projects = getListedProjects();
-
-  const rows: CVRow[] = [
-    ...projects.map((p) => ({
-      year: p.year,
-      type:
-        p.section === "installation"
-          ? "Installation"
-          : p.section === "sketch"
-            ? "Sketch"
-            : "Project",
-      title: p.title,
-      detail: [p.summary, p.role].filter(Boolean).join(" "),
-    })),
-    ...performances.map((p) => ({
-      year: p.year,
-      type: "Performance",
-      title: p.title,
-      detail: p.detail ?? "",
-    })),
-    ...awards.map((a) => ({
-      year: a.year,
-      type: "Award",
-      title: a.title,
-      detail: a.detail ?? "",
-    })),
-    ...press.map((p) => ({
-      year: p.year,
-      type: "Press",
-      title: p.title,
-      detail: p.detail ?? "",
-    })),
-    ...teaching.map((t) => ({
-      year: t.year,
-      type: "Teaching",
-      title: t.title,
-      detail: t.detail ?? "",
-    })),
-    ...education.map((e) => ({
-      year: e.year,
-      type: "Education",
-      title: e.title,
-      detail: e.detail ?? "",
-    })),
-  ].sort((a, b) => {
-    const ay = parseInt(a.year, 10) || 0;
-    const by = parseInt(b.year, 10) || 0;
-    return by - ay;
-  });
+  const sections = getCVSections();
+  const domain = new URL(site.url).host;
 
   return (
     <>
-
-      <h1 className="labelrow">
-        <Editable id="label.cv" as="span" className="extra">
-          Nicholas Marriott CV
+      <h1 className="labelrow" style={{ marginTop: "0.6em" }}>
+        <Editable id="cv.label.title" as="span" className="extra">
+          nicholas marriott, cv
         </Editable>
       </h1>
 
-      {/* The CV sheet is held back from the live site for now; localhost
-          still shows it so it can keep being worked on. */}
-      {process.env.NODE_ENV === "development" ? (
-        <>
-          <p className="foot" style={{ color: "#c00" }}>
-            [localhost only: the live site shows a holding note here]
-          </p>
-          <CVSheet rows={rows} />
-        </>
-      ) : (
-        <p style={{ marginTop: "1.2em", maxWidth: "56ch" }}>
-          <Editable id="cv.inProgress" as="span">
-            The full CV is still being put together.
-          </Editable>{" "}
-          In the meantime every project is in the{" "}
-          <Link href="/work">list view</Link>, and performances, teaching and
-          press are on the <Link href="/">index</Link>. Last updated{" "}
-          {lastUpdated}.
-        </p>
-      )}
-
-      <p className="foot">
-        b. 1999, Aotearoa New Zealand · Naarm / Melbourne, Australia ·{" "}
-        <a href={`mailto:${site.email}`}>{site.email}</a> · +61 480 748 953 ·
-        nicholaspjm.com · @nicholaspjm
+      <p className={`foot ${styles.head}`}>
+        b. 1999, Aotearoa New Zealand · based in Naarm / Melbourne, Australia
+        <br />
+        <a href={`mailto:${site.email}`}>{site.email}</a> ·{" "}
+        <a href={site.url}>{domain}</a> ·{" "}
+        <a
+          href="https://instagram.com/nicholaspjm"
+          target="_blank"
+          rel="noreferrer"
+        >
+          @nicholaspjm
+        </a>
+        <br />
+        Last updated {lastUpdated}.
       </p>
+
+      {sections.map((s) => (
+        <section key={s.id} className={styles.section} id={s.id}>
+          <h2 className="labelrow tight">
+            <Editable id={`cv.label.${s.id}`} as="span" className="extra">
+              {s.label}
+            </Editable>
+          </h2>
+          <ul className={styles.list}>
+            {s.rows.map((r, i) => (
+              <li key={`${s.id}-${i}`} className={styles.row}>
+                <span className={styles.year}>{r.year}</span>
+                <span>
+                  <RowTitle row={r} />
+                  {r.detail && (
+                    <>
+                      <br />
+                      {r.detail}
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

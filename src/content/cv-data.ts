@@ -6,21 +6,63 @@ export interface CVEntry {
   link?: { href: string; label: string };
 }
 
+export const commissions: CVEntry[] = [
+  {
+    "year": "2026",
+    "title": "Avenged Sevenfold world tour",
+    "detail": "Visuals for “See You Later”, used on the tour including Rock in Rio, 5 September 2026."
+  }
+];
+
 export const performances: CVEntry[] = [
+  {
+    "year": "2026",
+    "title": "Meredith Music Festival, with Nū",
+    "detail": "Meredith, Victoria, December 2026. Live visuals for Nū's set."
+  },
+  {
+    "year": "2026",
+    "title": "A3 Festival 2026",
+    "detail": "Visual design, with lasers and towers alongside Joli Boardman. November 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Ryozenji temple, Tokyo",
+    "detail": "Live visual performance, 15 November 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Thread, Asia tour",
+    "detail": "Visual design for Thread's Asia dates, including Chengdu, October 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Nabii, Naarm / Melbourne and Asia tour",
+    "detail": "Tour visuals for Nabii, from the Naarm / Melbourne show on 10 September 2026 through the Asia tour, including Tokyo."
+  },
+  {
+    "year": "2026",
+    "title": "System Error, Platform",
+    "detail": "SYS_ERROR at Platform, Naarm / Melbourne, 17 July 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Luminous Festival",
+    "detail": "Presented a commissioned work, March 2026."
+  },
   {
     "year": "2026",
     "title": "Pitch Music & Arts",
     "detail": "Grampian Plains, Victoria. Visual design and live performance."
   },
   {
-    "year": "2026",
-    "title": "Luminous Festival",
-    "detail": "Presented a commissioned work."
-  },
-  {
     "year": "2025",
     "title": "Platform Presents",
-    "detail": "Group exhibition, Naarm / Melbourne."
+    "detail": "Group exhibition, Naarm / Melbourne.",
+    "link": {
+      "href": "/work/hybrid-1-0/",
+      "label": "Hybrid 1.0"
+    }
   },
   {
     "year": "2025",
@@ -35,12 +77,20 @@ export const performances: CVEntry[] = [
   {
     "year": "2025",
     "title": "Pitch Music & Arts: Far from God, Close to Heaven",
-    "detail": "Grampian Plains, Victoria. Three-hour improvised audiovisual set."
+    "detail": "Grampian Plains, Victoria. Three-hour improvised audiovisual set.",
+    "link": {
+      "href": "/work/pitch-far-from-god/",
+      "label": "project"
+    }
   },
   {
     "year": "2025",
     "title": "A3 Festival, Main Stage",
-    "detail": "Visual design and live performance."
+    "detail": "Visual design and live performance.",
+    "link": {
+      "href": "/work/a3-festival/",
+      "label": "project"
+    }
   },
   {
     "year": "2025",
@@ -91,6 +141,31 @@ export const teaching: CVEntry[] = [
     "detail": "Regular TouchDesigner workshops, artist talks, and live visual events across Naarm / Melbourne."
   },
   {
+    "year": "2026",
+    "title": "Talk, GUM, Foshan",
+    "detail": "“Living Systems”: biological systems and biomimicry in TouchDesigner. 7 October 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Workshop, Platform x Touch Collective",
+    "detail": "TouchDesigner workshop, Naarm / Melbourne, 2 October 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Workshop, Platform, Sydney",
+    "detail": "TouchDesigner workshop, 8 August 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Workshop, Platform, Asian Heritage Week",
+    "detail": "TouchDesigner workshop, 23 May 2026."
+  },
+  {
+    "year": "2026",
+    "title": "Touch Collective online workshops",
+    "detail": "TouchDesigner workshops, February and March 2026."
+  },
+  {
     "year": "2025",
     "title": "Speaker, Creative Technology Melbourne",
     "detail": "Invited talk on real-time visual systems."
@@ -110,11 +185,11 @@ export const education: CVEntry[] = [
   },
   {
     "year": "2021",
-    "title": "B.A. of Arts",
+    "title": "Bachelor of Arts",
     "detail": "University of Auckland."
   },
   {
     "year": "2018",
-    "title": "上智大学"
+    "title": "Sophia University (上智大学), Tokyo"
   }
 ];
