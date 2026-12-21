@@ -21,6 +21,7 @@ import {
   InTheWorksList,
   InTheWorksTeaser,
   ToolsList,
+  DevList,
   TeachingList,
   AwardsPressList,
   EducationList,
@@ -223,6 +224,16 @@ export default function Home() {
         </Editable>
       </p>
       <InTheWorksList />
+
+      <NoiseRule />
+
+      {/* DEVELOPER: apps, sites and web tools ---------------------------- */}
+      <p id="developer">
+        <Editable id="label.developer" as="span" className="extra">
+          developer
+        </Editable>
+      </p>
+      <DevList />
 
       <NoiseRule />
 

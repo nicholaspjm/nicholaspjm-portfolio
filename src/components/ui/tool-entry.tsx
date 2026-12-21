@@ -17,6 +17,7 @@ export function ToolEntry({
   summary,
   stack,
   idx,
+  idPrefix = "tool",
 }: {
   href: string;
   prev: string;
@@ -24,17 +25,19 @@ export function ToolEntry({
   summary: string;
   stack: string;
   idx: number;
+  /** Editable id namespace, so a second list can reuse this row. */
+  idPrefix?: string;
 }) {
   const editMode = useSyncExternalStore(subscribe, getEditMode, () => false);
 
   const inner = (
     <>
-      <Editable id={`tool.${idx}.name`} as="span" className="tool-name">
+      <Editable id={`${idPrefix}.${idx}.name`} as="span" className="tool-name">
         {name}
       </Editable>{" "}
       <span className="foot">({stack})</span>
       <br />
-      <Editable id={`tool.${idx}.summary`} as="span" className="tool-sum">
+      <Editable id={`${idPrefix}.${idx}.summary`} as="span" className="tool-sum">
         {summary}
       </Editable>
     </>

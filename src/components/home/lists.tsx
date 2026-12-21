@@ -1,6 +1,7 @@
 import { site } from "@/content/site";
 import { performances, awards, press, teaching, education } from "@/content/cv";
 import { tools } from "@/content/tools";
+import { devWork } from "@/content/dev";
 import { inTheWorks } from "@/content/in-the-works";
 import * as media from "@/content/project-images";
 import { Editable } from "@/components/ui/editable";
@@ -80,6 +81,47 @@ export function ToolsList() {
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+/** Developer work: apps, sites and web tools, each with its screenshots and
+ *  links (the live thing first, then the repo). */
+export function DevList() {
+  return (
+    <ul className="tool-list dev-list">
+      {devWork.map((d, i) => (
+        <li key={d.slug}>
+          <ToolEntry
+            href={d.links[0]?.href ?? "#"}
+            prev={JSON.stringify({ t: d.name, y: d.year, k: "developer", s: d.summary })}
+            name={d.name}
+            summary={d.summary}
+            stack={d.stack}
+            idx={i}
+            idPrefix="dev"
+          />
+          {d.links.length > 1 && (
+            <p className="entry-actions">
+              {d.links.map((l, j) => (
+                <span key={l.href}>
+                  {j > 0 && " · "}
+                  <a href={l.href} target="_blank" rel="noreferrer">
+                    {l.label} ↗
+                  </a>
+                </span>
+              ))}
+            </p>
+          )}
+          <ImageRow
+            images={d.images.map((src) => ({ src, alt: `${d.name} screenshot` }))}
+            sizeClass=""
+            title={d.name}
+            oneOnMobile
+            resizeId={`dev-${d.slug}`}
+          />
+        </li>
+      ))}
     </ul>
   );
 }
