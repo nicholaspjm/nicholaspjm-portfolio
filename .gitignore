@@ -95,3 +95,6 @@ CLAUDE.md
 .claude/
 AGENTS.md
 .cursor/
+
+# local video re-encode test, never shipped
+/public/_vidtest/

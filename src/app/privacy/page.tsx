@@ -10,6 +10,8 @@ export const metadata: Metadata = pageMeta({
   path: "/privacy/",
 });
 
+// The Google OAuth consent screen for the hub dashboard links here as its
+// privacy policy. Keep this URL live and keep the Search Console section accurate.
 const updated = "22 December 2026";
 
 export default function PrivacyPage() {
