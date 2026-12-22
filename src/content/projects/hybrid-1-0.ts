@@ -23,6 +23,9 @@ export const project: Project = {
       lead: true,
       paragraphs: [
         "Hybrid 1.0 is a live audiovisual installation, presented as part of the Platform Presents group exhibition in Naarm / Melbourne.",
+        "Four frosted acrylic panels hang on steel wire from a free-standing aluminium frame. Behind them sit 640 LEDs, driven live from TouchDesigner. The acrylic softens each point of light, so the panels read as slow fields of colour rather than a screen.",
+        "Visuals respond to sound in real time, shifting from saturated reds and greens to drifting pale blooms. Up close the individual LEDs show through as fine vertical lines.",
+        "Hung at head height in the middle of the room, the frame became part of the crowd. People danced in front of it and turned into silhouettes against the light.",
       ],
     },
   ],

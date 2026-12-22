@@ -73,7 +73,7 @@ export default function InfoPage() {
 
       <p className="foot" style={{ marginTop: "0.8em" }}>
         &copy; {new Date().getFullYear()} Nicholas Marriott, Naarm /
-        Melbourne.
+        Melbourne. · <Link href="/privacy">privacy</Link>
       </p>
     </>
   );

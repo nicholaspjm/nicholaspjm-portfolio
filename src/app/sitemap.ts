@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: loc("/visual/"), changeFrequency: "monthly", priority: 0.7 },
     { url: loc("/cv/"), changeFrequency: "monthly", priority: 0.6 },
     { url: loc("/info/"), changeFrequency: "yearly", priority: 0.6 },
+    { url: loc("/privacy/"), changeFrequency: "yearly", priority: 0.2 },
   ];
 
   // Listed works only. An `unlisted` project still resolves at its URL — that
