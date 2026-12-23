@@ -144,9 +144,10 @@
   /* where the mouse spends its time, on a grid 50 across and 40px down */
   let heat = new Map<number, number>(), mx = -1, my = 0, moved = 0;
 
-  /* what the pointer rests on */
-  let over = "", overAt = 0;
-  function rest() { if (over) { const s = one((until() - overAt) / 1000); if (s >= 0.3) put("hov", over, s); } over = ""; }
+  /* what the pointer rests on. Things also slide under a still mouse, so it
+     only counts once the mouse itself moves; the strips slide most, and "opn" speaks for them */
+  let over = "", next = "", overAt = 0;
+  function rest() { if (over) { const s = one((until() - overAt) / 1000); if (s >= 0.3) put("hov", over, s); } over = next = ""; }
   /* which strip, or which row on a phone, is open */
   let open = "", openAt = 0, held = "";
   function shut() { if (open) { const s = one((until() - openAt) / 1000); if (s >= 1) put("opn", open, s); } open = ""; }
@@ -188,9 +189,10 @@
   /* ---------- listening ---------- */
   const on = (t: EventTarget, type: string, f: (e: never) => void, passive = true) => t.addEventListener(type, f as EventListener, { capture: true, passive });
   const alive = () => { last = Date.now(); };
+  const mouse = (e: PointerEvent) => { alive(); if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; moved = last; } };
 
-  on(d, "pointermove", (e: PointerEvent) => { alive(); if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; moved = last; } });
-  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === over) return; rest(); if (!/^(bare|stack$|map$)/.test(k)) { over = k; overAt = Date.now(); } });
+  on(d, "pointermove", (e: PointerEvent) => { mouse(e); if (next) { over = next; next = ""; overAt = last; } });
+  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === (over || next)) return; rest(); if (!/^(bare|stack$|map$)|@stack$/.test(k)) next = k; });
   on(d.documentElement, "pointerleave", (e: PointerEvent) => { if (e.target === d.documentElement) { rest(); mx = -1; } });
   on(w, "scroll", () => {
     alive(); const y = scrollY, way = Math.sign(y - peak);
@@ -201,7 +203,7 @@
   });
 
   let down: { el: Element; x: number; y: number; t: number; pull: boolean; panel: boolean } | null = null;
-  on(d, "pointerdown", (e: PointerEvent) => { alive(); down = { el: e.target as Element, x: e.clientX, y: e.clientY, t: last, pull: false, panel: !!d.querySelector(".about-this") }; });
+  on(d, "pointerdown", (e: PointerEvent) => { mouse(e); down = { el: e.target as Element, x: e.clientX, y: e.clientY, t: last, pull: false, panel: !!d.querySelector(".about-this") }; });
   on(d, "pointerup", (e: PointerEvent) => {
     const n = down?.el.closest?.("svg .n"); if (!n || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 8) return;
     down.pull = true; put("pul", name(n));
@@ -234,7 +236,7 @@
   on(d, "copy", () => { const s = getSelection()?.toString() ?? ""; put("cpy", s.includes("@nicholaspjm") ? "email" : /480\s?748/.test(s) ? "phone" : "other"); });
   let keys = false;
   on(d, "keydown", (e: KeyboardEvent) => { alive(); if (e.key === "Tab" && !keys) { keys = true; put("kbd"); } });
-  on(d, "play", (e: Event) => { const v = e.target as HTMLVideoElement; if (!v.matches(".vid")) put("ply", name(v)); });
+  on(d, "play", (e: Event) => { const v = e.target as HTMLVideoElement; if (!v.matches(".vid,[data-stack] *")) put("ply", name(v)); });
   on(w, "blur", () => { setTimeout(() => { const f = d.activeElement; if (f?.tagName === "IFRAME") put("yt", name(f)); }); });
   w.visualViewport?.addEventListener("resize", () => { if (!zoomed && (w.visualViewport?.scale ?? 1) > 1.25) { zoomed = true; put("pin"); } });
   const wide = () => (innerWidth < 900 ? 0 : 1); let size = wide();
@@ -259,13 +261,14 @@
   }
 
   /* ---------- coming and going ---------- */
-  function hide() { attention(false); tally(); speed(); put("hid"); send(); }
-  on(d, "visibilitychange", () => { if (d.hidden) hide(); else { alive(); fresh(); attention(true); put("vis"); } });
+  let gone = false; // leaving a page can be announced twice
+  function hide() { if (gone) return; gone = true; attention(false); tally(); speed(); put("hid"); send(); }
+  on(d, "visibilitychange", () => { if (d.hidden) hide(); else { gone = false; alive(); fresh(); attention(true); put("vis"); } });
   on(w, "pagehide", () => { if (!d.hidden) hide(); });
-  on(w, "pageshow", (e: PageTransitionEvent) => { if (e.persisted) { alive(); fresh(); attention(true); } });
+  on(w, "pageshow", (e: PageTransitionEvent) => { if (e.persisted) { gone = false; alive(); fresh(); attention(true); } });
   /** Back after a long break, or on another day: that is a new visit. */
   function fresh() { const v = visitNow(); if (v.i === visit.i) return; visit = v; load = rand(3); seq = made = 0; rows = []; first = { ...context(), r: "", u: "||" }; begin(true); }
 
-  const start = () => { last = Date.now(); begin(true); if (d.hidden) { awake = false; put("hid"); } save(); setInterval(tick, TICK); setTimeout(send, 4000); };
+  const start = () => { last = Date.now(); begin(true); if (d.hidden) { awake = false; gone = true; put("hid"); } save(); setInterval(tick, TICK); setTimeout(send, 4000); };
   if ((d as Document & { prerendering?: boolean }).prerendering) d.addEventListener("prerenderingchange", start, { once: true }); else start();
 })();

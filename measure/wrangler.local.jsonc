@@ -5,7 +5,7 @@
   "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  "build": { "command": "node build.mjs", "watch_dir": "." },
+  "build": { "command": "node measure/build.mjs", "watch_dir": "measure" },
   "vars": { "DEV": "1" },
   "assets": { "directory": "../out", "not_found_handling": "404-page", "run_worker_first": ["/_m/*"] },
   "d1_databases": [

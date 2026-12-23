@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  "build": { "command": "node build.mjs", "watch_dir": "." },
+  "build": { "command": "node measure/build.mjs", "watch_dir": "measure" },
   "routes": [{ "pattern": "nicholaspjm.com/_m/*", "zone_name": "nicholaspjm.com" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "portfolio-visits", "database_id": "NOT-CREATED-YET" }
