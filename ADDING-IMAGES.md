@@ -85,12 +85,21 @@ place (if you export from Google Sheets, download as CSV and replace the
 file). Then `npm run scan-images` (or restart dev / push) and the site
 updates.
 
-Columns: `section` (performance, award, press, teaching, education),
-`year` (blank for ongoing items), `title`, `detail`, and optionally
-`link_href` + `link_label` for an external link. Rows keep their file
-order on the site. Add rows, delete rows, reorder freely; project rows on
-the /cv sheet come from the work pages automatically and are not in this
-file.
+Columns:
+
+- `section`: `tour`, `video`, `installation`, `performance`, `software`,
+  `teaching`, `award`, `press` or `education`
+- `year`: `ongoing` for work that has not ended
+- `title`
+- `detail`: what it was and what you did
+- `place`: where and when. Within a year, rows sort by the first month named
+  here
+- `link_href` and `link_label`: a project page (`/work/<slug>/`) or an address
+  elsewhere
+
+A row that links to a project page sets how that project reads on the CV. A
+project, app or tool with no row is still listed, using the text from its own
+page.
 
 ## Tool photos
 

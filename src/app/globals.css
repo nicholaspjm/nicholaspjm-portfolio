@@ -361,8 +361,6 @@ body:has(.web) .foot-nav { display: none; }
 /* ---------------------------------------------------------------------------
    Spreadsheet (/cv); the rest is in cv/cv.css
    ------------------------------------------------------------------------ */
-.cv-sheet { --font-body: Arial, Helvetica, sans-serif; font-family: var(--font-body); }
-.cv-toolbar > button { color: var(--link); text-decoration: underline; text-underline-offset: 2px; margin-right: 6px; }
 .sheet {
   font-family: var(--font-body);
   font-size: 13px;
