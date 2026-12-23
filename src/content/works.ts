@@ -31,16 +31,24 @@ export interface Work {
 }
 
 export const works: Work[] = [
-  { id: "a7x", name: "Avenged Sevenfold, world tour", role: "Tour visuals", text: "Visuals for “See You Later”, shown on the band's 2026 world tour and at Rock in Rio.", href: "/cv/", year: "2026" },
+  { id: "a7x", slug: "avenged-sevenfold-world-tour", name: "Avenged Sevenfold, world tour", role: "Tour visuals", text: "Visuals for “See You Later”, shown on the band's 2026 world tour and at Rock in Rio.", still: "thumbs/avenged-sevenfold-world-tour/01.jpg", wide: "projects/avenged-sevenfold-world-tour/01.jpg", clip: "avenged-sevenfold-world-tour/on-stage.mp4" },
+  { id: "nabii", slug: "nabii-asia-tour", name: "Nabii, Asia tour visuals", role: "Tour visual design", text: "A timecoded, 14-song show that opened in Naarm / Melbourne and travelled through Asia.", still: "posters/nabii-asia-tour/naarm-show.jpg", clip: "nabii-asia-tour/naarm-show.mp4" },
+  { id: "threadtour", slug: "thread-asia-tour", name: "Thread, Asia tour visuals", role: "Tour visual design", text: "Visuals for Thread's 2026 dates in Asia, including Chengdu.", still: "posters/thread-asia-tour/club.jpg", clip: "thread-asia-tour/club.mp4" },
   { id: "xx", slug: "the-xx-festival-tour", name: "The xx, Coachella and festival tour", role: "Tour visual design", text: "Visuals that react to the music, for the 2026 festival tour and the Coachella main stage.", still: "thumbs/the-xx-festival-tour/IMG_0307.JPG", wide: "projects/the-xx-festival-tour/IMG_0307.JPG" },
   { id: "murph", slug: "its-murph-weightless-tour", name: "Its Murph, Weightless Tour visuals", role: "Tour visual design", text: "Visuals for the 2026 Weightless Tour across North America.", still: "thumbs/its-murph-weightless-tour/IMG_0334.JPEG", clip: "its-murph-weightless-tour/murphv2.mp4", start: 11.5 },
   { id: "ravyn", slug: "ravyn-lenae-sips-and-sounds", name: "Ravyn Lenae, Sips & Sounds Festival", role: "Stage visual design", text: "Stage visuals for a set at Sips & Sounds Music Festival in Austin, Texas." },
-  { id: "nu", slug: "nu-saul-williams", name: "Nū, opening for Saul Williams", role: "Live concert visuals", text: "Live visuals for Nū's opening set at “Saul Williams meets Carlos Niño & Friends”, Melbourne Recital Centre, RISING 2026." },
-  { id: "a3", slug: "a3-festival", name: "A3 Festival, main stage visuals", role: "Visual design, live performance", text: "Main-stage visuals for A3 Festival 2025, designed in advance and performed live.", still: "posters/a3-festival/img-5439.jpg", wide: "posters/a3-festival/img-5261.jpg", clip: "a3-festival/img-5261.mp4", start: 5.5 },
+  { id: "nu", slug: "nu-saul-williams", name: "Nū, opening for Saul Williams", role: "Live concert visuals", text: "Live visuals for Nū's opening set at “Saul Williams meets Carlos Niño & Friends”, Melbourne Recital Centre, RISING 2026.", still: "thumbs/nu-saul-williams/01.jpg" },
+  { id: "meredith", slug: "nu-meredith", name: "Nū, Meredith Music Festival", role: "Live concert visuals", text: "Live visuals in full daylight, for Nū's Sunday morning set at Meredith 2026.", still: "thumbs/nu-meredith/01.jpg", clip: "nu-meredith/stage-1.mp4" },
+  { id: "a3", slug: "a3-festival", name: "A3 Festival 2025, main stage", role: "Visual design, live performance", text: "Main-stage visuals for A3 Festival 2025, designed in advance and performed live.", still: "posters/a3-festival/img-5439.jpg", wide: "posters/a3-festival/img-5261.jpg", clip: "a3-festival/img-5261.mp4", start: 5.5 },
+  { id: "a326", slug: "a3-festival-2026", name: "A3 Festival 2026, LED wall and towers", role: "Visual design, live performance", text: "One picture across an LED wall and six towers, played live. With Joli Boardman and Studio John Fish.", still: "thumbs/a3-festival-2026/01.jpg", wide: "projects/a3-festival-2026/01.jpg" },
+  { id: "topia", slug: "topia-festival", name: "TOPIA Festival, main stage visuals", role: "Visual design, live performance", text: "Visuals projected onto fabric around the main stage, at Abbotsford Convent in Naarm / Melbourne.", still: "posters/topia-festival/fabric-2.jpg", clip: "topia-festival/fabric-2.mp4" },
+  { id: "ryozenji", slug: "ryozenji-temple", name: "Ryozenji Temple, Japan, live visuals", role: "Live visual performance", text: "Projected onto screens hung inside the hall of a temple in Shizuoka, Japan.", still: "thumbs/ryozenji-temple/01.jpg", clip: "ryozenji-temple/during-the-set.mp4" },
+  { id: "syserror", slug: "system-error", name: "SYS_ERROR, club night visuals", role: "Live visuals", text: "Visuals for Platform Presents' night at The Industrique, Naarm / Melbourne.", still: "thumbs/system-error/02.jpg", clip: "system-error/stage.mp4" },
+  { id: "pitch26", slug: "pitch-2026", name: "Pitch Music & Arts 2026, live visuals", role: "Visual design, live performance", text: "Visual design and live performance at the 2026 festival, on the Grampian Plains in Victoria.", still: "posters/pitch-2026/installation.jpg", clip: "pitch-2026/installation.mp4" },
   { id: "ftc26", slug: "for-the-cause-2026", name: "For The Cause 2026, stage lighting", role: "Lighting design, main-stage visuals", text: "The full lighting design and main-stage visuals for an intimate festival on Boonwurrung Country.", still: "thumbs/for-the-cause-2026/IMG_1492.JPEG", clip: "for-the-cause-2026/ftc-30.mp4", start: 1.5 },
   { id: "ftc25", slug: "for-the-cause-25", name: "For The Cause 2025, stage visuals", role: "Visual and lighting design", text: "Main-stage visuals built around an endlessly evolving fractal, for a festival on Boonwurrung Country.", still: "posters/for-the-cause-25/01.jpg", clip: "for-the-cause-25/01.mp4", start: 1.5 },
   { id: "thread", slug: "thread-congee-club", name: "Thread & Congee Club, live visuals", role: "Live visual design", text: "Real-time visuals that move with the sound, for the club night's first birthday in Naarm / Melbourne.", still: "posters/thread-congee-club/tdmovieout-82-1.jpg", clip: "thread-congee-club/tdmovieout-82-1.mp4" },
-  { id: "handclap", slug: "handclap-album-launch", name: "Hand Clap, album launch visuals", role: "Live concert visuals", text: "Live visuals for the band's album launch in Naarm / Melbourne." },
+  { id: "handclap", slug: "handclap-album-launch", name: "Hand Clap, album launch visuals", role: "Live concert visuals", text: "Live visuals for the album launch in Naarm / Melbourne.", still: "thumbs/handclap-album-launch/01.jpg", clip: "handclap-album-launch/render-1.mp4" },
   { id: "live", slug: "live-coding", name: "Live audiovisual performances", role: "Audiovisual performance", text: "A series across 2024 and 2025, with sound and visuals built from nothing in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg", clip: "live-coding/img-2225-2.mp4" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, live coding", role: "Live coding, visual performance", text: "A collaborative audiovisual performance in a gallery, written in code as it happens.", still: "thumbs/cat-among-animals/01.jpg", clip: "cat-among-animals/visual1-render-1-1.mp4" },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts, three-hour set", role: "Visual design, live performance", text: "“Far from God, Close to Heaven”: an improvised audiovisual set on the Grampian Plains in Victoria.", still: "thumbs/pitch-far-from-god/01.jpg", clip: "pitch-far-from-god/trimmed-stars-2.mp4" },
@@ -59,8 +67,9 @@ export const works: Work[] = [
   { id: "cuecue", name: "CueCue, DJ library app", role: "Application design and development", text: "An iPhone and Android app that plays and organises the music on DJ USB drives.", href: "https://cuecuedj.app", year: "2026", still: "dev/cuecue/edit-01-playlist-dark.jpg", whole: true },
   { id: "dream", name: "Dream Deposit, interactive archive", role: "Web development, projection", text: "Visitors type in a dream, and it joins the others in a projected jar.", href: "https://nicholaspjm.github.io/dream-deposit-live/", year: "2026", still: "dev/dream-deposit/01.jpg" },
   { id: "patchplot", name: "patchplot, lighting plan software", role: "Software design and development", text: "A lighting plot planner for clubs and small venues, used in the browser.", href: "https://nicholaspjm.github.io/patchplot/", year: "2026", still: "dev/patchplot/01.jpg" },
-  { id: "gobo", name: "gobo, live coding for stage lights", role: "Software design and development", text: "A browser tool for live-coding DMX stage lighting.", href: "https://nicholaspjm.github.io/gobo-dmx-live-code/", year: "2026", still: "dev/gobo/01.jpg" },
+  { id: "gobo", name: "gobo, live coding for stage lights", role: "Software design and development", text: "A browser tool for live-coding DMX stage lighting.", href: "https://gobolive.cc/", year: "2026", still: "dev/gobo/01.jpg" },
   { id: "woven", slug: "woven-touch", name: "Woven Touch, interactive type tool", role: "Real-time instrument, released tool", text: "An open TouchDesigner tool that weaves text, images and 3D shapes into thread you can pull.", still: "posters/woven-touch/thread-19.jpg", clip: "woven-touch/thread-19.mp4" },
+  { id: "gum", slug: "crafting-new-worlds-with-biomimicry", name: "Biomimicry in TouchDesigner, talk", role: "Talk, real-time simulations", text: "“Crafting New Worlds with Biomimicry”, given at GUM in Foshan, with every simulation running live.", still: "posters/crafting-new-worlds-with-biomimicry/02-reaction-diffusion.jpg", clip: "crafting-new-worlds-with-biomimicry/02-reaction-diffusion.mp4" },
   { id: "touchco", name: "Touch Collective, workshops", role: "Co-founder, education", text: "TouchDesigner workshops, artist talks and live visual events, in Naarm / Melbourne and online.", href: "/cv/", year: "2026" },
 ];
 
@@ -72,9 +81,9 @@ interface EntryGroup { title?: string; kind: WordKind; words: Entry[] }
 
 const entries: EntryGroup[] = [
   { title: "Practice", kind: "kind", words: [
-    { name: "Tour visuals", works: "a7x xx murph" },
-    { name: "Festival stage visuals", works: "a3 ravyn ftc26 ftc25 xx" },
-    { name: "Concert and club visuals", works: "nu thread handclap" },
+    { name: "Tour visuals", works: "a7x xx murph nabii threadtour" },
+    { name: "Festival stage visuals", works: "a3 ravyn ftc26 ftc25 xx a326 topia meredith pitch26" },
+    { name: "Concert and club visuals", works: "nu thread handclap meredith syserror" },
     { name: "Lighting design", works: "ftc26 ftc25 patchplot gobo" },
   ] },
   { kind: "kind", words: [
@@ -85,25 +94,25 @@ const entries: EntryGroup[] = [
   { kind: "kind", words: [
     { name: "Installation design", works: "chadstone hybrid mach1" },
     { name: "Interactive art", works: "forgotten chadstone dream woven" },
-    { name: "Audiovisual performance", works: "live cat pitchffg forgotten atmos a3" },
-    { name: "Projection mapping", works: "atmos dream" },
+    { name: "Audiovisual performance", works: "live cat pitchffg forgotten atmos a3 a326 ryozenji topia pitch26" },
+    { name: "Projection mapping", works: "atmos dream ryozenji topia" },
     { name: "Generative art", works: "organica autumn mach1" },
   ] },
   { kind: "kind", words: [
     { name: "App development", works: "cuecue" },
     { name: "Web development", works: "dream patchplot gobo" },
-    { name: "Teaching and talks", works: "touchco" },
-    { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco" },
+    { name: "Teaching and talks", works: "touchco gum" },
+    { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
   ] },
   // Grey, so it needs no heading: what the work above is made with.
   { kind: "technique", words: [
-    { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven" },
+    { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven gum" },
     { name: "Gaussian splatting", works: "nike smoke" },
     { name: "3D scanning", works: "nike smoke nin" },
     { name: "Audio-reactive visuals", works: "xx thread hybrid" },
     { name: "Live coding", works: "live cat pitchffg gobo" },
     { name: "DMX lighting control", works: "ftc26 patchplot gobo" },
-    { name: "Biological simulation", works: "organica mach1" },
+    { name: "Biological simulation", works: "organica mach1 gum" },
   ] },
   // Each says what it was for, so none of them reads as a bigger claim than it is.
   { title: "Awards & press", kind: "place", words: [
@@ -116,7 +125,8 @@ const entries: EntryGroup[] = [
     { name: "Coachella, main stage", note: "The xx, 2026", works: "xx" },
     { name: "Rock in Rio", note: "Avenged Sevenfold, 2026", works: "a7x" },
     { name: "RISING, Melbourne Recital Centre", note: "Nū, 2026", works: "nu" },
-    { name: "Pitch Music & Arts", note: "three-hour audiovisual set, 2025", works: "pitchffg forgotten" },
+    { name: "Meredith Music Festival", note: "Nū, 2026", works: "meredith" },
+    { name: "Pitch Music & Arts", note: "live visuals, 2025 and 2026", works: "pitchffg forgotten pitch26" },
   ] },
 ];
 
@@ -124,11 +134,11 @@ const entries: EntryGroup[] = [
  *  the front page, `wall` the order of the pictures underneath, where the first
  *  of each group is the large one, and `kinds` are the words beside them. */
 const shelves = [
-  { title: "Visual", short: "Visual", list: "a7x xx murph ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin murph nike smoke odetari ftc25 cheahdx a7x ravyn", kinds: ["Tour visuals", "Festival stage visuals", "Music video visuals", "Visual effects (VFX)", "Album artwork"] },
-  { title: "Installation & performance", short: "Installation", list: "chadstone mach1 forgotten organica a3 ftc26 atmos nu thread handclap live cat pitchffg", wall: "chadstone a3 pitchffg organica mach1 ftc26 live forgotten cat atmos thread nu handclap", kinds: ["Installation design", "Interactive art", "Audiovisual performance", "Projection mapping", "Lighting design", "Concert and club visuals"] },
+  { title: "Visual", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour visuals", "Festival stage visuals", "Music video visuals", "Visual effects (VFX)", "Album artwork"] },
+  { title: "Installation & performance", short: "Installation", list: "chadstone mach1 forgotten organica atmos ryozenji a326 a3 topia ftc26 pitch26 pitchffg meredith nu syserror thread handclap live cat", wall: "a326 chadstone organica ryozenji pitchffg topia mach1 meredith ftc26 live forgotten syserror cat a3 atmos nu pitch26 thread handclap", kinds: ["Installation design", "Interactive art", "Audiovisual performance", "Projection mapping", "Lighting design", "Concert and club visuals"] },
   { title: "Personal explorations", short: "Personal", list: "hybrid autumn woven", wall: "hybrid autumn woven", kinds: ["Generative art", "Interactive art"] },
   { title: "Developer", short: "Developer", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development"] },
-  { title: "Teaching and talks", short: "Teaching", list: "touchco", wall: "touchco", kinds: ["Teaching and talks"] },
+  { title: "Teaching and talks", short: "Teaching", list: "touchco gum", wall: "gum touchco", kinds: ["Teaching and talks"] },
 ];
 
 export interface Word { id: string; name: string; note?: string; kind: WordKind; works: string[] }

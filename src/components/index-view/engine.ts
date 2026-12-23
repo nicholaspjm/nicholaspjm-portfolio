@@ -132,11 +132,12 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const xL = ph ? Math.round(W * 0.37) : Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2;
     const xP = xL + (ph ? W * 0.08 : wide ? Math.max(72, W * 0.06) : 52), xE = xP + most(ids) + 10, xA = xE + (wide ? Math.max(60, W * 0.045) : 44), xN = side ? W - side : W, xB = side ? xN - Math.max(72, W * 0.06) : W;
     const H = ph ? 750 : Math.max(620, Math.min(innerHeight - 158, 800));
-    geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px";
+    geo = { ph, W, xL, xP, xE, xA, xB, xN }; // the list of works may run on below the picture, so its type never gets cramped; the caption stays under the picture
+    const long = ph ? H : Math.max(H, 8 + (ids.length + columns[1].length * 1.55) * 17); fig.style.height = long + "px"; cap.style.marginTop = ph ? "" : `${9 - (long - H)}px`; cap.style.minHeight = ph ? "" : `${60 + long - H}px`;
     const css = document.documentElement.style; css.setProperty("--p", xP + "px"); css.setProperty("--x", xA + "px");
     if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(xB - xA, H); }
     // lines keep one rhythm; spare height goes between the groups
-    const column = (gs: (typeof columns)[number], x: number, right: boolean) => {
+    const column = (gs: (typeof columns)[number], x: number, right: boolean, H: number) => {
       const n = gs.reduce((s, g) => s + g.list.length + (g.head ? 1 : 0), 0) - 0.5, even = (H - 8) / (n + (gs.length - 1) * 0.55), r = Math.min(even, 25), gap = gs.length > 1 ? (H - 8 - r * n) / (gs.length - 1) : 0; let y = 8;
       const put = (e: HTMLElement) => { e.style.top = n1(y) + "px"; e.style.right = right ? W - x + "px" : ""; e.style.left = right ? "" : x + "px"; if (e.dataset.id) at[e.dataset.id] = [right ? x : x + e.offsetWidth, y]; y += r; };
       gs.forEach((g) => { if (g.head) put(g.head); g.list.forEach(put); y += gap; });
@@ -147,7 +148,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
       const left = Math.max(0, H - 6 - all), gap = Math.min(left / 2, 52), more = (left - gap * 2) / columns[2].flatMap((g) => g.list).length; let y = 8;
       gs.forEach((g) => { g.forEach((e, i) => { e.style.top = n1(y) + "px"; e.style.left = x + "px"; if (e.dataset.id) at[e.dataset.id] = [x, y]; y += size(e, i) + (i ? more : 0); }); y += gap; });
     };
-    column(columns[0], xL, true); column(columns[1], xP, false); if (!ph) side3(xN);
+    column(columns[0], xL, true, H); column(columns[1], xP, false, long); if (!ph) side3(xN);
     aim(true);
   }
   main.after = () => {
