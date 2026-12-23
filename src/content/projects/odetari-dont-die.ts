@@ -4,7 +4,7 @@ export const project: Project = {
   slug: "odetari-dont-die",
   title: "DON'T DIE, Odetari ft. SOYEON",
   year: "2026",
-  date: "2025",
+  date: "March 2026",
   credits: ["Client: Odetari", "Featuring SOYEON of (G)I-DLE", "Official music video"],
   weight: 0.8,
   summary:

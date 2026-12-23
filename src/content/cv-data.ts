@@ -10,7 +10,11 @@ export const commissions: CVEntry[] = [
   {
     "year": "2026",
     "title": "Avenged Sevenfold world tour",
-    "detail": "Visuals for “See You Later”, used on the tour. Rock in Rio, 5 September."
+    "detail": "Visuals for “See You Later”, used on the tour. Rock in Rio, 5 September.",
+    "link": {
+      "href": "/work/avenged-sevenfold-world-tour/",
+      "label": "project"
+    }
   }
 ];
 
@@ -18,32 +22,56 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "Meredith Music Festival, with Nū",
-    "detail": "Live visuals for Nū. Meredith, Victoria, December."
+    "detail": "Live visuals for Nū. Meredith, Victoria, December.",
+    "link": {
+      "href": "/work/nu-meredith/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
     "title": "A3 Festival 2026",
-    "detail": "Visuals. November."
+    "detail": "Visuals. November.",
+    "link": {
+      "href": "/work/a3-festival-2026/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
-    "title": "Ryozenji temple, Tokyo",
-    "detail": "Live visual performance. Tokyo, 15 November."
+    "title": "Ryozenji temple, Shizuoka",
+    "detail": "Live visual performance. Shizuoka, Japan, 15 November.",
+    "link": {
+      "href": "/work/ryozenji-temple/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
     "title": "Thread, Asia tour",
-    "detail": "Visual design for Thread's Asia dates. Chengdu, October."
+    "detail": "Visual design for Thread's Asia dates. Chengdu, October.",
+    "link": {
+      "href": "/work/thread-asia-tour/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
     "title": "Nabii, Naarm / Melbourne and Asia tour",
-    "detail": "Tour visuals for Nabii, from the Naarm / Melbourne show through the Asia tour. Naarm / Melbourne, 10 September, and Tokyo."
+    "detail": "Tour visuals for Nabii, from the Naarm / Melbourne show through the Asia tour. Naarm / Melbourne, 10 September, and Tokyo.",
+    "link": {
+      "href": "/work/nabii-asia-tour/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
     "title": "System Error, Platform",
-    "detail": "Visuals for SYS_ERROR. Platform, Naarm / Melbourne, 17 July."
+    "detail": "Visuals for SYS_ERROR. The Industrique, Naarm / Melbourne, 17 July.",
+    "link": {
+      "href": "/work/system-error/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
@@ -53,7 +81,11 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "Pitch Music & Arts",
-    "detail": "Visual design and live performance. Grampian Plains, Victoria."
+    "detail": "Visual design and live performance. Grampian Plains, Victoria.",
+    "link": {
+      "href": "/work/pitch-2026/",
+      "label": "project"
+    }
   },
   {
     "year": "2025",
@@ -67,7 +99,11 @@ export const performances: CVEntry[] = [
   {
     "year": "2025",
     "title": "Reptant",
-    "detail": "Live visual design."
+    "detail": "Live visual design.",
+    "link": {
+      "href": "/work/reptant/",
+      "label": "project"
+    }
   },
   {
     "year": "2025",
@@ -95,7 +131,11 @@ export const performances: CVEntry[] = [
   {
     "year": "2025",
     "title": "TESSELATE's TOPIA Festival, Main Stage",
-    "detail": "Visual design and live performance."
+    "detail": "Visual design and live performance. Abbotsford Convent, Naarm / Melbourne, September.",
+    "link": {
+      "href": "/work/topia-festival/",
+      "label": "project"
+    }
   }
 ];
 
@@ -143,7 +183,11 @@ export const teaching: CVEntry[] = [
   {
     "year": "2026",
     "title": "Talk, GUM",
-    "detail": "Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October."
+    "detail": "Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October.",
+    "link": {
+      "href": "/work/crafting-new-worlds-with-biomimicry/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",

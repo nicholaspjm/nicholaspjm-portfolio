@@ -14,12 +14,17 @@ export const project: Project = {
   role: "Live visuals",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
+  images: [
+    { src: "/images/projects/nu-saul-williams/01.jpg", caption: "Soundcheck, Melbourne Recital Centre" },
+    { src: "/images/projects/nu-saul-williams/02.jpg", caption: "The stage from the visuals desk" },
+    { src: "/images/projects/nu-saul-williams/03.jpg", caption: "The visuals desk" },
+  ],
   blocks: [
     {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, part of RISING 2026, Naarm / Melbourne.",
+        "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, on 5 June 2026, part of RISING.",
       ],
     },
   ],

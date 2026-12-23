@@ -135,17 +135,7 @@ export function InTheWorksTeaser() {
   return (
     <p className="subnote">
       <Editable id="inTheWorks.teaser.lead">
-        Documentation coming soon for the Avenged Sevenfold
-      </Editable>{" "}
-      <strong>
-        <Editable id="inTheWorks.teaser.tour">world tour</Editable>
-      </strong>
-      <Editable id="inTheWorks.teaser.mid">, the Nabii and Thread</Editable>{" "}
-      <strong>
-        <Editable id="inTheWorks.teaser.asia">Asia tours</Editable>
-      </strong>
-      <Editable id="inTheWorks.teaser.rest">
-        , the 2026 A3 and Meredith festivals, and more.
+        Documentation coming soon for Luminous Festival and the TouchDesigner workshops.
       </Editable>{" "}
       <a href="#in-the-works">in the works ↓</a>
     </p>

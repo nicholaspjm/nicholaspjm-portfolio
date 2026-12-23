@@ -7,7 +7,7 @@ export const project: Project = {
   title: "Hybrid 1.0",
   section: "sketch",
   year: "2025",
-  date: "2025, Naarm / Melbourne",
+  date: "December 2025, Naarm / Melbourne",
   credits: ["Presented in Hybrid 1.0, a Platform Presents group exhibition", "640 LEDs, acrylic, aluminium, steel wire"],
   weight: 0.75,
   writeup:

@@ -1,19 +1,19 @@
 ﻿section,year,title,detail,link_href,link_label
-commission,2026,Avenged Sevenfold world tour,"Visuals for “See You Later”, used on the tour. Rock in Rio, 5 September.",,
-performance,2026,"Meredith Music Festival, with Nū","Live visuals for Nū. Meredith, Victoria, December.",,
-performance,2026,A3 Festival 2026,Visuals. November.,,
-performance,2026,"Ryozenji temple, Tokyo","Live visual performance. Tokyo, 15 November.",,
-performance,2026,"Thread, Asia tour","Visual design for Thread's Asia dates. Chengdu, October.",,
-performance,2026,"Nabii, Naarm / Melbourne and Asia tour","Tour visuals for Nabii, from the Naarm / Melbourne show through the Asia tour. Naarm / Melbourne, 10 September, and Tokyo.",,
-performance,2026,"System Error, Platform","Visuals for SYS_ERROR. Platform, Naarm / Melbourne, 17 July.",,
+commission,2026,Avenged Sevenfold world tour,"Visuals for “See You Later”, used on the tour. Rock in Rio, 5 September.",/work/avenged-sevenfold-world-tour/,project
+performance,2026,"Meredith Music Festival, with Nū","Live visuals for Nū. Meredith, Victoria, December.",/work/nu-meredith/,project
+performance,2026,A3 Festival 2026,Visuals. November.,/work/a3-festival-2026/,project
+performance,2026,"Ryozenji temple, Shizuoka","Live visual performance. Shizuoka, Japan, 15 November.",/work/ryozenji-temple/,project
+performance,2026,"Thread, Asia tour","Visual design for Thread's Asia dates. Chengdu, October.",/work/thread-asia-tour/,project
+performance,2026,"Nabii, Naarm / Melbourne and Asia tour","Tour visuals for Nabii, from the Naarm / Melbourne show through the Asia tour. Naarm / Melbourne, 10 September, and Tokyo.",/work/nabii-asia-tour/,project
+performance,2026,"System Error, Platform","Visuals for SYS_ERROR. The Industrique, Naarm / Melbourne, 17 July.",/work/system-error/,project
 performance,2026,Luminous Festival,"Presented a commissioned work. March.",,
-performance,2026,Pitch Music & Arts,"Visual design and live performance. Grampian Plains, Victoria.",,
+performance,2026,Pitch Music & Arts,"Visual design and live performance. Grampian Plains, Victoria.",/work/pitch-2026/,project
 performance,2025,Platform Presents,"Group exhibition. Naarm / Melbourne.",/work/hybrid-1-0/,Hybrid 1.0
-performance,2025,Reptant,Live visual design.,,
+performance,2025,Reptant,Live visual design.,/work/reptant/,project
 performance,2025,1800Play,Live visual design.,,
 performance,2025,"Pitch Music & Arts: Far from God, Close to Heaven","Three-hour improvised audiovisual set. Grampian Plains, Victoria.",/work/pitch-far-from-god/,project
 performance,2025,"A3 Festival, Main Stage",Visual design and live performance.,/work/a3-festival/,project
-performance,2025,"TESSELATE's TOPIA Festival, Main Stage",Visual design and live performance.,,
+performance,2025,"TESSELATE's TOPIA Festival, Main Stage","Visual design and live performance. Abbotsford Convent, Naarm / Melbourne, September.",/work/topia-festival/,project
 award,2026,Grammy Award for Best Rock Song,"Visual design for the official music video of Nine Inch Nails' “As Alive As You Need Me To Be”. 68th Annual Grammy Awards, 1 February.",,
 press,2026,"Gabriella Brown, “Abstracted organica: The design trend taking root in Naarm, and the designers doing it best”","It's Nice That (The View From…). 16 March.",,
 press,2025,"“Nine Inch Nails Share ‘As Alive As You Need Me to Be' Music Video”","Rolling Stone Australia. 4 September.",,
@@ -23,7 +23,7 @@ education,2021,Bachelor of Arts,University of Auckland.,,
 education,2018,"Sophia University (上智大学), Tokyo",,,
 teaching,,YouTube (@nicholaspjm),TouchDesigner tutorials and creative coding education.,https://youtube.com/@nicholaspjm,@nicholaspjm
 teaching,,"Touch Collective, Co-founder","Regular TouchDesigner workshops, artist talks and live visual events. Naarm / Melbourne.",,
-teaching,2026,"Talk, GUM","Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October.",,
+teaching,2026,"Talk, GUM","Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October.",/work/crafting-new-worlds-with-biomimicry/,project
 teaching,2026,"Workshop, Platform x Touch Collective","TouchDesigner workshop. Naarm / Melbourne, 2 October.",,
 teaching,2026,"Workshop, Platform","TouchDesigner workshop. Sydney, 8 August.",,
 teaching,2026,"Workshop, Platform","TouchDesigner workshop for Asian Heritage Week. 23 May.",,

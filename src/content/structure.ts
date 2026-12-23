@@ -28,6 +28,12 @@ export const structure: {
     "through-the-looking-glass-chadstone"
   ],
   "entries": {
+    "avenged-sevenfold-world-tour": {
+      "section": "commissioned",
+      "hidden": false,
+      "title": "Avenged Sevenfold World Tour",
+      "text": null
+    },
     "cheahdx-purespace": {
       "section": "commissioned",
       "hidden": false,
@@ -56,6 +62,12 @@ export const structure: {
       "section": "commissioned",
       "hidden": false,
       "title": "Smokedope2016 2016lyfe",
+      "text": null
+    },
+    "a3-festival-2026": {
+      "section": "installation",
+      "hidden": false,
+      "title": "A3 Festival 2026",
       "text": null
     },
     "atmos-norla-dome": {
@@ -94,10 +106,28 @@ export const structure: {
       "title": "Mach1 Festival",
       "text": null
     },
+    "nabii-asia-tour": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Nabii Asia Tour",
+      "text": null
+    },
+    "nu-meredith": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Nu Meredith",
+      "text": null
+    },
     "nu-saul-williams": {
       "section": "installation",
       "hidden": false,
       "title": "Nu Saul Williams",
+      "text": null
+    },
+    "pitch-2026": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Pitch 2026",
       "text": null
     },
     "pitch-far-from-god": {
@@ -106,16 +136,52 @@ export const structure: {
       "title": "Pitch Far From God",
       "text": null
     },
+    "reptant": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Reptant",
+      "text": null
+    },
+    "ryozenji-temple": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Ryozenji Temple",
+      "text": null
+    },
+    "system-error": {
+      "section": "installation",
+      "hidden": false,
+      "title": "System Error",
+      "text": null
+    },
+    "thread-asia-tour": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Thread Asia Tour",
+      "text": null
+    },
     "thread-congee-club": {
       "section": "installation",
       "hidden": false,
       "title": "Thread Congee Club",
       "text": null
     },
+    "topia-festival": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Topia Festival",
+      "text": null
+    },
     "autumn-contemplations": {
       "section": "sketch",
       "hidden": false,
       "title": "Autumn Contemplations",
+      "text": null
+    },
+    "crafting-new-worlds-with-biomimicry": {
+      "section": "sketch",
+      "hidden": false,
+      "title": "Crafting New Worlds With Biomimicry",
       "text": null
     },
     "woven-touch": {

@@ -11,13 +11,7 @@ export interface InTheWorksEntry {
 }
 
 export const inTheWorks: InTheWorksEntry[] = [
-  { title: "Avenged Sevenfold world tour", detail: "Visuals for “See You Later”, including Rock in Rio." },
-  { title: "Nabii Asia tour" },
-  { title: "Thread Asia tour" },
-  { title: "Nū", detail: "Meredith Music Festival, and opening for Saul Williams at RISING." },
-  { title: "Ryozenji temple performance", detail: "Tokyo, November 2026." },
-  { title: "A3 Festival 2026" },
-  { title: "System Error", detail: "Platform, July 2026." },
+  { title: "Luminous Festival", detail: "A commissioned work, March 2026." },
   { title: "TouchDesigner workshops", detail: "With Touch Collective and Platform, including Asian Heritage Week and Sydney." },
 ];
 
