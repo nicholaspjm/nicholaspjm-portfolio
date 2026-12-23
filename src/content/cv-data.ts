@@ -225,6 +225,17 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "installation",
     "year": "2025",
+    "title": "Bugskin",
+    "detail": "Interactive installation for an immersive art party by Platform Presents.",
+    "place": "Norla Dome, Naarm / Melbourne, 15 August",
+    "link": {
+      "href": "https://www.platformpresents.com.au/events",
+      "label": "listing"
+    }
+  },
+  {
+    "section": "installation",
+    "year": "2025",
     "title": "Forgotten, Once Remembered",
     "detail": "Interactive dance piece with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.",
     "place": "Pitch Music & Arts, and Babie Club, Naarm / Melbourne, March",
@@ -516,7 +527,7 @@ export const cvEntries: CVEntry[] = [
   },
   {
     "section": "software",
-    "year": "2026",
+    "year": "2024",
     "title": "wiki visualiser",
     "detail": "Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",
     "link": {
@@ -529,7 +540,7 @@ export const cvEntries: CVEntry[] = [
     "year": "ongoing",
     "title": "Touch Collective, co-founder",
     "detail": "TouchDesigner workshops, artist talks and live visual events.",
-    "place": "Naarm / Melbourne and online, since 2025"
+    "place": "Naarm / Melbourne and online, since 2024"
   },
   {
     "section": "teaching",
@@ -563,13 +574,6 @@ export const cvEntries: CVEntry[] = [
       "href": "https://derivative.ca/workshop/sydney-australia-workshop-and-meetup/75140",
       "label": "listing"
     }
-  },
-  {
-    "section": "teaching",
-    "year": "2026",
-    "title": "TouchDesigner workshop for Asian Heritage Week",
-    "detail": "With Platform Presents.",
-    "place": "Naarm / Melbourne, 23 May"
   },
   {
     "section": "teaching",

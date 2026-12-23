@@ -19,6 +19,7 @@ installation,2026,Through the Looking Glass,"Large-scale reactive light installa
 installation,2026,"Mach1 Festival, tent installation",Installation and visual design.,"Victoria, March",/work/mach1-festival/,project
 installation,2026,Abstracted Organica,Series of works that grow Australian landscapes with real-time biological simulation.,,/work/abstracted-organica/,project
 installation,2025,Hybrid 1.0,"Installation of 640 LEDs behind frosted acrylic, responding to sound.","Group exhibition by Platform Presents, Naarm / Melbourne, December",/work/hybrid-1-0/,project
+installation,2025,Bugskin,Interactive installation for an immersive art party by Platform Presents.,"Norla Dome, Naarm / Melbourne, 15 August",https://www.platformpresents.com.au/events,listing
 installation,2025,"Forgotten, Once Remembered","Interactive dance piece with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.","Pitch Music & Arts, and Babie Club, Naarm / Melbourne, March",/work/forgotten-once-remembered/,project
 installation,2024,"Platform Presents, fifth birthday","Interactive portal installation, and projection-mapped visuals performed live.","Abbotsford Convent and QQQ, Naarm / Melbourne, 9 November",,
 installation,2024,Autumn Contemplations,Personal series of real-time studies in an autumn palette.,,/work/autumn-contemplations/,project
@@ -46,12 +47,11 @@ software,2026,TD-Notes-Tools,Notebook and sticky-note panels for working inside 
 software,2026,datamosh,Tool for performing with video-compression glitches live.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/free-datamosh-150619699,patreon
 software,2026,blob tracker,Program that tracks moving shapes in a webcam or video and draws lines between them.,Desktop app,https://github.com/nicholaspjm/blobtracker,github
 software,2026,web blob tracker,"The blob tracker for the browser, with nothing to install.",In the browser,https://nicholaspjm.github.io/web-blob-tracker/,open
-software,2026,wiki visualiser,"Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",,https://www.patreon.com/stevencokerfan,patreon
-teaching,ongoing,"Touch Collective, co-founder","TouchDesigner workshops, artist talks and live visual events.","Naarm / Melbourne and online, since 2025",,
+software,2024,wiki visualiser,"Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",,https://www.patreon.com/stevencokerfan,patreon
+teaching,ongoing,"Touch Collective, co-founder","TouchDesigner workshops, artist talks and live visual events.","Naarm / Melbourne and online, since 2024",,
 teaching,ongoing,"YouTube, @nicholaspjm",TouchDesigner tutorials and creative coding education.,"Online, since 2024",https://youtube.com/@nicholaspjm,@nicholaspjm
 teaching,2026,"Talk, “Crafting New Worlds with Biomimicry”","How living systems can be simulated in TouchDesigner, with every simulation running live.","THE3.EDU meetup, Foshan, China, 7 October",/work/crafting-new-worlds-with-biomimicry/,project
 teaching,2026,TouchDesigner workshop with Platform Presents,"For beginners, on audio-reactive particles. Hosted with Jessica Dang.","Sydney, 8 August",https://derivative.ca/workshop/sydney-australia-workshop-and-meetup/75140,listing
-teaching,2026,TouchDesigner workshop for Asian Heritage Week,With Platform Presents.,"Naarm / Melbourne, 23 May",,
 teaching,2026,Touch Collective online workshops,TouchDesigner workshops.,"Online, February and March",,
 teaching,2025,"Talk, Creative Technology Melbourne","Artist talk, introducing the artist's own practice.",Naarm / Melbourne,,
 teaching,2025,"Workshop, Melbourne Fringe Festival","Introductory TouchDesigner workshop, taught with Minnie Park as Touch Collective.","Science Gallery Melbourne, 3 October",https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between,article

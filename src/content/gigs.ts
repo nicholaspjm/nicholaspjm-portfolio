@@ -22,5 +22,6 @@ export const gigs: Gig[] = [
   { year: "2026", date: "20 Mar", title: "Luminous Festival", where: "art installation", kind: "visuals" },
   { year: "2026", date: "28 Feb", title: "Felt", where: "Second Skin", kind: "visuals" },
   { year: "2025", date: "Aug", title: "Area 3000 Radio", where: "Sick Sad Social Club, episode 3, with Nekoea", kind: "radio" },
+  { year: "2024", date: "17 Aug", title: "Astroverse", where: "immersive art for Open Seen and Platform Presents, Rubix Warehouse, Naarm / Melbourne", kind: "visuals" },
   { year: "2024", title: "D'shut, final event", where: "live audiovisual performance with Steve Pan, Brunswick, Naarm / Melbourne", kind: "visuals" },
 ];
