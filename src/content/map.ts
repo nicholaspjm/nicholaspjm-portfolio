@@ -26,14 +26,14 @@ const labels: Record<string, string> = {
 
 /** Words of the front page, and what they are called here. */
 const kinds: Record<string, string> = {
-  "tour-and-festival-visuals": "tour and festival visuals", "live-audiovisual-performance": "live performance", "stage-lighting-design": "stage lighting", "music-videos-and-vfx": "music videos and vfx",
-  installations: "installations", "interactive-art": "interactive art", "generative-art": "generative art", "app-and-web-development": "app and web development", "workshops-and-talks": "workshops and talks",
+  "tour-and-festival-visuals": "tour and festival visuals", "live-audiovisual-performance": "live performance", "stage-lighting-design": "stage lighting", "music-videos-and-vfx": "music videos and vfx", "commercial-and-brand-work": "commercial and brand work", "album-artwork": "album artwork",
+  installations: "installations", "interactive-art": "interactive art", "generative-art": "generative art", "app-development": "app development", "web-development": "web development", "software-for-artists": "software for artists", "workshops-and-talks": "workshops and talks",
 };
 const methods: Record<string, string> = {
   touchdesigner: "touchdesigner", "glsl-shaders": "glsl", "3d-scans-and-splats": "3d scans and splats", "audio-reactive-visuals": "audio-reactive", "live-coding": "live coding", biomimicry: "biomimicry",
 };
 /** Joins between the words themselves. */
-const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "app-and-web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
+const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "software-for-artists"], ["app-development", "web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
 
 const wordNodes = (list: Record<string, string>, type: NodeType): MapNode[] => Object.entries(list).map(([id, label]) => ({ id, type, label, word: id }));
 export const mapNodes: MapNode[] = [...wordNodes(kinds, "d"), ...wordNodes(methods, "k"), ...works.map((w) => ({ id: w.id, type: "w" as const, label: labels[w.id] }))];

@@ -176,54 +176,68 @@ html:has(.web), html[data-theme="dark"]:has(.web) {
 body:has(.web) .dark-toggle { visibility: hidden; }
 body:has(.web) .foot-nav { display: none; }
 .page-frame:has(.web) { padding: 0; min-height: 0; max-width: none; }
-.web { position: relative; height: max(420px, calc(100dvh - 47px)); overflow: hidden; font-size: 15px; line-height: 19px; }
-.web > svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.web > svg:not(.ready) { visibility: hidden; }
+.web { position: relative; display: flex; height: max(420px, calc(100dvh - 47px)); overflow: hidden; font-size: 15px; line-height: 19px; }
+/* every work by year; as many lines as the window needs to hold them all */
+.web-list { flex: none; width: 252px; padding: 12px 6px 12px 20px; overflow-y: auto; font-size: 14px; line-height: clamp(14.5px, calc((100dvh - 96px) / 44), 19px); }
+.web-list h2 { font-size: inherit; line-height: inherit; margin: 0; }
+.web-list div + div h2 { margin-top: 0.5em; }
+.web .web-list button { display: block; width: 100%; padding: 0 4px; margin-left: -4px; text-align: left; text-decoration: none; white-space: nowrap; }
+.web .web-list .on { background: var(--ink); color: var(--bg); }
+.web-map { position: relative; flex: 1; min-width: 0; }
+.web-map > svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.web-map > svg.drag, .web-map > svg.drag .n { cursor: grabbing; }
+.web-map > svg:not(.ready) { visibility: hidden; }
 .web .n { cursor: pointer; outline: none; transition: opacity 0.3s; }
 /* a line that passes behind a word does not run through it */
 .web .hit { fill: var(--bg); }
+.web .o { fill: none; stroke: var(--ink); stroke-width: 0.8; stroke-linecap: round; }
+.web .w .o { stroke-width: 1.5; }
+.web .d .o { stroke-dasharray: 0.2 3.2; stroke-width: 1.4; }
+.web .edge { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+.web .n:hover .edge, .web .sel .edge, .web .n:focus-visible .edge { stroke-width: 3; }
 .web .n text { fill: var(--ink); font-size: 14.5px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .web .w text { font-weight: 700; font-size: 15px; }
-.web .e { fill: none; stroke: var(--ink); stroke-width: 0.7; opacity: 0.38; pointer-events: none; transition: opacity 0.3s; }
-/* nearly every work is made in it, so these lines wait to be asked for */
-.web .e.many { opacity: 0; }
+.web-pictures .w image ~ text, .web-slime .w image ~ text { font-weight: normal; font-size: 13.5px; }
+.web .e { fill: none; stroke: var(--ink); stroke-width: 0.7; opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
+/* nearly every work is made in it, so these lines stay quiet until asked for */
+.web .e.many { opacity: 0.16; }
 .web .n:focus-visible text, .web .sel text, .web .n:hover text { text-decoration: underline; text-underline-offset: 3px; }
 .web a { text-decoration: none; }
 .web p a, .web h2 a { text-decoration: underline; }
 .web .away.away { opacity: 0 !important; pointer-events: none; }
-.web .busy .n:not(.on) { opacity: 0.3; }
+.web .busy .n:not(.on) { opacity: 0.26; }
 .web .busy .e { opacity: 0; }
-.web .busy .e.on { opacity: 1; stroke-width: 1; }
+.web .busy .e.on { opacity: 1; stroke-width: 1.1; }
+.web .tubes path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.web .tubes { transition: opacity 0.3s; }
+.web .busy .tubes { opacity: 0.2; }
+.web-slime .e.e { opacity: 0; stroke-linecap: round; stroke-linejoin: round; }
+.web-slime .busy .e.on { opacity: 1; stroke-width: 2.6; }
 .web .pic { cursor: pointer; animation: arrive 0.28s ease-out both; }
 .web .pic rect { fill: var(--bg); }
 .web .pic text { fill: var(--ink); font-size: 13.5px; }
 @keyframes arrive { from { opacity: 0; } }
-.web-blocks .w .hit { fill: var(--ink); }
-.web-blocks .w text { fill: var(--bg); }
-.web-circles .o { fill: none; stroke: var(--ink); stroke-width: 0.8; stroke-linecap: round; }
-.web-circles .w .o { stroke-width: 1.5; }
-.web-circles .d .o { stroke-dasharray: 0.2 3.2; stroke-width: 1.4; }
 .web p { margin: 0; }
 .web button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.looks { position: absolute; right: 20px; bottom: 12px; color: var(--soft); }
-.looks button { margin-left: 10px; }
-.kept { position: absolute; left: 20px; bottom: 12px; }
-.kept > * { margin-right: 14px; }
+.looks, .zoom { position: absolute; bottom: 9px; padding: 3px 6px; background: var(--bg); }
+.looks { left: 8px; color: var(--soft); }
+.zoom { right: 14px; }
+.looks button, .zoom button { margin-left: 10px; }
 .looks button[aria-pressed="true"] { color: var(--ink); text-decoration: none; font-weight: 700; }
-.about-this { display: none; overflow-y: auto; background: var(--bg); border: 1px solid; padding: 10px 12px 4px; }
+/* a sheet of the rest of the site, laid on the map */
+.about-this { --bg: #fff; --ink: #000; --link: #1d2ad8; --soft: #555; position: absolute; right: 20px; top: 14px; width: 270px; max-height: calc(100% - 62px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
 .about-this h2 { font-size: 18px; line-height: 22px; margin: 0 0 8px; }
 .about-this img { display: block; width: 100%; max-height: 190px; object-fit: cover; margin-bottom: 8px; }
 .about-this p { margin: 0 0 8px; }
 .about-this .shut { float: right; margin-left: 10px; }
 .soft { color: var(--soft); }
 @media (max-width: 699px) {
-  .web.web { height: auto; padding-bottom: 40px; }
-  .web > svg { touch-action: pan-y; }
+  .web.web { height: auto; padding-bottom: 20px; }
+  .web-list, .looks, .zoom { display: none; }
+  .web-map > svg { touch-action: pan-y; cursor: default; }
   .web .busy .n:not(.on) { opacity: 0.05; }
-  .kept { display: none; }
-  .about-this { display: block; position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 42dvh; }
+  .about-this { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 42dvh; }
   .about-this img { float: left; width: 112px; height: 84px; margin: 2px 12px 6px 0; }
-  .looks { left: 14px; right: auto; font-size: 14px; }
 }
 @media (max-width: 899px) {
   body:has(.web) .topnav { height: 72px; }

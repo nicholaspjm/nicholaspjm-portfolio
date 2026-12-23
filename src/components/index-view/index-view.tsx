@@ -47,7 +47,6 @@ function Plate() {
         <div className="col col-works">
           {shelvesOf.map((s) => (
             <div className="g" key={s.title}>
-              <b className="h">{s.title}</b>
               {s.works.map((id) => (
                 <WorkLink key={id} data-id={id} className="p" href={urlOf(byId[id])}>
                   {byId[id].name}

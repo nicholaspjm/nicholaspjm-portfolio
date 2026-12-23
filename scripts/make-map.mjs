@@ -13,7 +13,7 @@ const { mapNodes, mapJoins, PIC, lines } = await import("../src/content/map.ts")
 const { works } = await import("../src/content/works.ts");
 
 const W = 1300, H = 900, HUB = "touchdesigner";
-let s = Number(process.argv[2]) || 57; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+let s = Number(process.argv[2]) || 77; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 const E = mapJoins, pictured = new Set(works.filter(w => w.still).map(w => w.id));
 const N = mapNodes.map(m => {
@@ -73,7 +73,7 @@ for (let k = 0; k < 22; k++) { const nx = new Map(); pos.forEach((p, c) => { if 
 const f1 = v => Math.round(v * 10) / 10, P = c => pos.get(c).map(f1).join(",");
 const tubes = {}; seg.forEach((n, k) => { const [a, b] = k.split(",").map(Number), w = n > 20 ? 6 : n > 12 ? 4.6 : n > 6 ? 3.4 : n > 3 ? 2.4 : n > 1 ? 1.6 : .9; (tubes[w] ||= []).push(`M${P(a)}L${P(b)}`); });
 const edges = E.map((e, i) => [e[0], e[1], "M" + R[i].filter((c, j) => j % 2 === 0 || j === R[i].length - 1).map(P).join("L")]);
-writeFileSync("src/content/map.json", JSON.stringify({ W, H, at: Object.fromEntries(N.map(n => [n.o, [f1(n.x), f1(n.y)]])), routes: Object.fromEntries(edges.map(([a, b, d]) => [`${a}>${b}`, d])), tubes: Object.entries(tubes).map(([w, a]) => [Number(w), a.join("")]) }) + "\n");
+writeFileSync(process.argv[3] || "src/content/map.json", JSON.stringify({ W, H, at: Object.fromEntries(N.map(n => [n.o, [f1(n.x), f1(n.y)]])), routes: Object.fromEntries(edges.map(([a, b, d]) => [`${a}>${b}`, d])), tubes: Object.entries(tubes).map(([w, a]) => [Number(w), a.join("")]) }) + "\n");
 const lost = edges.filter(e => !e[2].includes("L")).length;
-if (over || lost) console.error(`map: ${over} overlaps, ${lost} lost links. Try another seed: node scripts/make-map.mjs 12`);
+if (over || lost) console.error(`map: ${over} overlaps, ${lost} lost links. Try another seed: npm run make-map 12`);
 console.log(N.length, "things,", E.length, "links,", over, "overlaps");

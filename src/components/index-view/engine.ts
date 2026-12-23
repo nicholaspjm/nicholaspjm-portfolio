@@ -139,7 +139,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     // One line height for the whole figure. The list of works and the picture
     // start and end together; the columns beside them keep to the same lines,
     // spaced wider, and are as long as they are.
-    const rows = columns[1].reduce((n, g) => n + g.list.length + 1, 0) + (columns[1].length - 1) * GAP - 0.4;
+    const rows = columns[1].reduce((n, g) => n + g.list.length, 0) + (columns[1].length - 1) * GAP - 0.4;
     const H = ph ? 750 : Math.max(rows * 14.5, Math.min(innerHeight - 160, rows * 18)), r = H / rows;
     geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px";
     const css = document.documentElement.style; css.setProperty("--p", xP + "px"); css.setProperty("--x", xA + "px");
@@ -149,7 +149,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
       const put = (e: HTMLElement, by: number) => { e.style.top = n1(y) + "px"; e.style.right = right ? W - x + "px" : ""; e.style.left = right ? "" : x + "px"; if (e.dataset.id) at[e.dataset.id] = [right ? x : x + e.offsetWidth, y]; y += r * by; };
       gs.forEach((g) => { if (g.head) put(g.head, Math.min(step, 1.5)); g.list.forEach((e) => put(e, step)); y += r * gap; });
     };
-    column(columns[0], xL, 1.5, 1.5, true); column(columns[1], xP, 1, GAP);
+    column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
     if (!ph) { column(columns[2], xN, Math.max(2.5, 38 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
     aim(true);
