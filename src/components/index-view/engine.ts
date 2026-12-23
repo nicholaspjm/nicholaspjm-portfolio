@@ -17,11 +17,12 @@ export interface FigureData {
   places: string[];
   /** tool's id in the right column -> the picture it opens */
   tools: Record<string, string>;
-  /** the works listed on the front page, and the first of every group after the
-   *  first, where the stack leaves a gap; then the same for a phone, which lists
-   *  them all. Anything else is in the stack too, closed until it is asked for. */
+  /** the works listed on the front page; those in the stack, and the first of
+   *  every group after the first, where it leaves a gap; then the same for a
+   *  phone. A tool's card is in the stack too, closed until it is asked for. */
   front: string[];
-  frontBreaks: string[];
+  stack: string[];
+  stackBreaks: string[];
   phone: string[];
   phoneBreaks: string[];
 }
@@ -86,7 +87,10 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
         const rest = here.filter((w) => shown.includes(w) && !set.includes(w) && !kin.includes(w)), full = Math.min(width * 0.667, T * share), n = set.length;
         items.forEach((w) => (want[w] = 0)); at = n === 1 ? items.indexOf(set[0]) : -1;
         if (!n) rest.forEach((w) => (want[w] = T / rest.length));
-        else {
+        else if (n > 1 && kin.length) { // a word: its listed works large, its other works beside them smaller
+          const thin = Math.min(4, (T * 0.16) / (rest.length || 1)), one = (T - rest.length * thin) / (n * 2.4 + kin.length);
+          set.forEach((w) => (want[w] = one * 2.4)); kin.forEach((w) => (want[w] = one)); rest.forEach((w) => (want[w] = thin));
+        } else {
           const thin = kin.length ? 4 : n > 1 ? Math.min(5, (T * 0.2) / (rest.length || 1)) : 0;
           const o = Math.min(n > 1 || kin.length ? full : T * 0.96, n > 1 ? (T - rest.length * thin) / n : full), left = T - o * n;
           const k = kin.length ? (left - rest.length * thin) / kin.length : 0, s = rest.length ? (left - k * kin.length) / rest.length : 0;
@@ -149,9 +153,9 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const xL = ph ? Math.round(W * 0.37) : Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2;
     const xP = xL + (ph ? W * 0.08 : wide ? Math.max(72, W * 0.06) : 52), xE = xP + most(front) + 10, xA = xE + (wide ? Math.max(60, W * 0.045) : 44), xN = side ? W - side : W, xB = side ? xN - Math.max(72, W * 0.06) : W;
     // what is left once the caption and the top of the pictures below have their share of the window
-    const H = ph ? 750 : Math.max(520, Math.min(innerHeight - 238, 880));
+    const H = ph ? 750 : Math.max(508, Math.min(innerHeight - 252, 880));
     geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px";
-    main.order(ph ? data.phone : front, ph ? data.phoneBreaks : data.frontBreaks);
+    main.order(ph ? data.phone : data.stack, ph ? data.phoneBreaks : data.stackBreaks);
     const css = document.documentElement.style; css.setProperty("--p", xP + "px"); css.setProperty("--x", xA + "px");
     if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(xB - xA, H); }
     // lines keep one rhythm; spare height goes between the groups
@@ -184,7 +188,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const id = over || held, one = isWork(id), set = !id ? [] : one ? [id] : opens(id), near = new Set(!id ? [] : one ? [id, ...of[id]] : [id, ...set]);
     const mark = (k: string, e: HTMLElement) => { e.classList.toggle("on", near.has(k)); e.classList.toggle("held", k === held); if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", String(k === held)); };
     for (const k in node) mark(k, node[k]); if (one) for (const t in tools) if (tools[t] === id) node[t].classList.add("on");
-    main.aim(id, set, one && held && opens(held).includes(id) ? opens(held).filter((w) => w !== id) : [], now, small.matches ? 0.82 : 0.64); fig.classList.toggle("busy", awake); caption(set.length === 1 ? set[0] : id);
+    main.aim(id, set, one ? (held && opens(held).includes(id) ? opens(held).filter((w) => w !== id) : []) : id ? has[id].filter((w) => !set.includes(w)) : [], now, small.matches ? 0.82 : 0.64); fig.classList.toggle("busy", awake); caption(set.length === 1 ? set[0] : id);
     wires.forEach(({ a, b, kind, p }) => p.classList.toggle("on", kind === 1 ? set.includes(a) : a === id || b === id)); cut();
     stopFilm(); const frame = one ? main.box[id] : null;
     if (awake && one && work[id].clip && frame) filmT = setTimeout(() => startFilm(id, frame), 650);

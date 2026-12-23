@@ -1,7 +1,7 @@
 import { asset } from "@/lib/asset";
 import { getProjectBySlug } from "@/lib/projects";
 import { tools, type Tool } from "@/content/tools";
-import { selected, shelvesOf, words, works, type Work } from "@/content/works";
+import { selected, shelvesOf, stacked, words, works, type Work } from "@/content/works";
 import type { FigureData } from "./engine";
 
 export const byId = Object.fromEntries(works.map((w) => [w.id, w])) as Record<string, Work>;
@@ -46,7 +46,8 @@ export function figureData(): FigureData {
     places: pick("place"),
     tools: Object.fromEntries(frontTools.map((t) => [t.id, t.pic])),
     front: selected.flat(),
-    frontBreaks: selected.slice(1).map((g) => g[0]),
+    stack: stacked.flat(),
+    stackBreaks: stacked.slice(1).map((g) => g[0]),
     phone: phoneShelves.flatMap((s) => s.works).filter(pictured),
     phoneBreaks: phoneShelves.slice(1).map((s) => s.works.find(pictured)!),
   };

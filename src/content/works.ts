@@ -79,8 +79,12 @@ export const works = all.map((w) => (w.clip ? { ...w, still: `frames/${w.id}.jpg
 
 /** The front page's own list, best known first in each group. The gaps between
  *  groups follow the order of the words on the left, so the lines run across
- *  rather than over each other. Everything else is in the pictures underneath. */
+ *  rather than over each other. */
 const chosen = ["xx a7x murph a3 ryozenji ftc26", "nin smoke nike", "chadstone hybrid forgotten", "organica woven", "cuecue dream", "gum"];
+
+/** The rest of the stack: not in the list, but there as pictures, after the
+ *  listed ones of the same group. */
+const unlisted = ["a326 nabii topia meredith threadtour ftc25 pitchffg pitch26 syserror nu atmos thread handclap live cat", "odetari", "mach1", "autumn cheahdx", "patchplot gobo", ""];
 
 export type WordKind = "kind" | "technique" | "place";
 /** A word and the works filed under it. `works` is a space-separated id list. */
@@ -165,8 +169,10 @@ export const groups: Group[] = entries.map((g) => ({ title: g.title, kind: g.kin
 export const words: Word[] = groups.flatMap((g) => g.words);
 export const shelvesOf: Shelf[] = shelves.map((s) => ({ title: s.title, short: s.short, works: list(s.list), wall: list(s.wall), kinds: s.kinds.map((k) => words.find((w) => w.name === k)!) }));
 export const selected: string[][] = chosen.map(list);
+export const stacked: string[][] = selected.map((g, i) => [...g, ...(unlisted[i] ? list(unlisted[i]) : [])]);
 export const workBySlug = (slug: string) => works.find((w) => w.slug === slug);
 export const wordsOf = (id: string): Word[] => words.filter((w) => w.works.includes(id));
 
 for (const id of ids) if (!shelvesOf.some((s) => s.works.includes(id) && s.wall.includes(id))) throw new Error(`works.ts: "${id}" is on no shelf`);
 for (const w of words) if (w.kind === "kind" && !w.works.some((id) => selected.flat().includes(id))) throw new Error(`works.ts: "${w.name}" has no work on the front page`);
+for (const w of works) if (w.still && !stacked.flat().includes(w.id)) throw new Error(`works.ts: "${w.id}" has a picture but is not in the stack`);
