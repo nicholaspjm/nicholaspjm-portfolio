@@ -8,7 +8,7 @@ export const project: Project = {
   section: "installation",
   year: "2024",
   date: "2024, Naarm / Melbourne",
-  credits: ["Client: Atmos", "Norla Dome", "Projection-mapped visuals"],
+  credits: ["Client: Atmos", "Norla Dome", "Projection-mapped visuals", "With Steph Judd"],
   weight: 0.6,
   summary:
     "Live, projection-mapped visuals for Atmos at the Norla Dome, Naarm / Melbourne.",

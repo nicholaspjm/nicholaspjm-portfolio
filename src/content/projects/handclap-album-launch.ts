@@ -6,7 +6,7 @@ export const project: Project = {
   title: "Hand Clap Album Launch",
   section: "installation",
   year: "2026",
-  date: "2026, Naarm / Melbourne",
+  date: "22 May 2026, Naarm / Melbourne",
   credits: ["Client: Hand Clap", "Album launch visuals"],
   weight: 0.6,
   summary:
@@ -31,7 +31,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visuals for the album launch of Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Naarm / Melbourne.",
+        "Visuals for the launch of “Upon Reflection”, the album by Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Nicholas Building, Naarm / Melbourne.",
       ],
     },
   ],

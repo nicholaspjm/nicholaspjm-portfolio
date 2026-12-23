@@ -7,11 +7,11 @@ export const project: Project = {
   section: "installation",
   year: "2026",
   date: "July 2026, Naarm / Melbourne",
-  credits: ["Client: Platform Presents", "The Industrique, Naarm / Melbourne"],
+  credits: ["Client: Platform Presents", "The Industrique, Naarm / Melbourne", "Set and lighting: Jessica Dang"],
   weight: 0.7,
   summary:
-    "Visuals for Platform Presents' SYS_ERROR at The Industrique, Naarm / Melbourne.",
-  role: "Live visuals",
+    "Visual and spatial design for Platform Presents' SYS_ERROR at The Industrique, Naarm / Melbourne.",
+  role: "Lead visual and spatial design",
   categories: ["Club", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
@@ -29,7 +29,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visuals for SYS_ERROR, an event by Platform Presents at The Industrique, Naarm / Melbourne, on 17 July 2026.",
+        "I led the visual and spatial design of SYS_ERROR, an audiovisual club night by Platform Presents at The Industrique, Naarm / Melbourne, on 17 July 2026. Jessica Dang designed the set and lighting.",
       ],
     },
   ],

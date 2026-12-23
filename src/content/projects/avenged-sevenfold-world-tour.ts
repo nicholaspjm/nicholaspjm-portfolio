@@ -6,10 +6,10 @@ export const project: Project = {
   title: "Avenged Sevenfold World Tour",
   year: "2026",
   date: "2026",
-  credits: ["Client: Avenged Sevenfold", "“See You Later”"],
+  credits: ["Client: Avenged Sevenfold", "Production: See You Later"],
   weight: 0.9,
   summary:
-    "Visuals for Avenged Sevenfold's “See You Later”, used on their 2026 world tour, including Rock in Rio.",
+    "Visuals for Avenged Sevenfold's 2026 world tour, including Rock in Rio.",
   role: "Visual design",
   categories: ["Tour", "Visuals"],
   tags: ["TouchDesigner"],
@@ -25,7 +25,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visuals for “See You Later”, used on Avenged Sevenfold's 2026 world tour, including Rock in Rio on 5 September. Built in TouchDesigner.",
+        "Visuals for Avenged Sevenfold's 2026 world tour, including Rock in Rio on 5 September. Made for the production company See You Later, and built in TouchDesigner.",
       ],
     },
   ],
