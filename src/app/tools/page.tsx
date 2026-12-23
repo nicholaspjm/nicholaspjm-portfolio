@@ -43,7 +43,7 @@ export default function ToolsPage() {
   const td = tools.filter((t) => t.stack.includes("TouchDesigner"));
   return (
     <>
-      <h1>Download tools</h1>
+      <h1>My tools</h1>
       <p>Things I&rsquo;ve made for my own work and released for other people to use. They are on <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a> and <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
       <h2>For TouchDesigner</h2>
       <Rows list={td} />

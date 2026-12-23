@@ -10,7 +10,7 @@ const items = [
   { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
   { href: "/info/", label: "info / contact" },
-  { href: "/tools/", label: "download tools" },
+  { href: "/tools/", label: "my tools" },
 ];
 
 /**
