@@ -12,16 +12,6 @@ export const metadata: Metadata = pageMeta({
   path: "/work/",
 });
 
-/** CV performances that a project page already covers, so the index does not
- *  list the same show twice. Kept explicit rather than fuzzy-matched on title:
- *  a near-miss here silently drops a real entry, which is the bug this whole
- *  addition exists to fix. */
-const COVERED_PERFORMANCES = new Set([
-  "Pitch Music & Arts: Far from God, Close to Heaven", // pitch-far-from-god
-  "A3 Festival, Main Stage", // a3-festival
-  "Platform Presents", // hybrid-1-0 was the work shown there
-]);
-
 const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -40,7 +30,8 @@ export default function WorkPage() {
   // Everything else that belongs in the index but never got a page of its own:
   // performances from the CV and the public tools. Listed, not linked.
   const extraPerformances: WorkItem[] = performances
-    .filter((e) => e.year && !COVERED_PERFORMANCES.has(e.title))
+    // a row that links to a project page is already in the list as that project
+    .filter((e) => e.year && !e.link?.href.startsWith("/work/"))
     .map((e) => ({
       slug: `perf-${slugify(e.title)}`,
       title: e.title,

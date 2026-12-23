@@ -288,12 +288,13 @@ for (const d of dirs(toolImagesOut)) {
 // --- CV: content/cv.csv -> src/content/cv-data.ts ---------------------------
 // The CV is edited as a spreadsheet: open content/cv.csv in Excel / Numbers /
 // Sheets, change rows, save it back. Columns:
-//   section (commission|performance|award|press|teaching|education), year,
-//   title, detail, link_href, link_label
-// Rows keep their file order on the site. "commission" rows are for client
-// work that has no project page yet; work with a page is read from
-// src/content/projects. A performance row whose link_href is a project page
-// (/work/<slug>/) stands for that project, so the CV lists it once.
+//   section (tour|video|installation|performance|software|teaching|award|
+//   press|education), year, title, detail, place (where and when), link_href,
+//   link_label
+// Rows keep their file order. A row whose link_href is a project page
+// (/work/<slug>/) is the CV's wording for that project; projects and tools
+// without a row are still added by src/lib/cv.ts.
+const CV_SECTIONS = ["tour", "video", "installation", "performance", "software", "teaching", "award", "press", "education"];
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -337,56 +338,43 @@ if (existsSync(cvCsvPath)) {
   const iYear = col("year");
   const iTitle = col("title");
   const iDetail = col("detail");
+  const iPlace = col("place");
   const iHref = col("link_href");
   const iLabel = col("link_label");
-  const buckets = {
-    commission: [],
-    performance: [],
-    award: [],
-    press: [],
-    teaching: [],
-    education: [],
-  };
+  const entries = [];
   for (const r of rows) {
     const raw = (r[iSection] ?? "").trim().toLowerCase();
     // accept plural forms ("performances") but keep "press" intact
-    const section = buckets[raw] ? raw : raw.replace(/s$/, "");
-    const bucket = buckets[section];
-    if (!bucket) {
+    const section = CV_SECTIONS.includes(raw) ? raw : raw.replace(/s$/, "");
+    if (!CV_SECTIONS.includes(section)) {
       console.warn(`scan-images: cv.csv row with unknown section "${r[iSection]}" skipped`);
       continue;
     }
     const title = (r[iTitle] ?? "").trim();
     if (!title) continue;
-    const entry = { year: (r[iYear] ?? "").trim(), title };
+    const entry = { section, year: (r[iYear] ?? "").trim(), title };
     const detail = (r[iDetail] ?? "").trim();
     if (detail) entry.detail = detail;
+    const place = (r[iPlace] ?? "").trim();
+    if (place) entry.place = place;
     const href = (r[iHref] ?? "").trim();
     if (href) entry.link = { href, label: (r[iLabel] ?? "link").trim() || "link" };
-    bucket.push(entry);
+    entries.push(entry);
     cvRows++;
   }
   writeFileSync(
     resolve(root, "src/content/cv-data.ts"),
     `// AUTO-GENERATED from content/cv.csv by scripts/scan-images.mjs — edit the CSV.
 export interface CVEntry {
+  section: ${CV_SECTIONS.map((x) => `"${x}"`).join(" | ")};
   year: string;
   title: string;
   detail?: string;
+  place?: string;
   link?: { href: string; label: string };
 }
 
-export const commissions: CVEntry[] = ${JSON.stringify(buckets.commission, null, 2)};
-
-export const performances: CVEntry[] = ${JSON.stringify(buckets.performance, null, 2)};
-
-export const awards: CVEntry[] = ${JSON.stringify(buckets.award, null, 2)};
-
-export const press: CVEntry[] = ${JSON.stringify(buckets.press, null, 2)};
-
-export const teaching: CVEntry[] = ${JSON.stringify(buckets.teaching, null, 2)};
-
-export const education: CVEntry[] = ${JSON.stringify(buckets.education, null, 2)};
+export const cvEntries: CVEntry[] = ${JSON.stringify(entries, null, 2)};
 `,
   );
 } else {

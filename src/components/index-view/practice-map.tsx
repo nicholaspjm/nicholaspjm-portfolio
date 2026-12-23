@@ -33,7 +33,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   useEffect(() => {
     const first = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
-      setLook(q && q in LOOKS && !matchMedia("(max-width: 699px)").matches ? (q as Look) : "network");
+      setLook(matchMedia("(max-width: 699px)").matches ? "network" : q && q in LOOKS ? (q as Look) : "slime");
       const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start) pick(start.id);
     });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") pick(null); };
@@ -87,7 +87,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         </svg>
         <p className="looks">
           view as {(Object.keys(LOOKS) as Look[]).map((l) => (
-            <button key={l} type="button" aria-pressed={l === look} onClick={() => { setLook(l); history.replaceState(null, "", l === "network" ? location.pathname : `?look=${l}`); }}>{LOOKS[l]}</button>
+            <button key={l} type="button" aria-pressed={l === look} onClick={() => { setLook(l); history.replaceState(null, "", l === "slime" ? location.pathname : `?look=${l}`); }}>{LOOKS[l]}</button>
           ))}
         </p>
         <p className="zoom">

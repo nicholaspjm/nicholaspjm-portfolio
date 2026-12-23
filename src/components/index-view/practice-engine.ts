@@ -13,7 +13,7 @@
  */
 import { lines, PIC, type MapNode } from "@/content/map";
 
-export const LOOKS = { network: "network", pictures: "with pictures", slime: "slime mould" } as const;
+export const LOOKS = { slime: "slime mould", network: "network", pictures: "with pictures" } as const;
 export type Look = keyof typeof LOOKS;
 export interface MapLink { url: string; still: string | null; note: string }
 /** scripts/make-map.mjs: where things sit in a W by H space, the route of every join, and all routes laid over each other by thickness */

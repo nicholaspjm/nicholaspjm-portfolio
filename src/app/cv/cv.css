@@ -1,370 +1,162 @@
-/* CV spreadsheet: page-only styles layered over the SPREADSHEET block in
-   globals.css, everything scoped under .cv-sheet / .cv-head. The aim is a
-   recognisable spreadsheet (toolbar strip, grey headers, thin grid, sheet
-   tabs, blue selection) drawn in the site's own colours: chrome in the mono
-   data face, cells in the body face. */
+/* The CV: a spreadsheet drawn with the site's own type, colours and hairlines.
+   What makes it one is the grid, the tabs, the letters and the row numbers, so
+   it needs no grey bars and no second typeface. Columns C and D start on the
+   same lines as the header's menu and description (--p and --x). */
 
-.cv-head {
-  margin: 0.4em 0 0.8em 0;
-}
+.cv-title { margin-bottom: 6px; }
+.cv-name { display: none; }
+.cv-head { margin: 0; font-size: 15px; line-height: 22px; }
+.cv-head a { margin-right: 14px; }
+.cv-site { display: none; }
 
-.cv-sheet {
-  --grid: color-mix(in srgb, var(--ink) 18%, var(--bg));
-  --grid-strong: color-mix(in srgb, var(--ink) 34%, var(--bg));
-  --chrome: color-mix(in srgb, var(--ink) 5%, var(--bg));
-  --chrome-2: color-mix(in srgb, var(--ink) 9%, var(--bg));
-  --row-h: 24px;
-  margin: 0 0 1.4em 0;
-}
+.cv-sheet { position: relative; padding-top: 16px; font-size: 15px; line-height: 20px; }
+.cv-sheet button { white-space: nowrap; }
 
-.cv-hint {
-  font-size: 12px;
-  color: var(--soft);
-  margin: 0 0 0.3em 0;
-}
-
-/* --- toolbar strip: export, print, formula bar, filter ----------------- */
-.cv-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  background: var(--chrome);
-  border: 1px solid var(--grid-strong);
-  border-bottom: none;
-  font-family: var(--font-data);
-  font-size: 12px;
-}
-.cv-toolbar > button {
-  flex-shrink: 0;
-  font-family: var(--font-data);
-  font-size: 12px;
-}
-.cv-toolbar .formula-bar {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  border-color: var(--grid-strong);
-}
-.cv-toolbar .fb-input,
-.cv-toolbar .fb-value {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cv-filter {
-  all: revert;
-  box-sizing: border-box;
-  width: 13em;
-  flex-shrink: 0;
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--grid-strong);
-  border-radius: 0;
-  padding: 2px 6px;
-  margin: 0;
-}
-.cv-filter:focus,
-.cv-toolbar .formula-bar:focus-within {
-  outline: 1px solid var(--link);
-  outline-offset: -1px;
-}
-
-/* --- sheet tabs, on top: grey tabs, the active one white and joined to
-   the grid beneath it ---------------------------------------------------- */
-.cv-sheet .sheet-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 0;
-  padding: 4px 6px 0 6px;
-  background: var(--chrome-2);
-  border: 1px solid var(--grid-strong);
-  border-bottom: none;
-}
-.cv-sheet .sheet-tabs .tab {
-  font-family: var(--font-data);
-  font-size: 12px;
-  white-space: nowrap;
-  padding: 3px 12px;
-  margin: 0 -1px -1px 0;
-  background: var(--chrome-2);
-  color: var(--soft);
-  border: 1px solid var(--grid-strong);
-  border-bottom-color: var(--grid-strong);
-  box-shadow: none;
-  position: relative;
-}
-.cv-sheet .sheet-tabs .tab:hover {
-  background: var(--chrome);
-  color: var(--ink);
-}
-.cv-sheet .sheet-tabs .tab.active {
-  background: var(--bg);
+/* on the right, level with the email address */
+.cv-actions { position: absolute; right: 0; top: -22px; margin: 0; line-height: 22px; }
+.cv-actions button {
+  margin-left: 14px;
   color: var(--link);
-  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.cv-actions button:hover { color: var(--ink); }
+
+/* ---- tabs: the open one joins the sheet under it ---- */
+.cv-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  border-bottom: 1px solid;
+}
+.cv-tabs { display: flex; flex-wrap: wrap; }
+.cv-tabs button {
+  margin: 0 -1px -1px 0;
+  padding: 5px 10px 4px;
+  border: 1px solid var(--hair);
+  border-bottom-color: var(--ink);
+}
+.cv-tabs button:hover { text-decoration: underline; text-underline-offset: 2px; }
+.cv-tabs button[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--ink);
   border-bottom-color: var(--bg);
-  box-shadow: inset 0 2px 0 0 var(--link);
-  z-index: 3;
-}
-
-/* --- the grid ---------------------------------------------------------- */
-.cv-sheet .sheet {
-  margin: 0;
-  table-layout: fixed;
-  border: 1px solid var(--grid-strong);
-}
-.cv-sheet .sheet th,
-.cv-sheet .sheet td {
-  border: 1px solid var(--grid);
-  height: var(--row-h);
-  box-sizing: border-box;
-  padding: 0 6px;
-  vertical-align: middle;
-  /* Compact, even rows: one line per cell, the rest in the formula bar. */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cv-sheet .sheet td {
-  font-family: var(--font-body);
-  font-size: 13px;
-}
-/* Grey chrome: column letters and row numbers. */
-.cv-sheet .sheet thead tr.letters th,
-.cv-sheet .sheet .rownum {
-  background: var(--chrome-2);
-  color: var(--soft);
-  font-family: var(--font-data);
-  font-size: 11px;
-  font-weight: 400;
-  text-align: center;
-  padding: 0 2px;
-}
-.cv-sheet .sheet .rownum {
-  width: 38px;
-}
-/* Both header rows freeze while the page scrolls. */
-.cv-sheet .sheet thead tr.letters th {
-  top: 0;
-  height: 20px;
-}
-.cv-sheet .sheet thead tr.names th {
-  top: 20px;
-  text-align: left;
-  font-family: var(--font-body);
-  font-size: 13px;
   font-weight: 700;
-  color: var(--ink);
-  background: var(--chrome);
-  border-bottom: 1px solid var(--grid-strong);
+  text-decoration: none;
 }
-.cv-sheet .sheet thead tr.names th.rownum {
-  text-align: center;
-  font-family: var(--font-data);
-  font-size: 11px;
+.cv-find {
+  flex: 0 1 170px;
+  min-width: 90px;
+  margin-bottom: -1px;
+  padding: 5px 8px 4px;
+  border: 1px solid var(--hair);
+  border-bottom-color: var(--ink);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.cv-find::placeholder { color: var(--soft); opacity: 1; }
+
+/* ---- the grid ---- */
+.cv-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.cv-grid td, .cv-grid th {
+  padding: 4px 8px;
+  border: 0 solid var(--hair);
+  border-width: 0 1px 1px 0;
   font-weight: 400;
-  color: var(--soft);
-  background: var(--chrome-2);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
 }
-/* Widths in px: the letters row that fixes them uses an 11px font, so em
-   would shrink them. */
-.cv-sheet .sheet .col-year {
-  width: 70px;
+.cv-grid tr > :last-child { border-right: 0; }
+.cv-grid .n { width: 28px; padding-left: 0; }
+.cv-grid .section { width: 128px; }
+.cv-grid .year { width: 70px; }
+.cv-grid .title { width: calc(var(--x) - var(--p)); }
+.cv-grid .place { width: 24%; }
+.cv-grid .n, .cv-grid .letters td { color: var(--soft); font-size: 13px; }
+.cv-grid .letters td { padding-top: 1px; padding-bottom: 1px; line-height: 17px; }
+.cv-grid .names > * {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  border-bottom-color: var(--ink);
 }
-.cv-sheet .sheet .col-type {
-  width: 100px;
-}
-.cv-sheet .sheet .col-title {
-  width: 30%;
-}
-.cv-sheet .yr,
-.cv-sheet .type-tag {
-  font-family: var(--font-data);
-  font-size: 11px;
-}
-.cv-sheet .type-tag {
-  color: var(--soft);
-  text-transform: lowercase;
-}
-/* Each year shows once; a heavier rule opens each year group. */
-.cv-sheet .sheet td.yr-repeat .yr {
-  visibility: hidden;
-}
-.cv-sheet .sheet tr.yr-start td {
-  border-top: 2px solid var(--grid-strong);
-}
-.cv-sheet .sheet tbody tr:hover td:not(.rownum) {
-  background: color-mix(in srgb, var(--link) 6%, var(--bg));
-}
-/* Selected cell: blue outline, like any spreadsheet. */
-.cv-sheet .sheet td.sel {
-  outline: 2px solid var(--link);
-  outline-offset: -2px;
-  background: color-mix(in srgb, var(--link) 8%, var(--bg)) !important;
+.cv-grid .names button { font-weight: 700; }
+.cv-grid .names button:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* a full line above each section, like the headings elsewhere */
+.cv-grid .opens:not(:first-child) > * { border-top: 1px solid var(--ink); }
+.cv-grid:not(.sorted) th.section { font-weight: 700; }
+.cv-grid:not(.sorted) th.section span { display: block; position: sticky; top: 33px; }
+.cv-grid .same span { visibility: hidden; }
+.cv-grid td.place { color: var(--soft); }
+.cv-none { margin: 10px 0 0; }
+
+@media (max-width: 1179px) {
+  .cv-tabs button { padding-left: 5px; padding-right: 5px; }
+  .cv-grid .title { width: 25%; }
+  .cv-grid .section { width: 116px; }
 }
 
-/* --- status bar -------------------------------------------------------- */
-.cv-status {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-  margin: 0;
-  padding: 3px 8px;
-  border: 1px solid var(--grid-strong);
-  border-top: none;
-  background: var(--chrome);
-  text-align: right;
+/* no room beside the tabs, so the search sits above the two actions */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .cv-tabs button { font-size: 14px; }
+  .cv-find { position: absolute; right: 0; top: -58px; width: 170px; border-bottom-color: var(--hair); }
 }
 
-/* --- phones: rows restack as cards ------------------------------------- */
-@media screen and (max-width: 700px) {
-  .cv-toolbar {
-    flex-wrap: wrap;
+/* ---- phones: a heading for each section, then year and text ---- */
+@media screen and (max-width: 899px) {
+  .cv-head, .cv-sheet { font-size: 16px; line-height: 22px; }
+  .cv-sheet { padding-top: 0; }
+  .cv-actions { position: static; margin-top: 4px; }
+  .cv-actions button { margin: 0 18px 0 0; padding: 5px 0; }
+  .cv-bar { display: block; margin-top: 12px; padding: 8px 0; border-top: 1px solid; }
+  .cv-tabs button {
+    margin: 0 18px 0 0;
+    padding: 5px 0;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--off);
+    text-underline-offset: 3px;
   }
-  .cv-toolbar .formula-bar {
-    order: 3;
-    flex-basis: 100%;
-  }
-  .cv-filter {
-    flex: 1;
-    width: auto;
-    min-width: 8em;
-  }
-  /* Tabs: one sideways-scrolling row. */
-  .cv-sheet .sheet-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .cv-sheet .sheet-tabs .tab {
-    flex-shrink: 0;
-  }
+  .cv-find { width: 100%; margin: 6px 0 0; padding: 7px 0 2px; border-width: 1px 0 0; }
 
-  .cv-sheet .sheet,
-  .cv-sheet .sheet tbody,
-  .cv-sheet .sheet tr,
-  .cv-sheet .sheet td {
-    display: block;
-    width: auto;
-    height: auto;
-  }
-  .cv-sheet .sheet thead,
-  .cv-sheet .sheet .rownum {
-    display: none;
-  }
-  .cv-sheet .sheet tr {
-    padding: 0.6em 8px;
-    border-bottom: 1px solid var(--grid);
-  }
-  .cv-sheet .sheet tr.yr-start {
-    border-top: 1px solid var(--grid-strong);
-  }
-  .cv-sheet .sheet td,
-  .cv-sheet .sheet tr.yr-start td {
-    border: none;
-    padding: 0;
-    white-space: normal;
-    overflow: visible;
-  }
-  /* "2026 · performance" on one small mono line. */
-  .cv-sheet .sheet td.col-year,
-  .cv-sheet .sheet td.col-type {
-    display: inline;
-    color: var(--soft);
-  }
-  .cv-sheet .sheet td.yr-repeat .yr {
-    visibility: visible;
-  }
-  .cv-sheet .sheet td.col-year::after {
-    content: " · ";
-    font-family: var(--font-data);
-    font-size: 11px;
-  }
-  .cv-sheet .sheet td.col-year,
-  .cv-sheet .sheet td.col-type,
-  .cv-sheet .sheet td.col-title {
-    width: auto;
-  }
-  .cv-sheet .sheet td.col-title {
-    font-weight: 700;
-    margin-top: 0.15em;
-  }
-  .cv-sheet .sheet td.col-detail {
-    line-height: 1.45;
-  }
-  .cv-sheet .sheet td.sel {
-    outline: none;
-    background: none !important;
-  }
+  .cv-grid, .cv-grid tbody { display: block; }
+  .cv-grid thead, .cv-grid .n { display: none; }
+  .cv-grid tr { display: grid; grid-template-columns: 4em minmax(0, 1fr); padding: 8px 0 9px; border-bottom: 1px solid var(--hair); }
+  .cv-grid td, .cv-grid th, .cv-grid .opens:not(:first-child) > * { padding: 0; border: 0; }
+  .cv-grid .section, .cv-grid .year, .cv-grid .title, .cv-grid .place { width: auto; }
+  .cv-grid .section { grid-column: 1 / -1; }
+  .cv-grid:not(.sorted) th.section { padding: 16px 0 6px; font-size: 17px; }
+  .cv-grid:not(.sorted) .opens:first-child th.section { padding-top: 6px; }
+  .cv-grid.sorted .section { color: var(--soft); }
+  .cv-grid .title { font-size: 17px; }
+  .cv-grid .detail, .cv-grid .place { grid-column: 2; font-size: 15px; line-height: 20px; }
 }
 
-/* --- print / PDF ------------------------------------------------------- */
+/* ---- paper and PDF: black on white, every row in full, nothing to press ---- */
 @media print {
-  @page {
-    margin: 14mm;
-  }
-  :root,
-  :root[data-theme="dark"] {
-    --ink: #000;
-    --bg: #fff;
-    --soft: #444;
-    --link: #000;
-  }
-  html,
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  /* Only the page itself: no backdrop, nav, readout or toggles. */
-  body > :not(main) {
-    display: none !important;
-  }
-  .cv-hint,
-  .cv-toolbar,
-  .cv-sheet .sheet-tabs,
-  .cv-status,
-  .cv-sheet .sheet .rownum,
-  .cv-sheet .sheet thead tr.letters {
-    display: none !important;
-  }
-  .cv-head a,
-  .cv-sheet .sheet a {
-    color: #000;
-    text-decoration: none;
-  }
-  /* On paper every cell wraps in full: nothing to click to read the rest. */
-  .cv-sheet .sheet {
-    font-size: 9.5pt;
-    border-color: #999;
-  }
-  .cv-sheet .sheet th,
-  .cv-sheet .sheet td {
-    height: auto;
-    padding: 2px 5px;
-    white-space: normal;
-    overflow: visible;
-    vertical-align: top;
-    border-color: #999 !important;
-    background: #fff !important;
-  }
-  .cv-sheet .sheet thead {
-    display: table-header-group;
-  }
-  .cv-sheet .sheet thead tr.names th {
-    position: static;
-    background: #eee !important;
-  }
-  .cv-sheet .sheet tr.yr-start td {
-    border-top: 1.5pt solid #000 !important;
-  }
-  .cv-sheet .sheet tr {
-    break-inside: avoid;
-  }
-  .cv-sheet .sheet td.sel {
-    outline: none;
-  }
+  @page { size: A4; margin: 14mm; }
+  :root, html[data-theme="dark"] { --bg: #fff; --ink: #000; --soft: #333; --link: #000; --hair: #bbb; }
+  body > :not(main), .cv-actions, .cv-bar, .cv-none, .cv-grid .n, .cv-grid .letters { display: none !important; }
+  .page-frame { max-width: none; min-height: 0; padding: 0 !important; }
+  .cv-name, .cv-site { display: inline; }
+  .cv-title { font-size: 18pt; line-height: 22pt; }
+  .cv-head { margin-bottom: 10pt; font-size: 10pt; line-height: 13pt; }
+  .cv-head a, .cv-grid a { text-decoration: none; }
+  .cv-sheet { padding: 0; font-size: 9pt; line-height: 11.5pt; }
+  .cv-grid { border-top: 1px solid; }
+  .cv-grid td, .cv-grid th { padding: 2.5pt 5pt; border-right: 0; }
+  .cv-grid tr:not(.opens) { break-inside: avoid; }
+  .cv-grid .names > * { position: static; }
+  .cv-grid .section { width: 15%; padding-left: 0; }
+  .cv-grid tbody .section { border-bottom: 0; }
+  .cv-grid .year { width: 8%; }
+  .cv-grid .title { width: 25%; }
+  .cv-grid .place { width: 22%; }
 }

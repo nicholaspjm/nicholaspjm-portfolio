@@ -8,7 +8,7 @@ Tailwind v4, exported as static HTML.
 | Route | What it is |
 | --- | --- |
 | `/` | index: words, works and pictures joined by lines, then a picture wall |
-| `/map` | the same works as a network, as a network of pictures, or as slime mould |
+| `/map` | the same works as slime mould, as a network, or as a network of pictures |
 | `/tools` | public tools, with download links |
 | `/work` | every project as a list, filterable by category |
 | `/work/<slug>` | one project: media, credits, description |

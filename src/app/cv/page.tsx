@@ -1,45 +1,34 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
-import { getCVSheetRows } from "@/lib/cv";
+import { getCVRows } from "@/lib/cv";
 import { CVSheet } from "@/components/ui/cv-sheet";
 import "./cv.css";
 
 export const metadata: Metadata = pageMeta({
-  title: "CV of exhibitions, festivals, commissions & teaching",
+  title: "CV: tours, festivals, installations and teaching",
   description:
-    "Curriculum vitae for Nicholas Marriott: commissions, installations, festival and live-visual performance, teaching, awards, press, public tools and education.",
+    "Curriculum vitae for Nicholas Marriott: tour and festival visuals, music videos, installations, live performance, apps and tools, talks and workshops, awards, press and education.",
   path: "/cv/",
 });
 
 export default function CVPage() {
-  // Rows come from the project pages, content/cv.csv and the tools list (see
-  // src/lib/cv.ts), so the sheet stays current without its own copy.
-  const rows = getCVSheetRows();
-  const domain = new URL(site.url).host;
-
   return (
     <>
-      <h1>Curriculum vitae</h1>
-
-      <p className="foot cv-head">
-        b. 1999, Aotearoa New Zealand · based in Naarm / Melbourne, Australia
+      <h1 className="cv-title">
+        <span className="cv-name">{site.name}, </span>
+        Curriculum vitae
+      </h1>
+      <p className="cv-head">
+        Artist and creative technologist, born 1999 in Aotearoa New Zealand,
+        based in Naarm / Melbourne, Australia.
         <br />
-        <a href={`mailto:${site.email}`}>{site.email}</a> ·{" "}
-        <a href={site.url}>{domain}</a> ·{" "}
-        <a
-          href="https://instagram.com/nicholaspjm"
-          target="_blank"
-          rel="noreferrer"
-        >
-          @nicholaspjm
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a className="cv-site" href={site.url}>
+          {new URL(site.url).host}
         </a>
-        <br />
-        Last updated {lastUpdated}.
       </p>
-
-      <CVSheet rows={rows} />
+      <CVSheet rows={getCVRows()} />
     </>
   );
 }
