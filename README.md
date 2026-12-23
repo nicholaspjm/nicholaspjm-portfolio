@@ -8,7 +8,7 @@ Tailwind v4, exported as static HTML.
 | Route | What it is |
 | --- | --- |
 | `/` | index: words, works and pictures joined by lines, then a picture wall |
-| `/map` | the same works as a map of names that can be pressed and pulled about |
+| `/map` | the same works as a network, as a network of pictures, or as slime mould |
 | `/tools` | public tools, with download links |
 | `/work` | every project as a list, filterable by category |
 | `/work/<slug>` | one project: media, credits, description |
@@ -47,11 +47,11 @@ dimensions and poster frames.
 
 | Path | Holds |
 | --- | --- |
-| `src/content/map.ts` | the map: names, and what is joined to what |
+| `src/content/map.ts` | the map: names (what is joined comes from works.ts; run `npm run make-map` after changing either) |
 | `src/content/works.ts` | front page and map: labels, one-line texts, grouping |
 | `src/content/projects/` | one file per project |
 | `src/content/site.ts` | name, nav, social, contact, keywords |
-| `src/content/tools.ts` | the tools list on the index |
+| `src/content/tools.ts` | the tools to download, on `/tools` |
 | `content/cv.csv` | CV source — edit the spreadsheet, then `scan-images` |
 | `src/content/editable-text.json` | copy and layout saved from the studio |
 | `src/types/content.ts` | the content schema |

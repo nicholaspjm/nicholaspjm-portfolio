@@ -9,14 +9,15 @@ const items = [
   { href: "/", label: "index" },
   { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
-  { href: "/tools/", label: "tools" },
   { href: "/info/", label: "info / contact" },
+  { href: "/tools/", label: "download tools" },
 ];
 
 /**
  * The site header, identical on every page. The entry for the page you are on
  * is plain text, so the row never changes shape and nothing links to itself.
- * Its parts line up with the columns of the front page figure (--p and --x).
+ * The links line up with the works on the front page (--p). What the practice
+ * is, in a sentence, is on the info page.
  */
 export function SiteHeader() {
   const pathname = usePathname();
@@ -41,12 +42,6 @@ export function SiteHeader() {
           ),
         )}
       </nav>
-      <p className="is">
-        Artist and creative technologist, Naarm / Melbourne
-        <span className="more">
-          . Real-time visuals for tours, festivals, film and installations
-        </span>
-      </p>
       <p className="out">
         <a href="https://instagram.com/nicholaspjm" target="_blank" rel="noreferrer">
           instagram

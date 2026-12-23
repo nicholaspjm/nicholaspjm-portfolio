@@ -11,24 +11,24 @@ export const hrefOf = (w: Work) => (/^https?:/.test(urlOf(w)) ? urlOf(w) : asset
 export const yearOf = (w: Work) => w.year ?? (w.slug && getProjectBySlug(w.slug)?.year) ?? "";
 export const picture = (path?: string) => (path ? asset(`/images/${path}`) : null);
 
-export function figureData(mode: FigureData["mode"]): FigureData {
-  const order = shelvesOf.flatMap((s) => s.works);
+const pictured = (id: string) => !!byId[id].still;
+/** On a phone the pictures lead, so a work without one goes last in its section. */
+export const phoneShelves = shelvesOf.map((s) => ({ ...s, works: [...s.works].sort((a, b) => Number(!pictured(a)) - Number(!pictured(b))) }));
+
+export function figureData(): FigureData {
   const pick = (kind: string) => words.filter((w) => w.kind === kind).map((w) => w.id);
   return {
-    mode,
-    works: order.map((id) => {
-      const w = byId[id];
-      return {
-        id,
-        still: picture(w.still),
-        clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
-      };
-    }),
+    works: works.map((w) => ({
+      id: w.id,
+      still: picture(w.still),
+      clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
+    })),
     has: Object.fromEntries(words.map((w) => [w.id, w.works])),
     kinds: pick("kind"),
     techniques: pick("technique"),
     places: pick("place"),
-    breaks: shelvesOf.slice(1).map((s) => s.works.find((id) => byId[id].still)!),
+    stack: shelvesOf.flatMap((s) => s.works).filter(pictured),
+    breaks: shelvesOf.slice(1).map((s) => s.works.find(pictured)!),
   };
 }
 

@@ -1,9 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
-import { tools } from "@/content/tools";
-import { groups, shelvesOf, type Group } from "@/content/works";
-import { byId, figureData, hrefOf, picture, urlOf, yearOf } from "./data";
-import Link from "next/link";
+import { groups, shelvesOf, words, works, type Group } from "@/content/works";
+import { byId, figureData, hrefOf, phoneShelves, picture, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
 import { WorkCell } from "./work-cell";
@@ -12,30 +10,7 @@ import { WorkLink } from "./work-link";
 const left = groups.filter((g) => g.kind !== "place");
 const right = groups.filter((g) => g.kind === "place");
 
-/** Named on the front page; the rest are one press away on /tools/. */
-const shownTools = ["Woven Touch", "datamosh", "palette chooser", "gobo", "nts desktop"].map((n) => tools.find((t) => t.name === n)!);
-const site = (href: string) => (href.includes("patreon") ? "Patreon" : "GitHub");
-
-function Tools() {
-  return (
-    <div className="g" data-tools>
-      <b className="h">Public tools</b>
-      {shownTools.map((t) => {
-        const get = t.links[t.links.length - 1].href;
-        return (
-          <span className="t" key={t.name}>
-            <a href={get} target="_blank" rel="noopener noreferrer">{t.name}</a> <small>{site(get)}</small>
-          </span>
-        );
-      })}
-      <span className="t">
-        <Link href="/tools/">all tools to download</Link>
-      </span>
-    </div>
-  );
-}
-
-function Words({ list, cls, children }: { list: Group[]; cls: string; children?: React.ReactNode }) {
+function Words({ list, cls }: { list: Group[]; cls: string }) {
   return (
     <div className={`col ${cls}`}>
       {list.map((g) => (
@@ -49,15 +24,12 @@ function Words({ list, cls, children }: { list: Group[]; cls: string; children?:
           ))}
         </div>
       ))}
-      {children}
     </div>
   );
 }
 
-/** The words, the works and the pictures, joined by lines. Both pages have it:
- *  the map falls back to it on a phone, where there is no room to move around. */
+/** The words, the works and the pictures, joined by lines. */
 function Plate() {
-  const order = shelvesOf.flatMap((s) => s.works).map((id) => byId[id]);
   return (
     <>
       <div className="top" data-top>
@@ -75,7 +47,6 @@ function Plate() {
         <div className="col col-works">
           {shelvesOf.map((s) => (
             <div className="g" key={s.title}>
-              <b className="h">{s.title}</b>
               {s.works.map((id) => (
                 <WorkLink key={id} data-id={id} className="p" href={urlOf(byId[id])}>
                   {byId[id].name}
@@ -84,11 +55,9 @@ function Plate() {
             </div>
           ))}
         </div>
-        <Words list={right} cls="col-places">
-          <Tools />
-        </Words>
+        <Words list={right} cls="col-places" />
         <div className="stack" data-stack>
-          {order.filter((w) => w.still).map((w) => (
+          {works.filter((w) => w.still).map((w) => (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden>
               <img src={picture(w.still)!} alt="" />
             </WorkLink>
@@ -97,7 +66,7 @@ function Plate() {
       </div>
       <p className="cap" data-cap />
       <div hidden data-notes>
-        {order.map((w) => (
+        {works.map((w) => (
           <span key={w.id} data-id={w.id}>
             <a href={hrefOf(w)}>{w.name}</a>
             <span>
@@ -106,6 +75,13 @@ function Plate() {
             </span>
             <br />
             {w.text}
+          </span>
+        ))}
+        {words.map((w) => (
+          <span key={w.id} data-id={w.id}>
+            <b>{w.name}</b>
+            <br />
+            <button type="button" data-more>{w.works.length === 1 ? "See the project" : `See all ${w.works.length} projects`} in the pictures below</button>
           </span>
         ))}
       </div>
@@ -117,6 +93,10 @@ function Plate() {
 function Wall() {
   return (
     <div className="wall" data-wall>
+      <p className="bar" data-only hidden>
+        <b />
+        <button type="button">Show all projects</button>
+      </p>
       {shelvesOf.map((s) => {
         const pics = s.wall.filter((id) => byId[id].still).length;
         // the large one takes two rows beside two small ones; what is left over
@@ -150,10 +130,10 @@ function Wall() {
 function List() {
   return (
     <div className="list" data-list>
-      {shelvesOf.map((s) => (
+      {phoneShelves.map((s) => (
         <div key={s.short}>
           <h2 data-shelf={s.short}>{s.title}</h2>
-          {[...s.works].sort((a, b) => Number(!byId[a].still) - Number(!byId[b].still)).map((id) => (
+          {s.works.map((id) => (
             <WorkLink key={id} data-id={id} data-group={s.short} className="row" href={urlOf(byId[id])}>
               <b>{byId[id].name}</b>
               <span>
@@ -169,7 +149,7 @@ function List() {
 
 export function IndexView() {
   return (
-    <Figure data={figureData("index")}>
+    <Figure data={figureData()}>
       <Plate />
       <List />
       <Wall />
@@ -182,7 +162,7 @@ export function MapView() {
     <PracticeMap
       nodes={mapNodes}
       joins={mapJoins}
-      works={shelvesOf.flatMap((s) => s.works).map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
+      works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
     />
   );
 }

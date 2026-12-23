@@ -1,117 +1,54 @@
 /**
- * The map page: names, and which are joined to which. Works use their id from
- * works.ts and the label below. Everything else is one line of `names`:
+ * The map page: every work, what kind of work it is and how it is made. Which
+ * are joined comes from works.ts, so the map and the front page always agree;
+ * what is here is the wording. Venues, press and awards say nothing on a map
+ * without their story, so they are on the front page, the CV and each
+ * project's own page.
  *
- *   type  id  label      type: d practice, k technique or tool,
- *                              v stage or festival, r press or award
- *
- * Kept short on purpose: only names a stranger would know, or that say what
- * they are. Everyone else is credited on each project's own page.
+ * After changing this file or works.ts run `npm run make-map`: it works out
+ * where the pictures sit and how the slime mould grows (map.json).
  */
 import { words, works } from "./works";
 
-export type NodeType = "w" | "d" | "k" | "v" | "r";
+export type NodeType = "w" | "d" | "k";
 export interface MapNode { id: string; type: NodeType; label: string; /** the same word on the front page */ word?: string }
 
+/** Every work, named so that it makes sense on its own. */
 const labels: Record<string, string> = {
   a7x: "avenged sevenfold world tour", xx: "the xx festival tour", murph: "its murph weightless tour", ravyn: "ravyn lenae", nu: "nū, opening for saul williams",
-  a3: "a3 festival", ftc26: "for the cause 2026", ftc25: "for the cause 2025", thread: "thread & congee club", handclap: "hand clap album launch",
-  live: "live av performances", cat: "cat among animals", pitchffg: "far from god, close to heaven",
+  a326: "a3 festival 2026", a3: "a3 festival 2025", nabii: "nabii asia tour", threadtour: "thread asia tour", meredith: "nū at meredith", ryozenji: "ryozenji temple, japan", topia: "topia festival", syserror: "sys_error", gum: "biomimicry talk", ftc26: "for the cause 2026", ftc25: "for the cause 2025", thread: "thread & congee club", handclap: "hand clap album launch",
+  live: "live av performances", cat: "cat among animals", pitchffg: "far from god, close to heaven", pitch26: "pitch music & arts 2026",
   nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / purespace",
   chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
   organica: "abstracted organica", autumn: "autumn contemplations", woven: "woven touch",
   cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", touchco: "touch collective",
 };
 
-const names = `
-d touring tour visuals
-d festival festival visuals
-d concert concert visuals
-d lighting lighting design
-d liveperf live performance
-d musicvideo music videos
-d vfx visual effects
-d album album artwork
-d installation installation
-d interactive interactive art
-d generative generative art
-d projection projection mapping
-d appdev app development
-d webdev web development
-d teaching teaching and talks
-k touchdesigner touchdesigner
-k glsl glsl
-k splat gaussian splats
-k scan 3d scans
-k audio audio-reactive
-k livecode live coding
-k dmx dmx
-k biomimicry biomimicry
-v coachella coachella
-v rockinrio rock in rio
-v rising rising
-v meredith meredith music festival
-v pitchV pitch music & arts
-v ryozenji ryozenji temple, tokyo
-r grammy grammy, best rock song
-r rollingstone rolling stone australia
-r itsnicethat it's nice that
-r lyrical lyrical lemonade
-`;
-
-const joins = `
-a7x>touring a7x>rockinrio
-xx>touring xx>festival xx>coachella xx>audio
-murph>touring
-ravyn>festival
-nu>concert nu>rising nu>meredith
-a3>festival a3>liveperf
-ftc26>festival ftc26>lighting ftc26>dmx ftc26>glsl
-ftc25>festival ftc25>lighting ftc25>glsl
-thread>concert thread>glsl thread>audio
-handclap>concert
-live>livecode live>liveperf live>glsl
-cat>livecode cat>liveperf
-pitchffg>pitchV pitchffg>livecode pitchffg>liveperf
-nin>grammy nin>rollingstone nin>musicvideo nin>glsl nin>scan
-odetari>musicvideo odetari>vfx
-smoke>lyrical smoke>musicvideo smoke>vfx smoke>splat smoke>scan
-nike>vfx nike>splat nike>scan
-cheahdx>album
-chadstone>installation chadstone>interactive
-hybrid>installation hybrid>audio
-mach1>installation mach1>biomimicry
-forgotten>pitchV forgotten>interactive forgotten>liveperf
-atmos>projection atmos>liveperf
-organica>generative organica>biomimicry organica>itsnicethat
-autumn>generative autumn>glsl
-woven>interactive woven>glsl
-cuecue>appdev appdev>webdev
-dream>webdev dream>interactive dream>projection
-patchplot>webdev patchplot>lighting patchplot>dmx
-gobo>webdev gobo>lighting gobo>livecode gobo>dmx
-touchco>teaching
-liveperf>ryozenji
-${words.find((w) => w.id === "touchdesigner")!.works.map((id) => `${id}>touchdesigner`).join(" ")}
-`;
-
-/** Names here that are also words on the front page, so one held there is held here. */
-const same: Record<string, string> = {
-  touring: "tour-visuals", festival: "festival-stage-visuals", concert: "concert-and-club-visuals", lighting: "lighting-design", liveperf: "audiovisual-performance",
-  musicvideo: "music-video-visuals", vfx: "visual-effects-vfx", album: "album-artwork", installation: "installation-design", interactive: "interactive-art", generative: "generative-art",
-  projection: "projection-mapping", appdev: "app-development", webdev: "web-development", teaching: "teaching-and-talks", touchdesigner: "touchdesigner", glsl: "glsl-shaders", splat: "gaussian-splatting",
-  scan: "3d-scanning", audio: "audio-reactive-visuals", livecode: "live-coding", dmx: "dmx-lighting-control", biomimicry: "biological-simulation",
+/** Words of the front page, and what they are called here. */
+const kinds: Record<string, string> = {
+  "tour-and-festival-visuals": "tour and festival visuals", "live-audiovisual-performance": "live performance", "stage-lighting-design": "stage lighting", "music-videos-and-vfx": "music videos and vfx", "commercial-and-brand-work": "commercial and brand work", "album-artwork": "album artwork",
+  installations: "installations", "interactive-art": "interactive art", "generative-art": "generative art", "app-development": "app development", "web-development": "web development", "software-for-artists": "software for artists", "workshops-and-talks": "workshops and talks",
 };
+const methods: Record<string, string> = {
+  touchdesigner: "touchdesigner", "glsl-shaders": "glsl", "3d-scans-and-splats": "3d scans and splats", "audio-reactive-visuals": "audio-reactive", "live-coding": "live coding", biomimicry: "biomimicry",
+};
+/** Joins between the words themselves. */
+const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "software-for-artists"], ["app-development", "web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
 
-const lines = names.trim().split("\n").map((l) => l.match(/^(\w) (\w+) (.+)$/)!);
-export const mapNodes: MapNode[] = [
-  ...lines.map((m) => ({ id: m[2], type: m[1] as NodeType, label: m[3], word: same[m[2]] })),
-  ...works.map((w) => ({ id: w.id, type: "w" as const, label: labels[w.id] })),
-];
-export const mapJoins = joins.trim().split(/\s+/).map((j) => j.split(">") as [string, string]);
+const wordNodes = (list: Record<string, string>, type: NodeType): MapNode[] => Object.entries(list).map(([id, label]) => ({ id, type, label, word: id }));
+export const mapNodes: MapNode[] = [...wordNodes(kinds, "d"), ...wordNodes(methods, "k"), ...works.map((w) => ({ id: w.id, type: "w" as const, label: labels[w.id] }))];
+export const mapJoins: [string, string][] = [...words.filter((w) => kinds[w.id] || methods[w.id]).flatMap((w) => w.works.map((id) => [id, w.id] as [string, string])), ...between];
+
+/** The size of a picture on the map, and how its name breaks underneath. */
+export const PIC = { w: 104, h: 66 };
+export function lines(label: string): string[] {
+  const out: string[] = [];
+  for (const word of label.split(" ")) { const last = out[out.length - 1]; if (last && (last + " " + word).length <= 17) out[out.length - 1] = `${last} ${word}`; else out.push(word); }
+  return out;
+}
 
 const known = new Set(mapNodes.map((n) => n.id));
 for (const n of mapNodes) if (!n.label) throw new Error(`map.ts: "${n.id}" needs a label`);
+for (const n of mapNodes) if (n.word && !words.some((w) => w.id === n.word)) throw new Error(`map.ts: no word "${n.word}" on the front page`);
 for (const n of mapNodes) if (!mapJoins.some((j) => j.includes(n.id))) throw new Error(`map.ts: "${n.id}" is joined to nothing`);
 for (const j of mapJoins) for (const id of j) if (!known.has(id)) throw new Error(`map.ts: no "${id}"`);
-for (const id of Object.values(same)) if (!words.some((w) => w.id === id)) throw new Error(`map.ts: no word "${id}" on the front page`);
