@@ -149,6 +149,7 @@ export interface SiteInfo {
   /** Discipline and place terms. Feeds `<meta keywords>` and JSON-LD
    *  `knowsAbout`, and is the vocabulary page descriptions draw on. */
   keywords?: string[];
-  /** Google Analytics 4 Measurement ID ("G-XXXXXXXXXX"). Empty = disabled. */
-  gaId?: string;
+  /** Whether visits are measured (see measure/README.md). Also picks the
+   *  matching wording on the privacy page, so the two can't disagree. */
+  measure: boolean;
 }

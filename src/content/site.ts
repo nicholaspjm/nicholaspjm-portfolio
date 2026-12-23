@@ -45,8 +45,8 @@ export const site: SiteInfo = {
     "Naarm",
     "Australia",
   ],
-  // Paste your Google Analytics 4 Measurement ID here (Admin -> Data streams ->
-  // your web stream -> "Measurement ID", looks like "G-XXXXXXXXXX"). Leaving it
-  // blank disables analytics. Only loads on the production build.
-  gaId: "",
+  // Measures how visits go, and switches the privacy page to the wording that
+  // says so. Leave it off until measure/worker.ts is running at /_m/.
+  // `NEXT_PUBLIC_MEASURE=1 npm run build` turns it on for a local test only.
+  measure: process.env.NEXT_PUBLIC_MEASURE === "1",
 };

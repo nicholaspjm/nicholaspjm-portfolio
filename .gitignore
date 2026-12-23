@@ -98,3 +98,7 @@ AGENTS.md
 
 # local video re-encode test, never shipped
 /public/_vidtest/
+
+# Visit measuring: built from measure/tracker.ts, and the local test database.
+/measure/tracker.txt
+.wrangler/
