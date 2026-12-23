@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: loc("/work/"), changeFrequency: "monthly", priority: 0.9 },
     { url: loc("/visual/"), changeFrequency: "monthly", priority: 0.7 },
     { url: loc("/cv/"), changeFrequency: "monthly", priority: 0.6 },
+    { url: loc("/tools/"), changeFrequency: "monthly", priority: 0.7 },
     { url: loc("/info/"), changeFrequency: "yearly", priority: 0.6 },
     { url: loc("/privacy/"), changeFrequency: "yearly", priority: 0.2 },
   ];

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { inTheWorks } from "@/content/in-the-works";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 import { Editable } from "@/components/ui/editable";
@@ -13,23 +14,12 @@ export const metadata: Metadata = pageMeta({
   path: "/info/",
 });
 
-/** Each opens the front page with the work of that kind. */
-const services = [
-  ["Tour visuals", "tour-visuals"],
-  ["Festival stage visuals", "festival-stage-visuals"],
-  ["Lighting design", "lighting-design"],
-  ["Music video visuals and VFX", "music-video-visuals"],
-  ["Installations and interactive art", "installation-design"],
-  ["App and web development", "app-development"],
-  ["TouchDesigner workshops and talks", "workshops-and-talks"],
-];
-
 export default function InfoPage() {
   return (
     <>
       <ProfilePageSchema />
 
-      <h1>Info and contact</h1>
+      <h1>Info / contact</h1>
 
       <div className="info">
         <section>
@@ -55,14 +45,10 @@ export default function InfoPage() {
             <dt>Based in</dt>
             <dd>Naarm / Melbourne, Australia</dd>
           </dl>
-          <h2>Available for</h2>
-          <ul>
-            {services.map(([name, word]) => (
-              <li key={word}>
-                <Link href={`/#${word}`}>{name}</Link>
-              </li>
-            ))}
-          </ul>
+          <h2>Downloads</h2>
+          <p>
+            <Link href="/tools/">Public tools</Link>, for TouchDesigner and the browser
+          </p>
         </section>
 
         <section>
@@ -81,10 +67,28 @@ export default function InfoPage() {
             published tutorials.
           </p>
           <p>
-            I&rsquo;m available for commissions, art direction, teaching, and
-            speaking. A full record of projects, performances, awards, and press
-            is on the <Link href="/cv">CV</Link>.
+            A full record of projects, performances, awards, and press is on
+            the <Link href="/cv">CV</Link>.
           </p>
+
+          <h2>Now</h2>
+          <Editable id="now.statement" as="p">
+            Seeking experimentation and collaborative artistic exploration
+            through the use of real-time technology.
+          </Editable>
+          <Editable id="availability" as="p">
+            Available for commissions, collaborations, teaching, and speaking.
+          </Editable>
+
+          <h2>In the works</h2>
+          <ul>
+            {inTheWorks.map((w) => (
+              <li key={w.title}>
+                {w.title}
+                {w.detail && <span className="soft"> {w.detail.replace(/\.$/, "")}</span>}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </>

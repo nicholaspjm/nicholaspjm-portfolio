@@ -8,7 +8,8 @@ Tailwind v4, exported as static HTML.
 | Route | What it is |
 | --- | --- |
 | `/` | index: words, works and pictures joined by lines, then a picture wall |
-| `/map` | the same works drawn as a map around TouchDesigner |
+| `/map` | the same works as a map of names that can be pressed and pulled about |
+| `/tools` | public tools, with download links |
 | `/work` | every project as a list, filterable by category |
 | `/work/<slug>` | one project: media, credits, description |
 | `/visual` | every image and clip on one page |
@@ -46,6 +47,7 @@ dimensions and poster frames.
 
 | Path | Holds |
 | --- | --- |
+| `src/content/map.ts` | the map: names, and what is joined to what |
 | `src/content/works.ts` | front page and map: labels, one-line texts, grouping |
 | `src/content/projects/` | one file per project |
 | `src/content/site.ts` | name, nav, social, contact, keywords |
@@ -53,9 +55,6 @@ dimensions and poster frames.
 | `content/cv.csv` | CV source — edit the spreadsheet, then `scan-images` |
 | `src/content/editable-text.json` | copy and layout saved from the studio |
 | `src/types/content.ts` | the content schema |
-
-After adding or renaming a work or a word there, run `npm run make-map` to lay
-out the map page again. The build stops with a message if this was missed.
 
 `npm run studio` serves an editor for the copy and image rows; what it saves
 goes to `editable-text.json`.
@@ -85,7 +84,7 @@ is missing, so CI does not wipe them.
 ## Notes
 
 - Type is Times New Roman throughout; the CV spreadsheet is Arial. No webfonts.
-- The map is drawn by `src/components/index-view/slime-map.tsx`. The index
+- The map is drawn by `src/components/index-view/practice-map.tsx`. The index
   figure is drawn by `engine.ts` beside it, over
   server-rendered markup, so all text and links work without scripts.
 - Source video originals are gitignored; only the web `.mp4`s are committed.

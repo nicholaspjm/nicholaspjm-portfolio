@@ -1,16 +1,41 @@
 /* eslint-disable @next/next/no-img-element */
-import map from "@/content/map.json";
-import { groups, shelvesOf, words, works, type Group } from "@/content/works";
+import { mapJoins, mapNodes } from "@/content/map";
+import { tools } from "@/content/tools";
+import { groups, shelvesOf, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, picture, urlOf, yearOf } from "./data";
+import Link from "next/link";
 import { Figure } from "./figure";
-import { SlimeMap } from "./slime-map";
+import { PracticeMap } from "./practice-map";
 import { WorkCell } from "./work-cell";
 import { WorkLink } from "./work-link";
 
 const left = groups.filter((g) => g.kind !== "place");
 const right = groups.filter((g) => g.kind === "place");
 
-function Words({ list, cls }: { list: Group[]; cls: string }) {
+/** Named on the front page; the rest are one press away on /tools/. */
+const shownTools = ["Woven Touch", "datamosh", "palette chooser", "gobo", "nts desktop"].map((n) => tools.find((t) => t.name === n)!);
+const site = (href: string) => (href.includes("patreon") ? "Patreon" : "GitHub");
+
+function Tools() {
+  return (
+    <div className="g" data-tools>
+      <b className="h">Public tools</b>
+      {shownTools.map((t) => {
+        const get = t.links[t.links.length - 1].href;
+        return (
+          <span className="t" key={t.name}>
+            <a href={get} target="_blank" rel="noopener noreferrer">{t.name}</a> <small>{site(get)}</small>
+          </span>
+        );
+      })}
+      <span className="t">
+        <Link href="/tools/">all tools to download</Link>
+      </span>
+    </div>
+  );
+}
+
+function Words({ list, cls, children }: { list: Group[]; cls: string; children?: React.ReactNode }) {
   return (
     <div className={`col ${cls}`}>
       {list.map((g) => (
@@ -24,6 +49,7 @@ function Words({ list, cls }: { list: Group[]; cls: string }) {
           ))}
         </div>
       ))}
+      {children}
     </div>
   );
 }
@@ -58,7 +84,9 @@ function Plate() {
             </div>
           ))}
         </div>
-        <Words list={right} cls="col-places" />
+        <Words list={right} cls="col-places">
+          <Tools />
+        </Words>
         <div className="stack" data-stack>
           {order.filter((w) => w.still).map((w) => (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden>
@@ -149,21 +177,12 @@ export function IndexView() {
   );
 }
 
-const onMap = new Set(map.nodes.map((n) => n.id));
-const mapWords = words.filter((w) => w.kind !== "place");
-
 export function MapView() {
-  const missing = [...works, ...mapWords].filter((x) => !onMap.has(x.id)).map((x) => x.id);
-  if (missing.length || onMap.size !== works.length + mapWords.length + 1) throw new Error(`map.json is out of date (${missing.join(", ") || "something was removed"}): run npm run make-map`);
   return (
-    <>
-      <Figure data={figureData("map")}>
-        <Plate />
-      </Figure>
-      <SlimeMap
-        works={shelvesOf.flatMap((s) => s.works).map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
-        words={mapWords.map((w) => ({ id: w.id, name: w.name, works: w.works }))}
-      />
-    </>
+    <PracticeMap
+      nodes={mapNodes}
+      joins={mapJoins}
+      works={shelvesOf.flatMap((s) => s.works).map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
+    />
   );
 }

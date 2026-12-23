@@ -9,7 +9,8 @@ const items = [
   { href: "/", label: "index" },
   { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
-  { href: "/info/", label: "info and contact" },
+  { href: "/tools/", label: "tools" },
+  { href: "/info/", label: "info / contact" },
 ];
 
 /**

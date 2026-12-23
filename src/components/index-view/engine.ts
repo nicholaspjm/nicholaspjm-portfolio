@@ -1,5 +1,5 @@
 /**
- * The front page figure and the phone view. (The map is slime-map.tsx.)
+ * The front page figure and the phone view. (The map is practice-map.tsx.)
  *
  * React renders every word, work and picture (so they are in the HTML for
  * search engines and for anyone without scripts); this attaches to that markup
@@ -117,7 +117,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
   const fig = q("[data-fig]"), svg = q("[data-fig] > svg"), cap = q("[data-cap]"), top = q("[data-top]"), node = byId("[data-fig] .col [data-id]");
   const pics = ids.filter((id) => work[id].still);
   const main = makeStack(q("[data-stack]"), pics, data.breaks);
-  const columns = [".col-kinds", ".col-works", ".col-places"].map((c) => all(`[data-fig] ${c} .g`).map((g) => ({ head: g.querySelector<HTMLElement>(".h"), list: [...g.querySelectorAll<HTMLElement>("[data-id]")] })));
+  const columns = [".col-kinds", ".col-works", ".col-places"].map((c) => all(`[data-fig] ${c} .g`).map((g) => ({ head: g.querySelector<HTMLElement>(".h"), list: [...g.querySelectorAll<HTMLElement>("[data-id], .t")] })));
   const wires: { a: string; b: string; kind: 0 | 1 | 2; p: SVGPathElement }[] = [];
   ids.forEach((w) => { of[w].forEach((o) => wires.push({ a: o, b: w, kind: places.includes(o) ? 2 : 0, p: line(svg) })); if (work[w].still) wires.push({ a: w, b: w, kind: 1, p: line(svg) }); });
   let geo = { ph: false, W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
@@ -128,7 +128,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     if (ph && main.el.parentNode !== top) top.prepend(main.el, cap); else if (!ph && main.el.parentNode !== fig) { fig.append(main.el); fig.after(cap); }
     const W = fig.parentElement!.clientWidth; if (W < 50) return;
     fig.classList.add("ready");
-    const most = (list: string[]) => Math.ceil(Math.max(...list.map((i) => node[i].offsetWidth))), wide = innerWidth >= 1180, plain = location.search.includes("plain"), side = wide && !plain ? most(places) + 4 : 0; fig.classList.toggle("plain", plain);
+    const most = (list: string[]) => Math.ceil(Math.max(...list.map((i) => node[i].offsetWidth))), wide = innerWidth >= 1180, side = wide ? most(places) + 4 : 0;
     const xL = ph ? Math.round(W * 0.37) : Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2;
     const xP = xL + (ph ? W * 0.08 : wide ? Math.max(72, W * 0.06) : 52), xE = xP + most(ids) + 10, xA = xE + (wide ? Math.max(60, W * 0.045) : 44), xN = side ? W - side : W, xB = side ? xN - Math.max(72, W * 0.06) : W;
     const H = ph ? 750 : Math.max(620, Math.min(innerHeight - 158, 800));
@@ -141,11 +141,13 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
       const put = (e: HTMLElement) => { e.style.top = n1(y) + "px"; e.style.right = right ? W - x + "px" : ""; e.style.left = right ? "" : x + "px"; if (e.dataset.id) at[e.dataset.id] = [right ? x : x + e.offsetWidth, y]; y += r; };
       gs.forEach((g) => { if (g.head) put(g.head); g.list.forEach(put); y += gap; });
     };
-    // two lines each, so these spread down the whole height instead
-    const accolades = (x: number) => columns[2].forEach(({ head, list }) => [head!, ...list].forEach((e, i) => {
-      const y = i ? 33 + ((i - 1) * (H - 58)) / (list.length - 1) : 8; e.style.top = n1(y) + "px"; e.style.left = x + "px"; if (i) at[e.dataset.id!] = [x, y];
-    }));
-    column(columns[0], xL, true); column(columns[1], xP, false); if (!ph) accolades(xN);
+    // entries with a note take two lines, tools one; what is left goes between groups first
+    const side3 = (x: number) => {
+      const gs = columns[2].map((g) => [g.head!, ...g.list]), size = (e: HTMLElement, i: number) => (!i ? 23 : e.dataset.id ? 39 : 21), all = gs.flatMap((g) => g.map(size)).reduce((a, b) => a + b, 0);
+      const left = Math.max(0, H - 6 - all), gap = Math.min(left / 2, 52), more = (left - gap * 2) / columns[2].flatMap((g) => g.list).length; let y = 8;
+      gs.forEach((g) => { g.forEach((e, i) => { e.style.top = n1(y) + "px"; e.style.left = x + "px"; if (e.dataset.id) at[e.dataset.id] = [x, y]; y += size(e, i) + (i ? more : 0); }); y += gap; });
+    };
+    column(columns[0], xL, true); column(columns[1], xP, false); if (!ph) side3(xN);
     aim(true);
   }
   main.after = () => {

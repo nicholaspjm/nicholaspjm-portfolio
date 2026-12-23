@@ -21,12 +21,16 @@ export const tools: Tool[] = [
     stack: "TypeScript · Art-Net · sACN · OSC",
     links: [
       {
-        href: "https://nicholaspjm.github.io/gobo-dmx-live-code/",
+        href: "https://gobolive.cc/",
         label: "open",
       },
       {
         href: "https://github.com/nicholaspjm/gobo-dmx-live-code",
         label: "github",
+      },
+      {
+        href: "https://github.com/nicholaspjm/gobo-dmx-live-code/releases/latest",
+        label: "download",
       },
     ],
   },
@@ -38,6 +42,10 @@ export const tools: Tool[] = [
     stack: "TypeScript · React · Electron",
     links: [
       { href: "https://github.com/nicholaspjm/nts-desktop", label: "github" },
+      {
+        href: "https://github.com/nicholaspjm/nts-desktop/releases/latest",
+        label: "download",
+      },
     ],
   },
   {
@@ -57,8 +65,8 @@ export const tools: Tool[] = [
     // blobtracker, January 2026
     name: "blob tracker",
     summary:
-      "TouchDesigner-native blob tracking component for interactive floors and walls.",
-    stack: "TouchDesigner · OpenCV",
+      "Blob tracking from a webcam or video file, with smoothed motion, trails and lines drawn between neighbouring blobs. A standalone Python application.",
+    stack: "Python · OpenCV",
     links: [
       { href: "https://github.com/nicholaspjm/blobtracker", label: "github" },
     ],
@@ -67,9 +75,13 @@ export const tools: Tool[] = [
     // web-blob-tracker, January 2026
     name: "web blob tracker",
     summary:
-      "The blob-tracker detection look running natively in the browser, no TouchDesigner required.",
+      "The blob-tracker detection look running in the browser, with nothing to install.",
     stack: "JavaScript · Web",
     links: [
+      {
+        href: "https://nicholaspjm.github.io/web-blob-tracker/",
+        label: "open",
+      },
       {
         href: "https://github.com/nicholaspjm/web-blob-tracker",
         label: "github",

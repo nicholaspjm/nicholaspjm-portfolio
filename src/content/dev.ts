@@ -68,17 +68,6 @@ export const devWork: DevWork[] = [
     images: ["/images/dev/gobo/01.jpg"],
   },
   {
-    // Browser sibling of the Woven Touch TouchDesigner instrument.
-    slug: "loomtype",
-    name: "Woven Touch (web)",
-    year: "2026",
-    summary:
-      "Type any text and it is stitched into thread: embroidered letters with carry threads and loose strays, breathing on a live cloth simulation. Exports PNG and SVG.",
-    stack: "p5.js · opentype.js · Verlet physics",
-    links: [],
-    images: ["/images/dev/loomtype/01.jpg"],
-  },
-  {
     slug: "portfolio",
     name: "this site",
     year: "2026",
