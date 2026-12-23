@@ -7,10 +7,10 @@ export const project: Project = {
   section: "installation",
   year: "2025",
   date: "2025",
-  credits: ["Client: Reptant"],
+  credits: ["Client: Reptant", "1800Play"],
   weight: 0.6,
   summary:
-    "Live visual design for Reptant.",
+    "Live visual design for Reptant and 1800Play.",
   role: "Live visual design",
   categories: ["Live Visuals"],
   tags: ["TouchDesigner"],
@@ -23,7 +23,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visual design for Reptant, made in TouchDesigner.",
+        "Live visual design for Reptant and 1800Play, made in TouchDesigner.",
       ],
     },
   ],

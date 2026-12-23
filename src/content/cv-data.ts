@@ -81,7 +81,7 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "Pitch Music & Arts",
-    "detail": "Visual design and live performance. Grampian Plains, Victoria.",
+    "detail": "Solo visual design and live performance. Grampian Plains, Victoria.",
     "link": {
       "href": "/work/pitch-2026/",
       "label": "project"
@@ -98,17 +98,12 @@ export const performances: CVEntry[] = [
   },
   {
     "year": "2025",
-    "title": "Reptant",
+    "title": "Reptant, 1800Play",
     "detail": "Live visual design.",
     "link": {
       "href": "/work/reptant/",
       "label": "project"
     }
-  },
-  {
-    "year": "2025",
-    "title": "1800Play",
-    "detail": "Live visual design."
   },
   {
     "year": "2025",
@@ -182,7 +177,7 @@ export const teaching: CVEntry[] = [
   },
   {
     "year": "2026",
-    "title": "Talk, GUM",
+    "title": "Talk, THE3.EDU Meetup",
     "detail": "Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October.",
     "link": {
       "href": "/work/crafting-new-worlds-with-biomimicry/",
