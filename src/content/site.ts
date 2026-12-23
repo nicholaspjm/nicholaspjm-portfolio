@@ -45,8 +45,7 @@ export const site: SiteInfo = {
     "Naarm",
     "Australia",
   ],
-  // Paste your Google Analytics 4 Measurement ID here (Admin -> Data streams ->
-  // your web stream -> "Measurement ID", looks like "G-XXXXXXXXXX"). Leaving it
-  // blank disables analytics. Only loads on the production build.
-  gaId: "",
+  // Measures how visits go, and switches the privacy page to the wording that
+  // says so. False turns both off. See measure/README.md.
+  measure: true,
 };
