@@ -9,7 +9,7 @@ const items = [
   { href: "/", label: "index" },
   { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
-  { href: "/info/", label: "info" },
+  { href: "/info/", label: "info and contact" },
 ];
 
 /**
@@ -39,7 +39,6 @@ export function SiteHeader() {
             </Link>
           ),
         )}
-        <a href={`mailto:${site.email}`}>contact</a>
       </nav>
       <p className="is">
         Artist and creative technologist, Naarm / Melbourne

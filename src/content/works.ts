@@ -31,7 +31,6 @@ export interface Work {
 }
 
 export const works: Work[] = [
-  // Live music and stage
   { id: "a7x", name: "Avenged Sevenfold, world tour", role: "Tour visuals", text: "Visuals for “See You Later”, shown on the band's 2026 world tour and at Rock in Rio.", href: "/cv/", year: "2026" },
   { id: "xx", slug: "the-xx-festival-tour", name: "The xx, Coachella and festival tour", role: "Tour visual design", text: "Visuals that react to the music, for the 2026 festival tour and the Coachella main stage.", still: "thumbs/the-xx-festival-tour/IMG_0307.JPG", wide: "projects/the-xx-festival-tour/IMG_0307.JPG" },
   { id: "murph", slug: "its-murph-weightless-tour", name: "Its Murph, Weightless Tour visuals", role: "Tour visual design", text: "Visuals for the 2026 Weightless Tour across North America.", still: "thumbs/its-murph-weightless-tour/IMG_0334.JPEG", clip: "its-murph-weightless-tour/murphv2.mp4", start: 11.5 },
@@ -45,65 +44,62 @@ export const works: Work[] = [
   { id: "live", slug: "live-coding", name: "Live audiovisual performances", role: "Audiovisual performance", text: "A series across 2024 and 2025, with sound and visuals built from nothing in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg", clip: "live-coding/img-2225-2.mp4" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, live coding", role: "Live coding, visual performance", text: "A collaborative audiovisual performance in a gallery, written in code as it happens.", still: "thumbs/cat-among-animals/01.jpg", clip: "cat-among-animals/visual1-render-1-1.mp4" },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts, three-hour set", role: "Visual design, live performance", text: "“Far from God, Close to Heaven”: an improvised audiovisual set on the Grampian Plains in Victoria.", still: "thumbs/pitch-far-from-god/01.jpg", clip: "pitch-far-from-god/trimmed-stars-2.mp4" },
-  // Film and brand
   { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, music video", role: "Music video visual design", text: "Visuals for the official “As Alive As You Need Me To Be” video. The song won Best Rock Song at the 68th Grammy Awards.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", clip: "nin-as-alive-as-you-need-me-to-be/new-clip.mp4", start: 11 },
   { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, music video", role: "Visual effects", text: "Visual effects for the official “DON'T DIE” video, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg" },
   { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016, “2016LYFE” video", role: "Music video visual design", text: "Whole scenes rebuilt from 3D scans for the official music video, premiered by Lyrical Lemonade.", still: "posters/smokedope2016-2016lyfe/04.jpg", clip: "smokedope2016-2016lyfe/04.mp4" },
   { id: "nike", slug: "nike-air-liquid-max", name: "Nike Air Liquid Max, commercial", role: "Visual effects, visual design", text: "A Gaussian-splat commercial for the launch of Nike's Air Liquid Max.", still: "thumbs/nike-air-liquid-max/IMG_0125.JPEG", clip: "nike-air-liquid-max/appear-8-mov.mp4" },
   { id: "cheahdx", slug: "cheahdx-purespace", name: "cheahdx / Purespace, album artwork", role: "Album artwork, visual identity", text: "Album artwork and visual identity for a run of electronic music releases.", still: "thumbs/cheahdx-purespace/IMG_0010.JPEG", clip: "cheahdx-purespace/tdmovieout-92.mp4" },
-  // Installation and interactive
   { id: "chadstone", slug: "through-the-looking-glass-chadstone", name: "Through the Looking Glass, Chadstone", role: "Concept, visual design", text: "A large-scale reactive light environment for Chadstone shopping centre in Naarm / Melbourne.", still: "thumbs/through-the-looking-glass-chadstone/01.jpg", clip: "through-the-looking-glass-chadstone/chadstone-light.mp4", start: 4.5 },
   { id: "hybrid", slug: "hybrid-1-0", name: "Hybrid 1.0, LED installation", role: "Concept, visual design", text: "640 LEDs behind frosted acrylic, responding to sound. Shown in a group exhibition in Naarm / Melbourne.", still: "thumbs/hybrid-1-0/DSC_8857.jpeg", wide: "projects/hybrid-1-0/DSC_8857.jpeg", clip: "hybrid-1-0/c8200.mp4", start: 11.5 },
   { id: "mach1", slug: "mach1-festival", name: "Mach1 Festival, tent installation", role: "Installation and visual design", text: "A festival tent installation driven by a simulated mycelium system.", still: "thumbs/mach1-festival/01.jpg", clip: "mach1-festival/tdmovieout-25.mp4" },
   { id: "forgotten", slug: "forgotten-once-remembered", name: "Forgotten, Once Remembered, dance", role: "Concept, interactive systems", text: "An interactive audiovisual piece for a solo dancer, shown at Pitch Music & Arts.", still: "thumbs/forgotten-once-remembered/01.jpg", clip: "forgotten-once-remembered/blue-ice.mp4" },
   { id: "atmos", slug: "atmos-norla-dome", name: "Atmos, Norla Dome projection", role: "Projection mapping, live performance", text: "Visuals mapped onto the curved surface of a dome in Naarm / Melbourne and performed live.", still: "posters/atmos-norla-dome/03.jpg", clip: "atmos-norla-dome/03.mp4", start: 0.5 },
-  // Generative art and software
   { id: "organica", slug: "abstracted-organica", name: "Abstracted Organica, generative art", role: "Generative series", text: "Australian landscapes grown by real-time biological simulation. Featured by It's Nice That.", still: "thumbs/abstracted-organica/TDMovieOut.6.jpeg", wide: "projects/abstracted-organica/TDMovieOut.6.jpeg" },
   { id: "autumn", slug: "autumn-contemplations", name: "Autumn Contemplations, studies", role: "Generative series", text: "A personal series of real-time studies: slow, organic systems in an autumn palette.", still: "thumbs/autumn-contemplations/TREEPIC.15.jpg", clip: "autumn-contemplations/autumn-contemplations.mp4" },
   { id: "cuecue", name: "CueCue, DJ library app", role: "Application design and development", text: "An iPhone and Android app that plays and organises the music on DJ USB drives.", href: "https://cuecuedj.app", year: "2026", still: "dev/cuecue/edit-01-playlist-dark.jpg", whole: true },
   { id: "dream", name: "Dream Deposit, interactive archive", role: "Web development, projection", text: "Visitors type in a dream, and it joins the others in a projected jar.", href: "https://nicholaspjm.github.io/dream-deposit-live/", year: "2026", still: "dev/dream-deposit/01.jpg" },
   { id: "patchplot", name: "patchplot, lighting plan software", role: "Software design and development", text: "A lighting plot planner for clubs and small venues, used in the browser.", href: "https://nicholaspjm.github.io/patchplot/", year: "2026", still: "dev/patchplot/01.jpg" },
   { id: "gobo", name: "gobo, live coding for stage lights", role: "Software design and development", text: "A browser tool for live-coding DMX stage lighting.", href: "https://nicholaspjm.github.io/gobo-dmx-live-code/", year: "2026", still: "dev/gobo/01.jpg" },
-  // TouchDesigner and teaching
   { id: "woven", slug: "woven-touch", name: "Woven Touch, interactive type tool", role: "Real-time instrument, released tool", text: "An open TouchDesigner tool that weaves text, images and 3D shapes into thread you can pull.", still: "posters/woven-touch/thread-19.jpg", clip: "woven-touch/thread-19.mp4" },
   { id: "touchco", name: "Touch Collective, workshops", role: "Co-founder, education", text: "TouchDesigner workshops, artist talks and live visual events, in Naarm / Melbourne and online.", href: "/cv/", year: "2026" },
 ];
 
 export type WordKind = "kind" | "technique" | "place";
 /** A word and the works filed under it. `works` is a space-separated id list. */
-interface Entry { name: string; works: string }
-interface EntryGroup { title: string; kind: WordKind; words: Entry[] }
+interface Entry { name: string; works: string; note?: string }
+/** A group without a title carries on from the one above, after a gap. */
+interface EntryGroup { title?: string; kind: WordKind; words: Entry[] }
 
 /** The first kind of work that names a work is its main one. */
 const entries: EntryGroup[] = [
-  { title: "Live music and stage", kind: "kind", words: [
+  { title: "What I do", kind: "kind", words: [
     { name: "Tour visuals", works: "a7x xx murph" },
     { name: "Festival stage visuals", works: "a3 ravyn ftc26 ftc25 xx" },
     { name: "Concert and club visuals", works: "nu thread handclap" },
     { name: "Lighting design", works: "ftc26 ftc25 patchplot gobo" },
     { name: "Audiovisual performance", works: "live cat pitchffg forgotten atmos a3" },
   ] },
-  { title: "Film and brand", kind: "kind", words: [
+  { kind: "kind", words: [
     { name: "Music video visuals", works: "nin odetari smoke" },
     { name: "Visual effects (VFX)", works: "nike odetari smoke" },
     { name: "Album artwork", works: "cheahdx" },
   ] },
-  { title: "Installation and interactive", kind: "kind", words: [
+  { kind: "kind", words: [
     { name: "Interactive art", works: "forgotten chadstone dream woven" },
     { name: "Installation design", works: "chadstone hybrid mach1" },
     { name: "Projection mapping", works: "atmos dream" },
-  ] },
-  { title: "Generative art and software", kind: "kind", words: [
     { name: "Generative art", works: "organica autumn mach1" },
+  ] },
+  { kind: "kind", words: [
     { name: "App development", works: "cuecue" },
     { name: "Web development", works: "dream patchplot gobo" },
   ] },
-  { title: "TouchDesigner and teaching", kind: "kind", words: [
+  { kind: "kind", words: [
     { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco" },
     { name: "TouchDesigner tools", works: "woven" },
     { name: "Workshops and talks", works: "touchco" },
   ] },
-  { title: "Techniques", kind: "technique", words: [
+  { title: "How it's made", kind: "technique", words: [
     { name: "Gaussian splatting", works: "nike smoke" },
     { name: "3D scanning", works: "nike smoke nin" },
     { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven" },
@@ -112,39 +108,33 @@ const entries: EntryGroup[] = [
     { name: "DMX lighting control", works: "ftc26 patchplot gobo" },
     { name: "Biological simulation", works: "organica mach1 cheahdx" },
   ] },
-  { title: "Festivals and venues", kind: "place", words: [
-    { name: "Coachella", works: "xx" },
-    { name: "Rock in Rio", works: "a7x" },
-    { name: "RISING festival, Melbourne", works: "nu" },
-    { name: "Melbourne Recital Centre", works: "nu" },
-    { name: "Pitch Music & Arts festival", works: "pitchffg forgotten" },
-    { name: "Sips & Sounds festival, Austin", works: "ravyn" },
-    { name: "Chadstone shopping centre", works: "chadstone" },
-  ] },
-  { title: "Awards and press", kind: "place", words: [
-    { name: "Video for a Grammy-winning song", works: "nin" },
-    { name: "Rolling Stone Australia", works: "nin" },
-    { name: "Lyrical Lemonade premiere", works: "smoke" },
-    { name: "Featured by It's Nice That", works: "organica" },
-  ] },
-  { title: "Software", kind: "place", words: [
-    { name: "iPhone and Android app", works: "cuecue" },
-    { name: "Browser-based tools", works: "patchplot gobo" },
+  // Each says what it was for, so none of them reads as a bigger claim than it is.
+  { title: "Awards, stages and press", kind: "place", words: [
+    { name: "Grammy Award, Best Rock Song", note: "for the song in the Nine Inch Nails video, 2026", works: "nin" },
+    { name: "Coachella, main stage", note: "visuals for The xx, 2026", works: "xx" },
+    { name: "Rock in Rio", note: "visuals for Avenged Sevenfold, 2026", works: "a7x" },
+    { name: "Rolling Stone Australia", note: "on the Nine Inch Nails video, 2025", works: "nin" },
+    { name: "It's Nice That", note: "on Abstracted Organica, 2026", works: "organica" },
+    { name: "Lyrical Lemonade", note: "premiered the smokedope2016 video, 2025", works: "smoke" },
+    { name: "RISING, Melbourne Recital Centre", note: "visuals for Nū, 2026", works: "nu" },
+    { name: "Pitch Music & Arts", note: "a three-hour set and a dance piece, 2025", works: "pitchffg forgotten" },
   ] },
 ];
 
 /** The works, in the order the front page lists them. `wall` is the order of
- *  the pictures underneath, where the first of each group is the large one. */
+ *  the pictures underneath, where the first of each group is the large one,
+ *  and `kinds` are the words beside them. */
 const shelves = [
-  { title: "Live music and stage", short: "Stage", list: "a7x xx murph ravyn nu a3 ftc26 ftc25 thread handclap live cat pitchffg", wall: "xx murph pitchffg a3 ftc26 ftc25 live thread cat a7x ravyn nu handclap" },
-  { title: "Film and brand", short: "Film", list: "nin odetari smoke nike cheahdx", wall: "nin nike smoke odetari cheahdx" },
-  { title: "Installation and interactive", short: "Installation", list: "chadstone hybrid mach1 forgotten atmos", wall: "hybrid chadstone mach1 forgotten atmos" },
-  { title: "Generative art and software", short: "Software", list: "organica autumn cuecue dream patchplot gobo", wall: "organica autumn cuecue dream patchplot gobo" },
-  { title: "TouchDesigner and teaching", short: "TouchDesigner", list: "woven touchco", wall: "woven touchco" },
+  { title: "Tours, festivals and concerts", short: "Stage", list: "a7x xx murph ravyn nu a3 ftc26 ftc25 thread handclap live cat pitchffg", wall: "xx murph pitchffg a3 ftc26 ftc25 live thread cat a7x ravyn nu handclap", kinds: ["Tour visuals", "Festival stage visuals", "Concert and club visuals", "Lighting design", "Audiovisual performance"] },
+  { title: "Music videos, commercials and artwork", short: "Video", list: "nin odetari smoke nike cheahdx", wall: "nin nike smoke odetari cheahdx", kinds: ["Music video visuals", "Visual effects (VFX)", "Album artwork"] },
+  { title: "Installations and projection", short: "Installation", list: "chadstone hybrid mach1 forgotten atmos", wall: "hybrid chadstone mach1 forgotten atmos", kinds: ["Interactive art", "Installation design", "Projection mapping"] },
+  { title: "Generative art", short: "Art", list: "organica autumn", wall: "organica autumn", kinds: ["Generative art"] },
+  { title: "Apps and software", short: "Software", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development"] },
+  { title: "TouchDesigner tools and workshops", short: "Teaching", list: "woven touchco", wall: "woven touchco", kinds: ["TouchDesigner", "TouchDesigner tools", "Workshops and talks"] },
 ];
 
-export interface Word { id: string; name: string; kind: WordKind; works: string[] }
-export interface Group { title: string; kind: WordKind; words: Word[] }
+export interface Word { id: string; name: string; note?: string; kind: WordKind; works: string[] }
+export interface Group { title?: string; kind: WordKind; words: Word[] }
 export interface Shelf { title: string; short: string; works: string[]; wall: string[]; kinds: Word[] }
 
 /** Also the address of a word: nicholaspjm.com/#lighting-design opens on it. */
@@ -155,9 +145,9 @@ const list = (s: string) => s.split(" ").map((id) => {
   return id;
 });
 
-export const groups: Group[] = entries.map((g) => ({ title: g.title, kind: g.kind, words: g.words.map((w) => ({ id: wordId(w.name), name: w.name, kind: g.kind, works: list(w.works) })) }));
+export const groups: Group[] = entries.map((g) => ({ title: g.title, kind: g.kind, words: g.words.map((w) => ({ id: wordId(w.name), name: w.name, note: w.note, kind: g.kind, works: list(w.works) })) }));
 export const words: Word[] = groups.flatMap((g) => g.words);
-export const shelvesOf: Shelf[] = shelves.map((s) => ({ title: s.title, short: s.short, works: list(s.list), wall: list(s.wall), kinds: groups.find((g) => g.kind === "kind" && g.title === s.title)?.words ?? [] }));
+export const shelvesOf: Shelf[] = shelves.map((s) => ({ title: s.title, short: s.short, works: list(s.list), wall: list(s.wall), kinds: s.kinds.map((k) => words.find((w) => w.name === k)!) }));
 export const workBySlug = (slug: string) => works.find((w) => w.slug === slug);
 export const wordsOf = (id: string): Word[] => words.filter((w) => w.works.includes(id));
 

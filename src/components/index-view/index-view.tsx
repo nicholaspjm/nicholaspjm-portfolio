@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
-import { groups, shelvesOf, type Group } from "@/content/works";
+import map from "@/content/map.json";
+import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, picture, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
+import { SlimeMap } from "./slime-map";
 import { WorkCell } from "./work-cell";
 import { WorkLink } from "./work-link";
 
-const HUB = "touchdesigner";
 const left = groups.filter((g) => g.kind !== "place");
 const right = groups.filter((g) => g.kind === "place");
 
@@ -13,11 +14,12 @@ function Words({ list, cls }: { list: Group[]; cls: string }) {
   return (
     <div className={`col ${cls}`}>
       {list.map((g) => (
-        <div className="g" key={g.title}>
-          <span className="h">{g.title}</span>
+        <div className="g" key={g.words[0].id}>
+          {g.title && <b className="h">{g.title}</b>}
           {g.words.map((w) => (
             <button type="button" key={w.id} data-id={w.id} className={g.kind === "technique" ? "k q" : "k"}>
               {w.name}
+              {w.note && <small>{w.note}</small>}
             </button>
           ))}
         </div>
@@ -27,7 +29,7 @@ function Words({ list, cls }: { list: Group[]; cls: string }) {
 }
 
 /** The words, the works and the pictures, joined by lines. Both pages have it:
- *  the map falls back to it on a phone, where there is no room to drift. */
+ *  the map falls back to it on a phone, where there is no room to move around. */
 function Plate() {
   const order = shelvesOf.flatMap((s) => s.works).map((id) => byId[id]);
   return (
@@ -47,7 +49,7 @@ function Plate() {
         <div className="col col-works">
           {shelvesOf.map((s) => (
             <div className="g" key={s.title}>
-              <span className="h">{s.title}</span>
+              <b className="h">{s.title}</b>
               {s.works.map((id) => (
                 <WorkLink key={id} data-id={id} className="p" href={urlOf(byId[id])}>
                   {byId[id].name}
@@ -122,7 +124,7 @@ function List() {
     <div className="list" data-list>
       {shelvesOf.map((s) => (
         <div key={s.short}>
-          <i data-shelf={s.short}>{s.title}</i>
+          <h2 data-shelf={s.short}>{s.title}</h2>
           {[...s.works].sort((a, b) => Number(!byId[a].still) - Number(!byId[b].still)).map((id) => (
             <WorkLink key={id} data-id={id} data-group={s.short} className="row" href={urlOf(byId[id])}>
               <b>{byId[id].name}</b>
@@ -137,40 +139,6 @@ function List() {
   );
 }
 
-function Sheet() {
-  return (
-    <div className="plan">
-      <div className="sheet-map" data-sheet>
-        <svg aria-hidden />
-        {groups.flatMap((g) => g.words).map((w) => (
-          <button type="button" key={w.id} data-id={w.id} className={w.id === HUB ? "mk hub" : w.kind === "kind" ? "mk" : w.kind === "technique" ? "ms q" : "ms"}>
-            {w.name}
-          </button>
-        ))}
-        {shelvesOf.flatMap((s) => s.works).map((id) => {
-          const w = byId[id];
-          return (
-            <WorkLink key={id} data-id={id} className="mp" href={urlOf(w)}>
-              <span className="c">{w.name}</span>
-              {w.still && (
-                <span className="f">
-                  <img src={picture(w.still)!} alt="" />
-                </span>
-              )}
-              <span className="d">
-                <i>
-                  {w.role}. {yearOf(w)}.{" "}
-                </i>
-                {w.text}
-              </span>
-            </WorkLink>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export function IndexView() {
   return (
     <Figure data={figureData("index")}>
@@ -181,11 +149,21 @@ export function IndexView() {
   );
 }
 
+const onMap = new Set(map.nodes.map((n) => n.id));
+const mapWords = words.filter((w) => w.kind !== "place");
+
 export function MapView() {
+  const missing = [...works, ...mapWords].filter((x) => !onMap.has(x.id)).map((x) => x.id);
+  if (missing.length || onMap.size !== works.length + mapWords.length + 1) throw new Error(`map.json is out of date (${missing.join(", ") || "something was removed"}): run npm run make-map`);
   return (
-    <Figure data={figureData("map")}>
-      <Plate />
-      <Sheet />
-    </Figure>
+    <>
+      <Figure data={figureData("map")}>
+        <Plate />
+      </Figure>
+      <SlimeMap
+        works={shelvesOf.flatMap((s) => s.works).map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
+        words={mapWords.map((w) => ({ id: w.id, name: w.name, works: w.works }))}
+      />
+    </>
   );
 }

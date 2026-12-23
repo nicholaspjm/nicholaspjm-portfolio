@@ -54,6 +54,9 @@ dimensions and poster frames.
 | `src/content/editable-text.json` | copy and layout saved from the studio |
 | `src/types/content.ts` | the content schema |
 
+After adding or renaming a work or a word there, run `npm run make-map` to lay
+out the map page again. The build stops with a message if this was missed.
+
 `npm run studio` serves an editor for the copy and image rows; what it saves
 goes to `editable-text.json`.
 
