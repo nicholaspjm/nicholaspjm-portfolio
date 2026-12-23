@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
-import { groups, selected, shelvesOf, words, works, type Group } from "@/content/works";
-import { byId, cards, figureData, frontTools, hrefOf, phoneShelves, picture, urlOf, yearOf } from "./data";
-import Link from "next/link";
+import { groups, shelvesOf, words, works, type Group } from "@/content/works";
+import { byId, figureData, hrefOf, phoneShelves, picture, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
 import { WorkCell } from "./work-cell";
@@ -11,26 +10,7 @@ import { WorkLink } from "./work-link";
 const left = groups.filter((g) => g.kind !== "place");
 const right = groups.filter((g) => g.kind === "place");
 
-const site = (href: string) => (href.includes("patreon") ? "Patreon" : "GitHub");
-
-/** The rest are one press away on /tools/. */
-function Tools() {
-  return (
-    <div className="g" data-tools>
-      <b className="h">Public tools</b>
-      {frontTools.map((t) => (
-        <span className="t" key={t.id}>
-          <a data-id={t.id} href={t.get} target="_blank" rel="noopener noreferrer">{t.tool.name}</a> <small>{site(t.get)}</small>
-        </span>
-      ))}
-      <span className="t">
-        <Link href="/tools/">all tools to download</Link>
-      </span>
-    </div>
-  );
-}
-
-function Words({ list, cls, children }: { list: Group[]; cls: string; children?: React.ReactNode }) {
+function Words({ list, cls }: { list: Group[]; cls: string }) {
   return (
     <div className={`col ${cls}`}>
       {list.map((g) => (
@@ -44,12 +24,11 @@ function Words({ list, cls, children }: { list: Group[]; cls: string; children?:
           ))}
         </div>
       ))}
-      {children}
     </div>
   );
 }
 
-/** The words, the selected works and the pictures, joined by lines. */
+/** The words, the works and the pictures, joined by lines. */
 function Plate() {
   return (
     <>
@@ -66,10 +45,10 @@ function Plate() {
         <svg aria-hidden />
         <Words list={left} cls="col-kinds" />
         <div className="col col-works">
-          {selected.map((g, i) => (
-            <div className="g" key={g[0]}>
-              {i === 0 && <b className="h">Selected works</b>}
-              {g.map((id) => (
+          {shelvesOf.map((s) => (
+            <div className="g" key={s.title}>
+              <b className="h">{s.title}</b>
+              {s.works.map((id) => (
                 <WorkLink key={id} data-id={id} className="p" href={urlOf(byId[id])}>
                   {byId[id].name}
                 </WorkLink>
@@ -77,22 +56,12 @@ function Plate() {
             </div>
           ))}
         </div>
-        <Words list={right} cls="col-places">
-          <Tools />
-        </Words>
+        <Words list={right} cls="col-places" />
         <div className="stack" data-stack>
           {works.filter((w) => w.still).map((w) => (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden>
               <img src={picture(w.still)!} alt="" />
             </WorkLink>
-          ))}
-          {cards.map((t) => (
-            <a key={t.id} data-id={t.id} className="b card" href={t.get} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
-              <span>
-                <b>{t.tool.name}</b>
-                {t.tool.summary}
-              </span>
-            </a>
           ))}
         </div>
       </div>
@@ -107,14 +76,6 @@ function Plate() {
             </span>
             <br />
             {w.text}
-          </span>
-        ))}
-        {frontTools.map((t) => (
-          <span key={t.id} data-id={t.id}>
-            <a href={t.get} target="_blank" rel="noopener noreferrer">{t.tool.name}</a>
-            <span>{"  "}{t.tool.stack.replaceAll(" · ", ", ")}</span>
-            <br />
-            Free to download from {site(t.get)}.
           </span>
         ))}
         {words.map((w) => (
@@ -133,13 +94,6 @@ function Plate() {
 function Wall() {
   return (
     <div className="wall" data-wall>
-      {/* its top edge shows under the figure, so it is clear the page goes on */}
-      <p className="bar" data-bar>
-        <b>All projects</b>
-        {shelvesOf.map((s) => (
-          <button type="button" key={s.short} data-go={s.short}>{s.title}</button>
-        ))}
-      </p>
       <p className="bar" data-only hidden>
         <b />
         <button type="button">Show all projects</button>

@@ -45,10 +45,10 @@ export function mountMap(svg: SVGSVGElement, list: MapNode[], joins: [string, st
   /* ---------- names and joins ---------- */
   const nodes: N[] = list.map((m) => {
     const r = seeded(hash(m.id)), work = m.type === "w";
-    ctx.font = `${work ? "bold 15px" : m.type === "r" || m.type === "v" ? "italic 14.5px" : "14.5px"} ${FONT}`;
+    ctx.font = `${work ? "bold 15px" : "14.5px"} ${FONT}`;
     const w = ctx.measureText(m.label).width / 2, url = links[m.id]?.url, el = make(url ? "a" : "g", { class: "n " + m.type, "data-id": m.id, "aria-label": m.label, ...(url ? { href: url, ...(/^https?:/.test(url) ? { target: "_blank", rel: "noopener noreferrer" } : {}) } : { tabindex: 0, role: "button" }) }, gN) as SVGElement;
     const rx = oval ? w * 1.06 + 11 : w + (box ? 8 : 5), ry = oval ? 13 : 11;
-    if (oval) { make("ellipse", { class: "hit", rx, ry }, el); make("path", { class: "o", d: pen(rx, ry, r) }, el); if (m.type === "r") make("path", { class: "o", d: pen(rx - 3.5, ry - 3, r) }, el); }
+    if (oval) { make("ellipse", { class: "hit", rx, ry }, el); make("path", { class: "o", d: pen(rx, ry, r) }, el); }
     else make("rect", { class: "hit", x: -rx, y: -ry, width: rx * 2, height: ry * 2 }, el);
     make("text", { y: 0.5 }, el).textContent = m.label;
     return { ...m, fx: 0, fy: 0, hx: 0, hy: 0, tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, rx, ry, deg: 0, near: new Set<N>(), el };

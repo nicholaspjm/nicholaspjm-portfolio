@@ -47,7 +47,7 @@ export default function InfoPage() {
           </dl>
           <h2>Downloads</h2>
           <p>
-            <Link href="/tools/">Public tools</Link>, for TouchDesigner and the browser
+            <Link href="/tools/">Tools</Link>, for TouchDesigner and the browser
           </p>
         </section>
 

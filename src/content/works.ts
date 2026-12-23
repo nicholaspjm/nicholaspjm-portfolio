@@ -54,7 +54,7 @@ const all: Work[] = [
   { id: "live", slug: "live-coding", name: "Live audiovisual performances", role: "Audiovisual performance", text: "A series across 2024 and 2025, with sound and visuals built from nothing in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, live coding", role: "Live coding, visual performance", text: "A collaborative audiovisual performance in a gallery, written in code as it happens.", still: "thumbs/cat-among-animals/01.jpg" },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts, three-hour set", role: "Visual design, live performance", text: "“Far from God, Close to Heaven”: an improvised audiovisual set on the Grampian Plains in Victoria.", still: "thumbs/pitch-far-from-god/01.jpg" },
-  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, music video", role: "Music video visual design", text: "Visuals for the official “As Alive As You Need Me To Be” video. The song won Best Rock Song at the 68th Grammy Awards.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg" },
+  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, music video", role: "Music video visual design", text: "Visuals for the official “As Alive As You Need Me To Be” video.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg" },
   { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, music video", role: "Visual effects", text: "Visual effects for the official “DON'T DIE” video, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg" },
   { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016, “2016LYFE” video", role: "Music video visual design", text: "Whole scenes rebuilt from 3D scans for the official music video, premiered by Lyrical Lemonade.", clip: "smokedope2016-2016lyfe/04.mp4" },
   { id: "nike", slug: "nike-air-liquid-max", name: "Nike Air Liquid Max, commercial", role: "Visual effects, visual design", text: "A Gaussian-splat commercial for the launch of Nike's Air Liquid Max.", still: "thumbs/nike-air-liquid-max/IMG_0125.JPEG" },
@@ -77,15 +77,6 @@ const all: Work[] = [
 
 export const works = all.map((w) => (w.clip ? { ...w, still: `frames/${w.id}.jpg` } : w));
 
-/** The front page's own list, best known first in each group. The gaps between
- *  groups follow the order of the words on the left, so the lines run across
- *  rather than over each other. */
-const chosen = ["xx a7x murph a3 ryozenji ftc26", "nin smoke nike", "chadstone hybrid forgotten", "organica woven", "cuecue dream", "gum"];
-
-/** The rest of the stack: not in the list, but there as pictures, after the
- *  listed ones of the same group. */
-const unlisted = ["a326 nabii topia meredith threadtour ftc25 pitchffg pitch26 syserror nu atmos thread handclap live cat", "odetari", "mach1", "autumn cheahdx", "patchplot gobo", ""];
-
 export type WordKind = "kind" | "technique" | "place";
 /** A word and the works filed under it. `works` is a space-separated id list. */
 interface Entry { name: string; works: string; note?: string }
@@ -93,63 +84,55 @@ interface Entry { name: string; works: string; note?: string }
 interface EntryGroup { title?: string; kind: WordKind; words: Entry[] }
 
 const entries: EntryGroup[] = [
-  // What someone would come here for. No two should be ways of saying the same thing.
+  // What someone would book, commission or come to see. No two should be ways of
+  // saying the same thing, and a personal piece is filed by what it is.
   { title: "Practice", kind: "kind", words: [
     { name: "Tour and festival visuals", works: "xx a7x murph nabii threadtour ravyn a3 a326 topia meredith ftc26 ftc25 pitch26" },
-    { name: "Live visuals and performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
+    { name: "Live audiovisual performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
     { name: "Stage lighting design", works: "ftc26 ftc25 patchplot gobo" },
-  ] },
-  { kind: "kind", words: [
-    { name: "Music videos", works: "nin odetari smoke" },
-    { name: "Visual effects (VFX)", works: "nike odetari smoke" },
-  ] },
-  { kind: "kind", words: [
-    { name: "Installations", works: "chadstone hybrid mach1" },
+    { name: "Music videos and VFX", works: "nin odetari smoke nike" },
+    { name: "Installations", works: "chadstone hybrid mach1 dream" },
     { name: "Interactive art", works: "forgotten chadstone dream woven" },
-    { name: "Projection mapping", works: "atmos dream ryozenji topia" },
-  ] },
-  { kind: "kind", words: [
     { name: "Generative art", works: "organica autumn mach1 cheahdx" },
-    { name: "Personal work", works: "hybrid woven autumn" },
-  ] },
-  { kind: "kind", words: [
-    { name: "App development", works: "cuecue" },
-    { name: "Web development", works: "dream patchplot gobo" },
-  ] },
-  { kind: "kind", words: [
+    { name: "App and web development", works: "cuecue dream patchplot gobo" },
     { name: "Workshops and talks", works: "gum touchco" },
   ] },
-  { title: "Made with", kind: "technique", words: [
+  { title: "Tools and techniques", kind: "technique", words: [
     { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
     { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven gum" },
     { name: "3D scans and splats", works: "nike smoke nin" },
     { name: "Audio-reactive visuals", works: "xx thread hybrid" },
     { name: "Live coding", works: "live cat pitchffg gobo" },
-    { name: "Biological simulation", works: "organica mach1 gum" },
+    { name: "Biomimicry", works: "organica mach1 gum" },
   ] },
-  // Each says what it was for, so none of them reads as a bigger claim than it is.
-  { title: "Awards & press", kind: "place", words: [
-    { name: "Grammy Award, Best Rock Song", note: "for the song in the Nine Inch Nails video, 2026", works: "nin" },
-    { name: "Rolling Stone Australia", note: "on the Nine Inch Nails video, 2025", works: "nin" },
+  // Newest year first, best known first within it. Each says what was made for
+  // it, so none of them reads as a bigger claim than it is.
+  { title: "Performances & exhibitions", kind: "place", words: [
+    { name: "Coachella, main stage", note: "visuals for The xx, 2026", works: "xx" },
+    { name: "Rock in Rio", note: "visuals for Avenged Sevenfold, 2026", works: "a7x" },
+    { name: "RISING festival, Melbourne", note: "visuals for Nū, 2026", works: "nu" },
+    { name: "Meredith Music Festival", note: "visuals for Nū, 2026", works: "meredith" },
+    { name: "Ryozenji Temple, Japan", note: "live visual performance, 2026", works: "ryozenji" },
+    { name: "A3 Festival", note: "live visuals, 2025 and 2026", works: "a326 a3" },
+    { name: "Pitch Music & Arts festival", note: "live visuals, 2025 and 2026", works: "pitch26 pitchffg forgotten" },
+    { name: "TOPIA Festival, Melbourne", note: "main stage visuals, 2025", works: "topia" },
+    { name: "Platform Presents, Melbourne", note: "group exhibition, 2025", works: "hybrid" },
+  ] },
+  { title: "Press", kind: "place", words: [
     { name: "It's Nice That", note: "on Abstracted Organica, 2026", works: "organica" },
+    { name: "Rolling Stone Australia", note: "on the Nine Inch Nails video, 2025", works: "nin" },
     { name: "Lyrical Lemonade", note: "premiered the smokedope2016 video, 2025", works: "smoke" },
-  ] },
-  { title: "Shown at", kind: "place", words: [
-    { name: "Coachella, main stage", note: "with The xx, 2026", works: "xx" },
-    { name: "Rock in Rio", note: "with Avenged Sevenfold, 2026", works: "a7x" },
-    { name: "RISING, Melbourne Recital Centre", note: "with Nū, 2026", works: "nu" },
-    { name: "Meredith Music Festival", note: "with Nū, 2026", works: "meredith" },
   ] },
 ];
 
-/** The works in the sections the site has always used. `list` is the order on
+/** The works in sections, much as the site has always had them. `list` is the order on
  *  the front page, `wall` the order of the pictures underneath, where the first
  *  of each group is the large one, and `kinds` are the words beside them. */
 const shelves = [
-  { title: "Visual", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "Music videos", "Visual effects (VFX)"] },
-  { title: "Installation & performance", short: "Installation", list: "chadstone mach1 forgotten organica atmos ryozenji a326 a3 topia ftc26 pitch26 pitchffg meredith nu syserror thread handclap live cat", wall: "a326 chadstone organica ryozenji pitchffg topia mach1 meredith ftc26 live forgotten syserror cat a3 atmos nu pitch26 thread handclap", kinds: ["Installations", "Interactive art", "Projection mapping", "Live visuals and performance", "Stage lighting design"] },
-  { title: "Personal explorations", short: "Personal", list: "hybrid autumn woven", wall: "hybrid autumn woven", kinds: ["Generative art", "Interactive art"] },
-  { title: "Developer", short: "Developer", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development"] },
+  { title: "Visual", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "Music videos and VFX"] },
+  { title: "Installation & performance", short: "Installation", list: "chadstone hybrid mach1 forgotten atmos ryozenji a326 a3 topia ftc26 pitch26 pitchffg meredith nu syserror thread handclap live cat", wall: "a326 chadstone hybrid ryozenji pitchffg topia mach1 meredith ftc26 live forgotten syserror cat a3 atmos nu pitch26 thread handclap", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Stage lighting design"] },
+  { title: "Generative & interactive", short: "Generative", list: "organica autumn woven", wall: "organica autumn woven", kinds: ["Generative art", "Interactive art"] },
+  { title: "Developer", short: "Developer", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App and web development"] },
   { title: "Workshops and talks", short: "Talks", list: "touchco gum", wall: "gum touchco", kinds: ["Workshops and talks"] },
 ];
 
@@ -168,11 +151,7 @@ const list = (s: string) => s.split(" ").map((id) => {
 export const groups: Group[] = entries.map((g) => ({ title: g.title, kind: g.kind, words: g.words.map((w) => ({ id: wordId(w.name), name: w.name, note: w.note, kind: g.kind, works: list(w.works) })) }));
 export const words: Word[] = groups.flatMap((g) => g.words);
 export const shelvesOf: Shelf[] = shelves.map((s) => ({ title: s.title, short: s.short, works: list(s.list), wall: list(s.wall), kinds: s.kinds.map((k) => words.find((w) => w.name === k)!) }));
-export const selected: string[][] = chosen.map(list);
-export const stacked: string[][] = selected.map((g, i) => [...g, ...(unlisted[i] ? list(unlisted[i]) : [])]);
 export const workBySlug = (slug: string) => works.find((w) => w.slug === slug);
 export const wordsOf = (id: string): Word[] => words.filter((w) => w.works.includes(id));
 
 for (const id of ids) if (!shelvesOf.some((s) => s.works.includes(id) && s.wall.includes(id))) throw new Error(`works.ts: "${id}" is on no shelf`);
-for (const w of words) if (w.kind === "kind" && !w.works.some((id) => selected.flat().includes(id))) throw new Error(`works.ts: "${w.name}" has no work on the front page`);
-for (const w of works) if (w.still && !stacked.flat().includes(w.id)) throw new Error(`works.ts: "${w.id}" has a picture but is not in the stack`);
