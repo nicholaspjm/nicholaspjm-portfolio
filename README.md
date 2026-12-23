@@ -85,6 +85,7 @@ is missing, so CI does not wipe them.
 ## Notes
 
 - Type is Times New Roman throughout; the CV spreadsheet is Arial. No webfonts.
-- The index figure and map are drawn by `src/components/index-view/engine.ts` over
+- The map is drawn by `src/components/index-view/slime-map.tsx`. The index
+  figure is drawn by `engine.ts` beside it, over
   server-rendered markup, so all text and links work without scripts.
 - Source video originals are gitignored; only the web `.mp4`s are committed.
