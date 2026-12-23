@@ -12,7 +12,7 @@ export interface InTheWorksEntry {
 
 export const inTheWorks: InTheWorksEntry[] = [
   { title: "Luminous Festival", detail: "A commissioned work, March 2026." },
-  { title: "TouchDesigner workshops", detail: "With Touch Collective and Platform, including Asian Heritage Week and Sydney." },
+  { title: "TouchDesigner workshops", detail: "With Touch Collective and Platform, including Sydney." },
 ];
 
 /** The deploy date as prose, e.g. "14 December 2026". BUILD_DATE is rewritten
