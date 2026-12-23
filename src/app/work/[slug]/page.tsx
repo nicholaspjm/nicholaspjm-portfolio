@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getAllProjectSlugs,
@@ -6,7 +7,9 @@ import {
   getProjectNeighbors,
 } from "@/lib/projects";
 import { Blocks } from "@/components/content/block-renderer";
-import { NavButton } from "@/components/ui/nav-button";
+import { workBySlug, wordsOf } from "@/content/works";
+import { related } from "@/components/index-view/data";
+import { WorkCell } from "@/components/index-view/work-cell";
 import { ProjectGallery } from "@/components/ui/project-gallery";
 import { Editable } from "@/components/ui/editable";
 import {
@@ -50,8 +53,6 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
   const blocks = project.blocks.filter(
     (b) => !(b.kind === "embed" && galleryYt.some((id) => b.url.includes(id))),
   );
-  // Order: title, date and credits, then the description and longer text,
-  // then all the media.
   const mediaBlocks = blocks.filter((b) => b.kind !== "text");
   let textBlocks = blocks.filter((b) => b.kind === "text");
 
@@ -81,98 +82,108 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
       c.toLowerCase().includes(project.role!.toLowerCase()),
     );
 
+  const work = workBySlug(slug);
+  const filed = work ? wordsOf(work.id) : [];
+  const more = work ? related(work.id, 3) : [];
+
   return (
-    <div className="bluepage">
+    <article className="project">
       <ProjectSchema project={project} />
       <BreadcrumbSchema title={project.title} slug={project.slug} />
 
-      {/* Giant bordoclima-scale masthead */}
-      <header>
-        <Editable id={`work.${project.slug}.title`} as="h1" className="bigtitle">
+      {/* Words on the left and pictures on the right, as on the front page, so
+          the first picture is on screen beside the first sentence. */}
+      <div className="about">
+        <Editable id={`work.${project.slug}.title`} as="h1">
           {project.title}
         </Editable>
-      </header>
 
-      {/* Credits, traditional portfolio style: date and place, then one
-          labelled line per credit, then the tools. Body type, not mono, so it
-          sits with the rest of the text. Each line edits in the studio. */}
-      <div className="credits">
-        <Editable id={`meta.${project.slug}.date`} as="p">
-          {project.date ?? project.year}
-        </Editable>
-        {(project.credits ?? []).map((c, i) => (
-          <Editable key={i} id={`meta.${project.slug}.credit${i}`} as="p">
-            {c}
-          </Editable>
-        ))}
-        {showRole && (
-          <Editable id={`work.${project.slug}.role`} as="p">
-            {project.role!}
-          </Editable>
-        )}
-        {project.tags && project.tags.length > 0 && (
-          <Editable id={`meta.${project.slug}.tools`} as="p">
-            {project.tags.join(", ")}
-          </Editable>
-        )}
-      </div>
+        <div className="prose">
+          {covered ? (
+            <p dangerouslySetInnerHTML={{ __html: firstPara! }} />
+          ) : (
+            <p>
+              <Editable id={`work.${project.slug}.summary`} as="span">
+                {project.summary}
+              </Editable>
+            </p>
+          )}
+          {textBlocks.length > 0 && <Blocks blocks={textBlocks} />}
+        </div>
 
-      {/* Description, links and the longer text, all above the media so the
-          collaborators and context are read before the gallery. */}
-      <div style={{ maxWidth: "72ch" }}>
-        {covered ? (
-          <p dangerouslySetInnerHTML={{ __html: firstPara! }} />
-        ) : (
-          <p>
-            <Editable id={`work.${project.slug}.summary`} as="span">
-              {project.summary}
-            </Editable>
-          </p>
-        )}
-        {textBlocks.length > 0 && <Blocks blocks={textBlocks} />}
         {(project.link || (project.links && project.links.length > 0)) && (
-          <p>
-            {project.link && (
-              <NavButton href={project.link.href} external>
-                {project.link.label}
-              </NavButton>
-            )}
-            {project.links?.map((l) => (
-              <NavButton key={l.href} href={l.href} external>
+          <p className="links">
+            {[...(project.link ? [project.link] : []), ...(project.links ?? [])].map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
                 {l.label.toLowerCase()}
-              </NavButton>
+              </a>
             ))}
           </p>
         )}
+
+        {/* One line per credit. Each line edits in the studio. */}
+        <div className="credits">
+          <Editable id={`meta.${project.slug}.date`} as="p">
+            {project.date ?? project.year}
+          </Editable>
+          {(project.credits ?? []).map((c, i) => (
+            <Editable key={i} id={`meta.${project.slug}.credit${i}`} as="p">
+              {c}
+            </Editable>
+          ))}
+          {showRole && (
+            <Editable id={`work.${project.slug}.role`} as="p">
+              {project.role!}
+            </Editable>
+          )}
+          {project.tags && project.tags.length > 0 && (
+            <Editable id={`meta.${project.slug}.tools`} as="p">
+              {project.tags.join(", ")}
+            </Editable>
+          )}
+        </div>
+
+        {/* The words this work is filed under: each opens the front page with
+            everything else that shares it. */}
+        {filed.length > 0 && (
+          <ul className="filed" aria-label="Filed under">
+            {filed.map((w) => (
+              <li key={w.id}>
+                <Link href={`/#${w.id}`} prefetch={false}>
+                  {w.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
-      {/* All the media: page videos/embeds, then the full gallery. */}
-      <Blocks blocks={mediaBlocks} />
-      {project.images && project.images.length > 0 && (
-        <ProjectGallery
-          slug={project.slug}
-          images={project.images}
-          title={project.title}
-        />
-      )}
+      <div className="media">
+        <Blocks blocks={mediaBlocks} />
+        {project.images && project.images.length > 0 && (
+          <ProjectGallery
+            slug={project.slug}
+            images={project.images}
+            title={project.title}
+          />
+        )}
+      </div>
 
-      <nav className="pn" aria-label="More work">
-        {prev ? (
-          <NavButton href={`/work/${prev.slug}`}>
-            {`← ${prev.title.toLowerCase()}`}
-          </NavButton>
-        ) : (
-          <span />
-        )}
-        <NavButton href="/work">index of work</NavButton>
-        {next ? (
-          <NavButton href={`/work/${next.slug}`}>
-            {`${next.title.toLowerCase()} →`}
-          </NavButton>
-        ) : (
-          <span />
-        )}
-      </nav>
-    </div>
+      {more.length > 0 ? (
+        <section className="more-work">
+          <h2>Related work</h2>
+          <div className="grid">
+            {more.map((w) => (
+              <WorkCell key={w.id} work={w} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <nav className="pn" aria-label="More work">
+          {prev && <Link href={`/work/${prev.slug}/`}>{prev.title}</Link>}
+          {next && <Link href={`/work/${next.slug}/`}>{next.title}</Link>}
+        </nav>
+      )}
+    </article>
   );
 }

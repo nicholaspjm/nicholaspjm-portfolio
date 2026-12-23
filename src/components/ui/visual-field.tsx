@@ -145,9 +145,6 @@ export function VisualField({ items }: { items: VisualItem[] }) {
     const cls = `vblob${isHidden ? " vblob-hidden" : ""}`;
     const inner = (
       <>
-        <span className="blob-label">
-          trk_{String(n + 1).padStart(2, "0")} · {it.slug}
-        </span>
         {isHidden && <span className="vblob-hiddenmark">hidden on live</span>}
         {editing && isPinned && (
           <span className="vblob-pinmark">pinned</span>
@@ -181,7 +178,7 @@ export function VisualField({ items }: { items: VisualItem[] }) {
           />
         )}
         <span className="blob-meta">
-          {it.title} · {it.year}
+          {it.title}, {it.year}
         </span>
       </>
     );
@@ -206,7 +203,6 @@ export function VisualField({ items }: { items: VisualItem[] }) {
     return (
       <Link key={`${k}-${idx}`} href={`/work/${it.slug}`} className={cls}>
         {inner}
-        <span className="vblob-cta">open work</span>
       </Link>
     );
   };

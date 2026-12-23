@@ -7,7 +7,8 @@ Tailwind v4, exported as static HTML.
 
 | Route | What it is |
 | --- | --- |
-| `/` | index — intro, selected works, sections, tools |
+| `/` | index: words, works and pictures joined by lines, then a picture wall |
+| `/map` | the same works drawn as a map around TouchDesigner |
 | `/work` | every project as a list, filterable by category |
 | `/work/<slug>` | one project: media, credits, description |
 | `/visual` | every image and clip on one page |
@@ -45,6 +46,7 @@ dimensions and poster frames.
 
 | Path | Holds |
 | --- | --- |
+| `src/content/works.ts` | front page and map: labels, one-line texts, grouping |
 | `src/content/projects/` | one file per project |
 | `src/content/site.ts` | name, nav, social, contact, keywords |
 | `src/content/tools.ts` | the tools list on the index |
@@ -79,6 +81,7 @@ is missing, so CI does not wipe them.
 
 ## Notes
 
-- Body type is Arial, with a mono stack for technical data. No webfonts.
-- The index backdrop is a physarum simulation on canvas, run in a worker.
+- Type is Times New Roman throughout; the CV spreadsheet is Arial. No webfonts.
+- The index figure and map are drawn by `src/components/index-view/engine.ts` over
+  server-rendered markup, so all text and links work without scripts.
 - Source video originals are gitignored; only the web `.mp4`s are committed.

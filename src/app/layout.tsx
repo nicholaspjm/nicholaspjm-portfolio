@@ -2,12 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { Chrome } from "@/components/layout/chrome";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Readout } from "@/components/ui/readout";
-import { PointCloud } from "@/components/ui/point-cloud";
-import { GenerativeField } from "@/components/ui/generative-field";
-import { PreviewZone } from "@/components/ui/preview-zone";
-import { ToTop } from "@/components/ui/to-top";
-import { DarkToggle } from "@/components/ui/dark-toggle";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { EditBar } from "@/components/ui/edit-bar";
 import { Analytics } from "@/components/layout/analytics";
 import {
@@ -67,19 +62,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" className="h-full" suppressHydrationWarning>
-      <body className="min-h-full bg-paper text-ink">
+    <html lang="en-AU" suppressHydrationWarning>
+      <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        <GenerativeField />
-        <PointCloud />
         <SiteHeader />
         <Chrome>{children}</Chrome>
-        <Readout />
-        <PreviewZone />
-        <div className="top-toggles">
-          <ToTop />
-          <DarkToggle />
-        </div>
+        <SiteFooter />
         <EditBar />
         <Analytics />
         <PersonSchema />

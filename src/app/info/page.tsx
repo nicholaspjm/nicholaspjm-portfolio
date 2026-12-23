@@ -3,7 +3,6 @@ import Link from "next/link";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 import { NavButton } from "@/components/ui/nav-button";
-import { NoiseRule } from "@/components/ui/noise";
 import { Editable } from "@/components/ui/editable";
 import { ProfilePageSchema } from "@/components/layout/structured-data";
 
@@ -19,42 +18,30 @@ export default function InfoPage() {
     <>
       <ProfilePageSchema />
 
-      <h1 className="labelrow" style={{ marginTop: "0.6em" }}>
-        <Editable id="info.label.about" as="span" className="extra">
-          about
-        </Editable>
-      </h1>
+      <h1>About</h1>
 
       <div style={{ maxWidth: "64ch" }}>
-        <Editable id="info.about.p1" as="p" style={{ marginTop: "0.6em" }}>
+        <Editable id="info.about.p1" as="p" >
           I&rsquo;m an artist and creative technologist based in Naarm / Melbourne, b.
           1999 in Aotearoa New Zealand. My practice works across audio-reactive
           visuals, interactive installation, and motion, building real-time
           systems for touring artists, brands, and cultural institutions.
         </Editable>
-        <p style={{ marginTop: "0.6em" }}>
-          Recent work includes visual design for The xx, Nine Inch Nails, Nike,
-          Odetari, Ravyn Lenae, Its Murph, and smokedope2016, in collaboration
-          with studios including MTLA Studio, 1080p Studios, Phase 3 Concepts,
-          and Lyrical Lemonade. I&rsquo;m a co-founder of{" "}
+        <p >
+          Recent work includes visuals for Avenged Sevenfold, The xx, Nine Inch
+          Nails, Nike, Odetari, Ravyn Lenae, Its Murph and smokedope2016. I&rsquo;m a co-founder of{" "}
           <em>Touch Collective</em>, a creative-technology studio and workshop
           series, and I teach TouchDesigner through workshops, talks, and
           published tutorials.
         </p>
-        <p style={{ marginTop: "0.6em" }}>
+        <p >
           I&rsquo;m available for commissions, art direction, teaching, and
           speaking. A full record of projects, performances, awards, and press
           is on the <Link href="/cv">CV</Link>.
         </p>
       </div>
 
-      <NoiseRule char="/" />
-
-      <h2 className="labelrow tight">
-        <Editable id="info.label.contact" as="span" className="extra">
-          contact
-        </Editable>
-      </h2>
+      <h2>Contact</h2>
       <p>
         For commissions, collaborations, teaching, and press:{" "}
         <a href={`mailto:${site.email}`}>{site.email}</a> · +61 480 748 953 ·{" "}

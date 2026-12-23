@@ -1,14 +1,4 @@
-/**
- * Instant Suspense fallback for a work page. It paints the bluescreen
- * immediately on navigation so the previous page isn't left showing while
- * the route's data loads.
- */
+/** Holds the page while a work loads, so the previous one is not left showing. */
 export default function Loading() {
-  return (
-    <div className="bluepage">
-      <p style={{ fontFamily: "'Courier New', Courier, monospace", fontSize: 12 }}>
-        loading&hellip;
-      </p>
-    </div>
-  );
+  return <p className="foot">loading&hellip;</p>;
 }

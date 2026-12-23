@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { asset } from "@/lib/asset";
 import { ytEmbed } from "@/lib/yt";
-import { imageDims, videoPosters } from "@/content/project-images";
+import { imageDims, videoDims, videoPosters } from "@/content/project-images";
 import { editableText } from "@/content/editable-text";
 import { isEditorEnabled, getEditMode, subscribe } from "@/lib/edit-store";
 import type { RowImage } from "./image-row";
@@ -22,6 +22,12 @@ interface Item {
   img: RowImage;
   key: string;
   size: Size;
+}
+
+/** Width over height, so a row of mixed shapes can share one height. */
+function ratioOf(img: RowImage): number {
+  const d = img.src ? imageDims[img.src] : img.video ? videoDims[img.video] : undefined;
+  return d ? Math.round((d[0] / d[1]) * 1000) / 1000 : 16 / 9;
 }
 
 /** Parse the saved "key:M,key2:S" config into order + per-key size. */
@@ -194,7 +200,11 @@ export function ProjectGallery({
         const cap = editableText[capId];
         const enlargeable = !editing && Boolean(img.src || img.video);
         return (
-          <figure key={it.key} className={`gallery-item size-${it.size.toLowerCase()}`}>
+          <figure
+            key={it.key}
+            className={`gallery-item size-${it.size.toLowerCase()}${i === 0 && ratioOf(img) > 1.2 ? " lead" : ""}`}
+            style={{ "--r": ratioOf(img) } as CSSProperties}
+          >
             {enlargeable ? (
               <span
                 className="zoomable"

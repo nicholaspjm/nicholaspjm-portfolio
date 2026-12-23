@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Editable } from "@/components/ui/editable";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -17,12 +16,7 @@ export const metadata: Metadata = {
 export default function SketchesPage() {
   return (
     <>
-
-      <h1 className="labelrow">
-        <Editable id="label.sketches" as="span" className="extra">
-          sketches
-        </Editable>
-      </h1>
+      <h1>Sketches</h1>
     </>
   );
 }

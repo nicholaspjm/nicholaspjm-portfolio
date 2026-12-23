@@ -48,12 +48,10 @@ export default function LogPage() {
 
   return (
     <div className="leftcol">
-      <h1 className="labelrow">
-        <span className="extra">gig log</span>
-      </h1>
-      <p style={{ marginTop: "0.6em", maxWidth: "60ch" }}>
+      <h1>Gig log</h1>
+      <p style={{ maxWidth: "60ch" }}>
         Every show, set, workshop and talk, including the small ones. The
-        written-up projects are in the <Link href="/work">list view</Link>.
+        written-up projects are in the <Link href="/work/">list of all work</Link>.
       </p>
       {years.map((y) => (
         <section key={y} className="log-year">

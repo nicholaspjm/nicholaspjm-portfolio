@@ -9,20 +9,18 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="leftcol" style={{ paddingTop: "1.2em" }}>
-      <h1>
-        <span className="extra">404</span>
-      </h1>
-      <p style={{ marginTop: "0.8em" }}>
+    <div>
+      <h1>Page not found</h1>
+      <p>
         Nothing lives at this address. It may have moved when the site was
         rebuilt.
       </p>
-      <p style={{ marginTop: "0.8em", lineHeight: 1.7 }}>
-        <Link href="/">index →</Link>
+      <p>
+        <Link href="/">front page</Link>
         <br />
-        <Link href="/work">list of every work →</Link>
+        <Link href="/work">everything as a list</Link>
         <br />
-        <Link href="/visual">visual view →</Link>
+        <Link href="/visual">every image</Link>
         <br />
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </p>

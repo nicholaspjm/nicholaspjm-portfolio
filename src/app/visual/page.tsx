@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { interleave } from "@/lib/interleave";
 import { getListedProjects } from "@/lib/projects";
 import { VisualField, type VisualItem } from "@/components/ui/visual-field";
-import { Editable } from "@/components/ui/editable";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -33,19 +32,9 @@ export default function VisualPage() {
   );
 
   return (
-    <div style={{ padding: "0.4em 12px 0" }}>
-      <h1 className="labelrow tight">
-        <Editable id="label.visual" as="span" className="extra">
-          visual
-        </Editable>{" "}
-        <span className="pathnote">~/practice/visuals</span>
-      </h1>
-      <p style={{ margin: "0 0 0.2em 0" }}>
-        <Editable id="visual.intro" as="span">
-          Every image, scattered. Click any to open its work.
-        </Editable>
-      </p>
+    <>
+      <h1>Every image</h1>
       <VisualField items={items} />
-    </div>
+    </>
   );
 }

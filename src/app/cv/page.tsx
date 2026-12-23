@@ -4,7 +4,6 @@ import { lastUpdated } from "@/content/in-the-works";
 import { pageMeta } from "@/lib/seo";
 import { getCVSheetRows } from "@/lib/cv";
 import { CVSheet } from "@/components/ui/cv-sheet";
-import { Editable } from "@/components/ui/editable";
 import "./cv.css";
 
 export const metadata: Metadata = pageMeta({
@@ -22,11 +21,7 @@ export default function CVPage() {
 
   return (
     <>
-      <h1 className="labelrow" style={{ marginTop: "0.6em" }}>
-        <Editable id="label.cv" as="span" className="extra">
-          nicholas marriott, cv
-        </Editable>
-      </h1>
+      <h1>Curriculum vitae</h1>
 
       <p className="foot cv-head">
         b. 1999, Aotearoa New Zealand · based in Naarm / Melbourne, Australia

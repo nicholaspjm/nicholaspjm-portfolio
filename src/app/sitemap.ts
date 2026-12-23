@@ -24,6 +24,7 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: loc("/"), changeFrequency: "monthly", priority: 1 },
+    { url: loc("/map/"), changeFrequency: "monthly", priority: 0.7 },
     { url: loc("/work/"), changeFrequency: "monthly", priority: 0.9 },
     { url: loc("/visual/"), changeFrequency: "monthly", priority: 0.7 },
     { url: loc("/cv/"), changeFrequency: "monthly", priority: 0.6 },

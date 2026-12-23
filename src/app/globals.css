@@ -1,1386 +1,290 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Palette — plain white ground. Work detail pages override via .bluepage.
+   One look per kind of thing, on every page: black is a word that gathers
+   works, blue and underlined opens a page, grey is detail. One typeface, a
+   few sizes, hairlines. Nothing else.
    ------------------------------------------------------------------------ */
 :root {
-  /* Base = "paper": white ground, near-black text, old-browser blue for
-     links (underlined, see the `a` rule), project and section titles as blue
-     TYPE rather than blue blocks, the yellow highlighter kept as the one
-     secondary, and the point cloud ghosted back to pale grey so it reads as
-     a watermark under the text. The previous blue-yellow palette is still
-     available on /preview as the "original" scheme. */
-  --bg: #ffffff;
-  --ink: #111111;
-  --soft: #8e8e8e;
+  --bg: #fff;
+  --ink: #000;
+  --soft: #6b6b6b;
   --link: #0000ee;
-  /* --hl-a is the INTERACTION colour: text selection, entry hover, tinted
-     fills. It must stay a real colour — making it transparent to get blue
-     title type also made selection invisible and killed the hover highlight.
-     The title treatment moved to --title-* below. */
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  /* Project and tool titles: blue TYPE rather than a blue block. Schemes that
-     want the block set these back to the --hl-a pair. */
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --hl-b-bg: #ffe000;      /* featured highlight — unchanged */
-  --hl-b-fg: #111111;
-  --accent: #0000ee;       /* scanline, live dots */
-  --pt: 178, 178, 178;     /* pointcloud rgb — ghosted grey */
-  --pt-alpha: 1;
-  /* Typography, declared once so the whole sheet follows a single switch.
-     --font-body is running text and controls; --font-data is the technical
-     register (captions, readout, CV sheet, edit controls). */
-  --font-body: Arial, Helvetica, sans-serif;
-  --font-data: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --lh-body: 1.3;
+  /* the same three, set back while something else is pointed at */
+  --off: #c4c4c4;
+  --link-off: #b9b9ee;
+  --hair: #ddd;
+  --fill: #eee;
+  --font-body: "Times New Roman", Times, serif;
+  /* columns shared by the header and the front page figure, which sets them */
+  --p: 234px;
+  --x: 525px;
+  /* studio and spreadsheet controls */
+  --font-data: Arial, Helvetica, sans-serif;
+  --hl-a-bg: var(--link);
+  --hl-a-fg: #fff;
+  --hl-b-bg: #ffe000;
+  --hl-b-fg: #000;
   color-scheme: light;
 }
-
-/* ---------------------------------------------------------------------------
-   Dark mode — blue-noir: the night twin of the blue-yellow base. Black
-   ground, white text, blue links + titles, yellow featured highlight,
-   white point-cloud dots. Toggled via the light/dark switch.
-   ------------------------------------------------------------------------ */
 html[data-theme="dark"] {
-  --bg: #000000;
-  --ink: #ffffff;
-  --soft: #8a8a8a;
-  --link: #6f9bff;
-  --hl-a-bg: #2b5bff;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #000000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #6f9bff;
-  --pt: 255, 255, 255;
-  --pt-alpha: 0.5;
+  --bg: #000;
+  --ink: #fff;
+  --soft: #9a9a9a;
+  --link: #8fb0ff;
+  --off: #4a4a4a;
+  --link-off: #3c4a70;
+  --hair: #333;
+  --fill: #181818;
   color-scheme: dark;
 }
-
 @theme inline {
   --color-paper: var(--bg);
-  --color-paper-soft: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --color-paper-soft: var(--fill);
   --color-ink: var(--ink);
   --color-ink-soft: var(--soft);
-  --color-rule: color-mix(in srgb, var(--ink) 28%, var(--bg));
+  --color-rule: var(--hair);
   --color-link: var(--link);
-
-  --font-serif: "Arial Narrow", Arial, sans-serif;
+  --font-serif: var(--font-body);
   --font-mono: var(--font-data);
 }
 
-/* ---------------------------------------------------------------------------
-   Base — plain Arial body (lucia's site type), mono reserved for data
-   ------------------------------------------------------------------------ */
-html, body {
-  font-family: var(--font-body);
-  margin: 0 8px;
-  line-height: var(--lh-body);
-}
-
-body {
-  font-size: 16px;
-  color: var(--ink);
-  background-color: var(--bg);
-  /* The work rail that used to occupy a 22px gutter here is gone; the
-     right edge now matches the 8px body margin on the left. */
-  padding-right: 8px;
-  /* technical grid — faint plotter paper with + crosses at intersections */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 0H120M0 0V120' stroke='%23000000' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-4 0H4M0 -4V4' stroke='%23000000' stroke-opacity='0.16' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 120px 120px;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font: inherit;
-  font-weight: 400;
-  margin: 0;
-}
-
-p { margin: 0 0 0.4em 0; }
-
-/* Section labels are real headings (h1/h2) for search engines and screen
-   readers, but they must not look like it. Tailwind's preflight already drops
-   heading font-size and weight to inherit; these rules restore the rest of the
-   paragraph behaviour they replaced:
-     .labelrow        same block rhythm as the <p> that used to wrap them
-     .labelrow.tight  no margin, for a label that sat above a <br />
-   The yellow `.extra` highlight stays on an inline <span> inside, so it hugs
-   its text instead of stretching the full width of a block heading. */
-.labelrow { margin: 0 0 0.4em 0; font: inherit; }
-.labelrow.tight { margin: 0; }
-em, i, cite { font-style: italic; }
-strong, b { font-weight: 700; }
-
-ul, ol { margin: 0 0 0.4em 0; padding-left: 1.4em; }
-li { margin: 0; }
-
-a {
-  color: var(--link);
-  /* The underline is part of the look now, not an oversight. Blocks that are
-     links wrapping a whole paragraph opt out below and re-underline only the
-     bit that reads as the link. */
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-}
-a:hover {
-  color: var(--ink);
-  background-color: var(--bg);
-}
-a:visited { color: var(--link); }
-
-a.highlight, .highlight {
-  background-color: var(--hl-b-bg);
-  color: var(--hl-b-fg);
-}
-/* Links carrying .highlight still recolour on hover; the plain-span version
-   (e.g. award titles) does not, since it isn't clickable. */
-a.highlight:hover {
-  background-color: var(--bg);
-  color: var(--ink);
-}
-
-/* Section labels — yellow highlighter swipe (commissions, tools, awards…).
-   These head a section but aren't themselves links, so no hover recolour. */
-a.extra, .extra {
-  background-color: var(--hl-b-bg) !important;
-  color: var(--hl-b-fg) !important;
-}
-
-/* Lists from teaching down: roomier rows so each item reads on its own. */
-.info-list li {
-  margin: 0.9em 0;
-  line-height: 1.55;
-}
-
-/* Performances: shaped like the project entries (bold title line, then
-   year + detail beneath). */
-.perf-list li {
-  margin: 1.1em 0;
-  line-height: 1.5;
-}
-.perf-list li > i {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-/* Edit-mode panel: rearrange / hide a homepage section's projects. */
-.sec-arrange {
-  border: 1px dashed var(--soft);
-  padding: 8px 10px;
-  margin: 0.6em 0 1em;
-  font-family: var(--font-data);
-  font-size: 12px;
-}
-.sec-arrange-head {
-  margin: 0 0 6px 0;
-  color: var(--soft);
-  text-transform: uppercase;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-}
-.sa-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 3px 0;
-}
-.sa-row button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-}
-.sa-row button:disabled { opacity: 0.3; }
-.sa-title { margin-left: 4px; }
-.sa-hidden .sa-title { color: var(--soft); text-decoration: line-through; }
-
-/* Condensed visual strip at the bottom of /work: a justified two-row mosaic
-   that scales with the viewport to fill roughly the bottom fifth of the
-   screen. Tiles flex-grow and cover-crop so both rows always fill edge to
-   edge; anything past two rows clips away. */
-.mini-visual {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0.6em 0 0.4em;
-  width: 100%;
-  max-height: calc(20vh + 4px); /* two rows + one gap */
-  overflow: hidden;
-}
-.mini-visual .mv-item {
-  flex: 1 1 90px;
-  height: 10vh;
-  min-height: 56px;
-  min-width: 44px;
-  max-width: 240px;
-  overflow: hidden;
-  line-height: 0;
-}
-.mini-visual img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.mini-visual .mv-item:hover img { outline: 2px solid var(--link); }
-
-/* /work sort control: labelled native dropdown, hard to miss. */
-.sort-row {
-  font-family: var(--font-data);
-  font-size: 12px;
-  margin: 0.5em 0 0.8em;
-}
-.sort-label {
-  color: var(--soft);
-}
-/* The native dropdown is gone; these are the same buttons as everywhere else.
-   Rule kept only so any stray select still matches the page. */
-.sort-row select {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--ink);
-  padding: 2px 6px;
-  cursor: pointer;
-}
-
-/* "see more" pointer at the end of a section. */
-.see-more {
-  margin: 0.5em 0 0.2em;
-  font-size: 12px;
-}
-.see-more a { color: var(--link); }
-
-/* Quiet closing line under a section: extra credits + pointer to the CV. */
-.section-foot {
-  margin: 1em 0 0.4em;
-  max-width: 58ch;
-  font-size: 12px;
-  color: var(--soft);
-  line-height: 1.6;
-}
-.section-foot a { color: var(--link); }
-
-/* Tools list: airier rows with the tool name prominent on its own line. */
-.tool-list li { margin: 1.1em 0; }
-.tool-name {
-  font-family: var(--font-data);
-  font-size: 15px;
-  font-weight: bold;
-  background-color: var(--title-bg);
-  color: var(--title-fg);
-  padding: 0 3px;
-}
-.tool-sum { display: inline-block; margin-top: 0.25em; }
-.entry:hover .tool-name,
-.entry.work-hover .tool-name {
-  background: transparent;
-  color: var(--hl-a-fg);
-}
-
-/* Non-interactive section labels (teaching, awards, press, education, events):
-   a quiet uppercase marker. The yellow highlight above is reserved for
-   sections whose rows you can actually click into. */
-.static-label {
-  background: none !important;
-  color: var(--ink) !important;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-/* Project titles — blue type on "paper", a blue swipe on block schemes. */
-a.ptitle, .ptitle {
-  background-color: var(--title-bg) !important;
-  color: var(--title-fg) !important;
-}
-a.ptitle:hover, .ptitle:hover {
-  background-color: var(--ink) !important;
-  color: var(--bg) !important;
-}
-
-.yellow { background-color: yellow !important; color: black; }
-
-.foot { font-size: 12px; }
-
-/* Raw square controls. `all: revert` alone hands back the platform's native
-   control, which on macOS and iOS is a rounded, shaded pill — modern-looking
-   and at odds with the early-web plainness of everything else, and different
-   again on Windows. Drawing it explicitly keeps it a flat 1px box everywhere.
-   Scoped to real buttons: it undoes Tailwind's preflight, and an anchor has
-   nothing to undo. */
-button {
-  all: revert;
-}
-
-/* One box, two elements. `button` still dresses the real controls (the about
-   sheet's close, the edit bar, the row arrangers); `.navbtn` puts the same box
-   on an anchor, so anything that navigates can be cmd-clicked, copied and
-   crawled while looking no different. Keep them in one rule — drawn twice,
-   they drift. */
-button,
-.navbtn {
-  appearance: none;
-  -webkit-appearance: none;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.35;
-  padding: 2px 3px;
-  /* Wider gap: with no box to separate them, adjacent labels would otherwise
-     run together into one underlined stripe. */
-  margin: 0 10px 2px 0;
-  /* The border is kept and made transparent rather than removed. It holds the
-     box at exactly the height it had when it was drawn, so every button on
-     every page still measures the same and nothing shifts. */
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: none;
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-  cursor: pointer;
-  /* A wrapped label makes a double-height button sitting in a row of
-     single-height ones, which is what read as inconsistent padding across
-     pages. Rows already wrap, so a long label pushes the whole button to the
-     next line instead of splitting itself. */
-  white-space: nowrap;
-}
-button:hover,
-.navbtn:hover {
-  color: var(--ink);
-  background: none;
-}
-button:active,
-.navbtn:active {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--hl-a-bg) 14%, var(--bg));
-}
-/* An anchor is also matched by `a:visited` above, which would otherwise repaint
-   a visited nav item; the button rule never had a visited state to match. */
-.navbtn:visited {
-  color: var(--link);
-}
-
-/* Angle-bracket action — screenwalks ⟨about⟩ convention */
-.abtn {
-  cursor: pointer;
-  color: var(--link);
-}
-.abtn::before { content: "⟨"; color: var(--ink); }
-.abtn::after { content: "⟩"; color: var(--ink); }
-.abtn:hover { color: var(--ink); }
-
-::selection { background: var(--hl-a-bg); color: var(--hl-a-fg); }
-
-/* ---------------------------------------------------------------------------
-   IMAGES — the image row
-   ------------------------------------------------------------------------ */
-.image-row {
-  display: flex;
-  flex-wrap: wrap; /* extra items wrap to a second line... */
-  overflow: hidden; /* ...which max-height clips away ENTIRELY, so an image
-                       either shows whole or not at all, never cut partway */
-  align-items: flex-start;
-  gap: 0.5em;
-  width: 100%;
-  max-height: 118px; /* = item height per size class below */
-  margin: 0.5em 0 1.4em;
-  padding: 0;
-}
-.image-row.size-m { max-height: 210px; }
-.image-row.size-l { max-height: 340px; }
-/* Edit mode: no clipping, every photo wraps into view so the whole row can
-   be reordered, resized, and hidden without anything being out of reach. */
-.image-row.row-editing,
-.image-row.row-editing.size-m,
-.image-row.row-editing.size-l {
-  max-height: none;
-  overflow: visible;
-  row-gap: 1em;
-  outline: 1px dashed var(--soft);
-  outline-offset: 4px;
-}
-/* Break the strip out of the reading column so it can spread ~2/3 across. */
-@media (min-width: 901px) {
-  .image-row { width: 66vw; max-width: 92vw; }
-}
-
-/* Three homepage image sizes. Default (no modifier) is Small. L packs the
-   images close together. */
-.image-row.size-m img { height: 210px; }
-.image-row.size-l { gap: 4px; }
-.image-row.size-l img { height: 340px; }
-
-/* Per-image hiding in a row: dropped on the live build; on localhost the
-   item stays, dimmed and marked, and the editor shows a hide/show toggle. */
-.image-module { position: relative; }
-.image-module.im-hidden { opacity: 0.35; }
-.im-hiddenmark {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  font-family: var(--font-data);
-  font-size: 9px;
-  line-height: 1.5;
-  padding: 1px 6px;
-  background: #c00;
-  color: #fff;
-  text-transform: uppercase;
-}
-.img-ctl {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  line-height: 1;
-  background: rgba(0, 0, 0, 0.72);
-}
-.img-ctl button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-  border: 0;
-  background: #fff;
-  color: #000;
-  cursor: pointer;
-}
-.img-ctl button:disabled { opacity: 0.3; cursor: default; }
-
-/* Muted autoplay video embed, sized like an image in the row. */
-.image-module .yt {
-  display: block;
-  border: 0;
-  height: 118px;
-  aspect-ratio: 16 / 9;
-  /* Was #000. An empty media box should read as a gap in the page, not as a
-     black rectangle punched through it. */
-  background: color-mix(in srgb, var(--ink) 7%, var(--bg));
-}
-.image-row.size-m .image-module .yt { height: 210px; }
-.image-row.size-l .image-module .yt { height: 340px; }
-/* The embed is a silent preview; the link layered over it opens the work. */
-.yt-link { display: block; line-height: 0; }
-.yt-link .yt { pointer-events: none; }
-.yt-link video.vid { pointer-events: none; }
-
-/* Local muted autoplay clip, sized like an image (aspect follows the file). */
-.image-module video.vid {
-  display: block;
-  height: 118px;
-  width: auto;
-  background: color-mix(in srgb, var(--ink) 7%, var(--bg));
-}
-.image-row.size-m .image-module video.vid { height: 210px; }
-.image-row.size-l .image-module video.vid { height: 340px; }
-
-.image-module {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin: 0;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.image-module img {
-  display: block;
-  height: 118px; /* Small — default */
-  width: auto;
-}
-
-.image-module a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-decoration: none;
-  color: inherit;
-  height: 100%;
-}
-.image-module a:hover { background-color: transparent; color: inherit; }
-
-@media (max-width: 560px) {
-  .image-row,
-  .image-row.size-m,
-  .image-row.size-l { flex-direction: column; gap: 1em; width: 100%; overflow: visible; max-height: none; }
-  .image-module { width: 100%; flex-shrink: 1; }
-  .image-module img,
-  .image-row.size-m img,
-  .image-row.size-l img { width: 100%; height: auto; max-height: none; }
-  .image-module .yt,
-  .image-row.size-m .image-module .yt,
-  .image-row.size-l .image-module .yt { width: 100%; height: auto; }
-  .image-module video.vid,
-  .image-row.size-m .image-module video.vid,
-  .image-row.size-l .image-module video.vid { width: 100%; height: auto; }
-  /* one image per work on mobile — hide the rest of a work's strip */
-  .image-row.one-mobile .image-module:not(:first-child) { display: none; }
-}
-
-/* ---------------------------------------------------------------------------
-   PROJECT GALLERY — full-width, wrapping, all images; editor reorder + resize
-   ------------------------------------------------------------------------ */
-.project-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
-  width: 100%;
-  margin: 1.2em 0 1.6em;
-}
-.gallery-item {
-  position: relative;
-  margin: 0;
-  line-height: 0;
-}
-.gallery-item img,
-.gallery-item video { display: block; width: auto; background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-.gallery-item.size-s img, .gallery-item.size-s video { height: 150px; }
-.gallery-item.size-m img, .gallery-item.size-m video { height: 240px; }
-.gallery-item.size-l img, .gallery-item.size-l video { height: 380px; }
-/* YouTube embeds size along with everything else (16:9). */
-.gallery-item .yt { display: block; border: 0; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-.gallery-item.size-s .yt { height: 150px; }
-.gallery-item.size-m .yt { height: 240px; }
-.gallery-item.size-l .yt { height: 380px; }
-
-/* Optional per-image subtext, off by default (renders only when set). */
-.gallery-cap {
-  display: block;
-  line-height: 1.35;
-  font-size: 11px;
-  color: var(--soft);
-  margin-top: 4px;
-  max-width: 380px;
-  white-space: normal;
-}
-.gallery-cap.editable-on:empty::before {
-  content: "+ subtext";
-  opacity: 0.5;
-}
-@media (max-width: 700px) {
-  .gallery-item,
-  .gallery-item.size-s img, .gallery-item.size-s video, .gallery-item.size-s .yt,
-  .gallery-item.size-m img, .gallery-item.size-m video, .gallery-item.size-m .yt,
-  .gallery-item.size-l img, .gallery-item.size-l video, .gallery-item.size-l .yt { width: 100%; height: auto; }
-}
-/* dev editor: per-image reorder + size, overlaid bottom-left */
-.gallery-ctl {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  line-height: 1;
-  background: rgba(0, 0, 0, 0.72);
-}
-.gallery-ctl button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-  border: 0;
-  background: #fff;
-  color: #000;
-  cursor: pointer;
-}
-.gallery-ctl button.on { background: var(--hl-b-bg); }
-.gallery-ctl button:disabled { opacity: 0.3; cursor: default; }
-
-/* ---------------------------------------------------------------------------
-   DATA / IKEDA layer
-   ------------------------------------------------------------------------ */
-/* Side rail — a temporal histogram of the work (see side-slider.tsx). */
-.side-slider {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 18px;
-  height: 100dvh; /* canvas is replaced content — top/bottom won't stretch it */
-  z-index: 70;
-  pointer-events: auto; /* needs hover + click for the pop-out */
-}
-
-/* Rail pop-out — a work's title slides in from the side on hover. Bare
-   inverted text, no chip: white type under difference blending flips against
-   whatever sits behind it (dark on paper, light over the bars / dark mode). */
-.rail-pop {
-  position: fixed;
-  right: 26px;
-  transform: translateY(-50%) translateX(10px);
-  opacity: 0;
-  transition: transform 150ms ease, opacity 150ms ease;
-  color: #fff;
-  mix-blend-mode: difference;
-  font-family: var(--font-data);
-  font-size: 11px;
-  line-height: 1.5;
-  max-width: 42vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-decoration: none;
-  pointer-events: none;
-  z-index: 80;
-}
-.rail-pop.on {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-@media (max-width: 700px) {
-  .rail-pop { display: none; }
-}
-
-/* Native scrollbars hidden — the rail is the only trace of scroll */
 html {
-  scrollbar-width: none;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
-body::-webkit-scrollbar,
-html::-webkit-scrollbar {
-  display: none;
-}
-
-/* Top nav: a tight row of plain buttons, left-aligned. */
-/* The current page in the header: same size and rhythm as the buttons beside
-   it, but plainly not a control, since it would only link to itself. */
-.navhere {
-  font-size: 13px;
-  line-height: 1.35;
-  padding: 2px 3px;
-  margin: 0 10px 2px 0;
-  border: 1px solid transparent;
-  color: var(--soft);
-  white-space: nowrap;
-  display: inline-block;
-}
-
-.topnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 0.4em 0 1.4em 0;
-}
-
-.readout {
-  position: fixed;
-  right: 12px; /* was 26px, clearing the old rail */
-  bottom: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  text-align: right;
-  font-family: var(--font-data);
-  font-size: 10px;
-  color: var(--soft);
-  pointer-events: none;
-  z-index: 50;
-}
-.readout-info span {
-  display: block;
-  line-height: 1.5;
-}
-.rd-flag svg {
-  width: 16px;
-  height: 10px;
-  display: block;
-  /* the row is block-level, so push the flag itself to the right edge */
-  margin-left: auto;
-  margin-bottom: 2px;
-  box-shadow: 0 0 0 0.5px rgba(128, 128, 128, 0.4);
-}
-@media (max-width: 560px) {
-  .readout { display: none; }
-}
-
-.mono, .data { font-family: var(--font-data); }
-
-/* Point cloud background */
-.ptcloud {
-  position: fixed;
-  /* Anchored by top/left with an explicit pixel size set from JS, never
-     `inset: 0`. With all four offsets AND a width set, the box is
-     over-constrained and each engine resolves it differently — Safari has
-     been known to lay the element out at viewport size and then scale the
-     bitmap into it, which softens every dot. */
-  top: 0;
-  left: 0;
-  right: auto;
-  bottom: auto;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Top-right toggle cluster (dark mode). */
-.top-toggles {
-  position: fixed;
-  top: 8px;
-  right: 12px; /* was 26px, clearing the old rail */
-  z-index: 85;
-  display: flex;
-  gap: 4px;
-}
-
-.page-frame {
-  width: 100%;
-}
-
-/* Mouse trail — pen-plotter line following the cursor */
-.trail {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-}
-
-/* Lucia-style intro furniture */
-.spacer-v { height: 26vh; }
-.atm-mark {
-  font-family: var(--font-data);
-  font-size: 14px;
-}
-.callout {
-  max-width: 52ch;
-}
-.callout .bang {
-  font-family: var(--font-data);
-  font-weight: 700;
-}
-.pinme {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--soft);
-}
-/* Small grey line under a section label, e.g. the in-the-works pointer under
-   selected works: reads as a subtitle, not as body copy or a heading. */
-.subnote {
-  font-family: var(--font-data);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--soft);
-  max-width: 60ch;
-  margin: 0.9em 0 1.8em;
-}
-.subnote strong {
-  font-weight: 700;
-  white-space: nowrap;
-}
-.subnote a,
-.subnote a:visited {
-  color: inherit;
-  text-decoration: underline;
-}
-
-/* ---------------------------------------------------------------------------
-   LEFT COLUMN + RIGHT PREVIEW ZONE — screenwalks immediacy
-   ------------------------------------------------------------------------ */
-.leftcol { max-width: none; }
-@media (min-width: 901px) {
-  .leftcol { max-width: 56ch; }
-}
-
-.preview-zone {
-  display: none;
-  position: fixed;
-  top: 48px;
-  right: 30px;
-  left: calc(56ch + 6vw);
-  bottom: 8px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 40;
-}
-@media (min-width: 901px) {
-  /* float the preview to the top-right of its zone */
-  .preview-zone {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-end;
-    text-align: right;
-  }
-}
-.preview-zone .pv-meta {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-  text-transform: uppercase;
-  margin: 0 0 2px 0;
-}
-.preview-zone .pv-title {
-  font-family: "Arial Narrow", Arial, sans-serif;
-  font-stretch: condensed;
-  font-size: clamp(1.8rem, 4.2vw, 4.6rem);
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  margin: 0 0 0.15em 0;
-  word-break: break-word;
-}
-.preview-zone .pv-sum {
-  font-size: 14px;
-  max-width: 52ch;
+body {
   margin: 0;
+  font: 17px/1.45 var(--font-body);
+  overflow-x: clip;
 }
-.preview-zone img {
-  display: block;
-  max-width: 100%;
-  max-height: 42vh;
-  margin-top: 10px;
-}
+h1, h2, h3 { margin: 0; font: inherit; }
+h1 { font-size: 27px; line-height: 32px; margin: 0 0 14px; }
+h2 { font-size: 14px; font-style: italic; color: var(--soft); margin: 26px 0 4px; }
+p { margin: 0 0 0.7em; }
+a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+em, i, cite { font-style: italic; }
+b, strong { font-weight: 700; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.foot { font-size: 14px; color: var(--soft); }
 
-/* File-path annotation */
-.pathnote {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
+/* ---- header, page, footer ---- */
+.topnav, .page-frame, .foot-nav { width: 100%; max-width: 1640px; margin: 0 auto; padding: 0 20px; }
+.page-frame { padding-top: 24px; min-height: calc(100dvh - 160px); }
+.page-frame:has(.iv) { padding-top: 0; }
+.topnav { position: relative; height: 46px; line-height: 46px; font-size: 15px; }
+.topnav::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; border-bottom: 1px solid; }
+.topnav > * { position: absolute; top: 0; margin: 0; white-space: nowrap; }
+.topnav .name { left: 20px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.topnav .go { left: calc(20px + var(--p)); }
+.topnav .go > * { margin-right: 13px; }
+.topnav .is { left: calc(20px + var(--x)); }
+.topnav .out { right: 20px; }
+.topnav .out > * { margin-left: 13px; }
+.topnav .out button { color: var(--soft); }
+@media (min-width: 900px) and (max-width: 1499px) { .topnav .more { display: none; } }
+@media (min-width: 900px) and (max-width: 1179px) { .topnav .is { display: none; } }
+.foot-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px; padding: 14px 20px 28px; margin-top: 60px; position: relative; font-size: 15px; }
+.foot-nav::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 1px solid; }
+.foot-nav p { margin: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+/* ---------------------------------------------------------------------------
+   The front page: figure, stack and captions (src/components/index-view)
+   ------------------------------------------------------------------------ */
+.iv { font-size: 14px; line-height: 1.4; }
+.iv svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.iv path { fill: none; stroke: var(--ink); stroke-width: 0.5; opacity: 0.2; }
+.iv path.on { stroke-width: 0.9; opacity: 1; }
+.iv .busy path:not(.on) { opacity: 0.07; }
+.iv .q { color: var(--soft); }
+.iv .on.q { color: var(--ink); }
+.fig { position: relative; margin-top: 20px; min-height: 620px; }
+.fig .h { font-style: italic; font-size: 13px; line-height: 1.15; color: var(--soft); white-space: nowrap; }
+.fig .k, .fig .p { white-space: nowrap; line-height: 1.15; }
+/* before the script arrives, and without it: three plain columns */
+.fig:not(.ready) { display: flex; gap: 72px; }
+.fig:not(.ready) .g { margin-bottom: 18px; }
+.fig:not(.ready) .g > * { display: block; padding: 3px 0; }
+.fig:not(.ready) .col-kinds { text-align: right; }
+.fig:not(.ready) .col-kinds button { width: 100%; text-align: right; }
+.fig:not(.ready) .stack { display: none; }
+.fig:not(.ready) .col-places { margin-left: auto; }
+.fig.ready .col, .fig.ready .g { display: contents; }
+.fig.ready .h, .fig.ready .k, .fig.ready .p { position: absolute; transform: translateY(-50%); }
+.busy .k:not(.on) { color: var(--off); }
+.busy .p:not(.on) { color: var(--link-off); }
+.iv .held { background: var(--ink) !important; color: var(--bg) !important; box-shadow: -4px 0 var(--ink), 4px 0 var(--ink); }
+.stack { position: absolute; top: 0; cursor: pointer; overflow: hidden; }
+.b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; }
+.b img, .f img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
+.iv video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.cap { margin: 9px 0 0 var(--x); min-height: 60px; max-width: 78ch; font-size: 15px; }
+.cap span { color: var(--soft); white-space: pre-wrap; }
+.top, .list { display: none; }
+
+/* ---- the wall of pictures; project pages end with a row of it ---- */
+.wall { margin: 44px 0 30px; }
+.wall section { display: flex; border-top: 1px solid; padding: 14px 0 54px; }
+.wall section:last-child { padding-bottom: 0; }
+.side { flex: none; width: var(--p); position: sticky; top: 14px; align-self: flex-start; }
+.side h2 { font-size: 13px; line-height: 1.15; margin: 2px 0 8px; }
+.side button { display: block; font-size: 15px; line-height: 23px; }
+.side button:hover { text-decoration: underline; }
+.grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px 20px; }
+.cell { grid-column: span 4; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 19px; }
+.cell.half { grid-column: span 6; }
+.cell.large { grid-column: span 8; grid-row: span 2; }
+.cell.text { grid-column: span 3; border-top: 1px solid var(--hair); padding-top: 7px; }
+.shot { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; margin-bottom: 8px; background: var(--fill); }
+.shot img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.whole img { object-fit: contain; padding: 10px 0; }
+.large .shot { aspect-ratio: auto; flex: 1; min-height: 300px; }
+.cell b { font-weight: normal; font-size: 16px; line-height: 21px; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.cell:hover b { color: var(--ink); }
+.large b { font-size: 20px; line-height: 26px; }
+.cell i { font-style: normal; color: var(--soft); }
+.cell > span:last-child { max-width: 62ch; }
+.cut .cell:not(.text) { grid-column: span 4; grid-row: auto; }
+.cut .large .shot { aspect-ratio: 3 / 2; flex: none; min-height: 0; }
+.cut .large b { font-size: 16px; line-height: 21px; }
+
+/* ---- the map ---- */
+.iv-map .fig, .iv-map .cap { display: none; }
+.plan { padding: 20px 0 10px; overflow-x: auto; }
+.sheet-map { position: relative; min-height: calc(100vh - 92px); }
+.sheet-map:not(.ready) { visibility: hidden; }
+.mk, .mp, .ms { position: absolute; left: 0; top: 0; white-space: nowrap; background: var(--bg); will-change: transform; }
+.mk { font-size: 19px; line-height: 24px; padding: 0 3px; }
+.hub { font-size: 27px; line-height: 34px; }
+.mp, .ms { font-size: 14px; line-height: 18px; }
+.ms { padding: 0 2px; }
+.mp { text-decoration: none; }
+.mp .c { display: inline-block; text-decoration: underline; padding: 0 2px; }
+.f { position: relative; display: block; overflow: hidden; height: 0; }
+.mp .d { position: absolute; visibility: hidden; white-space: normal; color: var(--ink); padding: 4px 2px 0; }
+.mp.open .d { position: static; display: block; visibility: visible; }
+.d i { font-style: normal; color: var(--soft); }
+.mp.up { display: flex; flex-direction: column; align-items: flex-start; }
+.up .f { order: -1; }
+.sheet-map path { opacity: 0.24; }
+.sheet-map.busy path { opacity: 0.05; }
+.sheet-map path.on, .sheet-map.busy path.on { opacity: 1; }
+.sheet-map.busy path.far { opacity: 0.45; stroke-dasharray: 1 4; }
+.sheet-map .on { z-index: 1; }
+.sheet-map .open { z-index: 2; }
+.busy .mk:not(.on), .busy .ms:not(.on) { color: var(--off); }
+.busy .mp:not(.on):not(.far) .c { color: var(--link-off); }
+
+@media (max-width: 1179px) {
+  .fig .col-places { display: none !important; }
 }
 
 /* ---------------------------------------------------------------------------
-   BLUEPAGE — work detail pages run the bluescreen palette full-bleed
+   A project: words left, pictures right
    ------------------------------------------------------------------------ */
-.bluepage {
-  --bg: #0000aa;
-  --ink: #ffffff;
-  --soft: #9a9aee;
-  --link: #ffff55;
-  --hl-a-bg: #ffffff;
-  --hl-a-fg: #0000aa;
-  --hl-b-bg: #ffff55;
-  --hl-b-fg: #0000aa;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #ffff55;
-  background: var(--bg);
-  color: var(--ink);
-  /* bleed over BOTH gutters (8px body margin each side + 22px rail padding
-     on the right) so the white surround is even, then keep the content
-     symmetrically inset from the viewport on both sides */
-  margin: 0 calc(-8px - 22px) 0 -8px;
-  padding: 8px 30px;
-  min-height: 100dvh;
-}
+.project { display: grid; grid-template-columns: minmax(300px, 27%) minmax(0, 1fr); gap: 0 5%; align-items: start; }
+.about .prose p { margin-bottom: 0.7em; }
+.about section { padding: 0 !important; max-width: none; }
+.about .prose { max-width: none; font-size: 17px; line-height: 1.45; }
+.links a { display: block; width: fit-content; }
+.credits { margin: 18px 0 0; padding-top: 10px; border-top: 1px solid; font-size: 14px; line-height: 20px; color: var(--soft); }
+.credits p { margin: 0; }
+.credits p:first-child { color: var(--ink); }
+.filed { list-style: none; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--hair); font-size: 15px; line-height: 23px; }
+.filed a { color: var(--ink); text-decoration: none; }
+.filed a:hover { text-decoration: underline; }
+.media > :first-child { margin-top: 0; }
+.more-work { grid-column: 1 / -1; margin-top: 64px; border-top: 1px solid; padding-top: 12px; }
+.more-work h2 { margin: 0 0 12px; font-size: 13px; line-height: 1.15; }
+.pn { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1em; margin-top: 48px; }
 
-/* Info popup */
-.popup-overlay {
+/* body media keep their own shape inside a cap; nothing is cropped or scaled up */
+.blockmedia { margin: 0 0 14px; line-height: 0; }
+.blockmedia img, .blockmedia video { display: block; width: auto; height: auto; max-width: 100%; max-height: 82vh; background: var(--fill); }
+.blockmedia figcaption, .gallery-cap { display: block; line-height: 1.35; font-size: 13px; color: var(--soft); margin-top: 5px; max-width: 60ch; white-space: normal; }
+
+/* Each row of the gallery shares one height and fills the width, so both edges
+   stay straight whatever the shapes. --r is the picture's shape. A wide first
+   picture, and any set to L in the studio, has a row to itself. */
+.project-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.gallery-item { position: relative; margin: 0; line-height: 0; flex: var(--r) 1 calc(var(--r) * 260px); max-width: min(100%, calc(var(--r) * 82vh)); }
+.gallery-item.size-l, .gallery-item.lead { flex-basis: 100%; }
+.gallery-item img, .gallery-item video, .gallery-item .yt { display: block; width: 100%; height: auto; aspect-ratio: var(--r); border: 0; background: var(--fill); }
+.gallery-cap.editable-on:empty::before { content: "+ subtext"; opacity: 0.5; }
+
+/* ---------------------------------------------------------------------------
+   Plain pages: info, list, log, privacy
+   ------------------------------------------------------------------------ */
+.navbtn { margin-right: 14px; }
+.sort-row, .sort-row button { font-size: 15px; }
+.sort-row { margin: 0 0 14px; }
+.sort-label { color: var(--soft); margin-right: 8px; }
+.sort-row button { margin-right: 14px; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.sort-row button.on { color: var(--ink); text-decoration: none; }
+.work-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid; }
+.work-rows li { display: grid; grid-template-columns: 4em minmax(12em, 24em) minmax(0, 72ch); gap: 0 20px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-size: 16px; line-height: 21px; }
+.work-rows .yr, .work-rows .sum { color: var(--soft); font-size: 15px; }
+.log-year { margin-top: 26px; }
+.static-label { font-size: 14px; font-style: italic; color: var(--soft); margin: 0; }
+.log-list { list-style: none; padding: 0; margin: 4px 0 0; max-width: 92ch; border-top: 1px solid; }
+.log-list li { display: grid; grid-template-columns: 5em 1fr auto; gap: 14px; padding: 5px 0; border-bottom: 1px solid var(--hair); }
+.log-date, .log-kind, .log-where { color: var(--soft); }
+.pathnote { font-size: 14px; color: var(--soft); }
+
+/* ---------------------------------------------------------------------------
+   Every image (/visual)
+   ------------------------------------------------------------------------ */
+.visual-field { column-count: 4; column-gap: 16px; margin-top: 18px; }
+.vblob { position: relative; display: block; break-inside: avoid; margin: 0 0 22px; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 19px; }
+.vblob img, .vblob video.vid { display: block; width: 100%; height: auto; background: var(--fill); }
+.vblob .yt { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--fill); }
+.vblob .yt, .vblob video.vid { pointer-events: none; }
+.blob-meta { display: block; margin-top: 5px; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.vblob:hover .blob-meta { color: var(--ink); }
+.vblob-hidden { opacity: 0.35; }
+.vblob-hiddenmark, .vblob-pinmark, .vblob-ctl { position: absolute; z-index: 2; top: 0; right: 0; display: flex; gap: 2px; font: 11px/1.5 var(--font-data); background: var(--ink); color: var(--bg); padding: 1px 6px; }
+.vblob-pinmark { right: auto; left: 0; }
+.vblob-ctl { top: auto; bottom: 0; }
+
+/* ---------------------------------------------------------------------------
+   Click-to-enlarge on project pages
+   ------------------------------------------------------------------------ */
+.zoomable { cursor: zoom-in; display: block; line-height: 0; }
+.lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
-  z-index: 90;
-}
-.popup {
-  position: fixed;
-  top: 8vh;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(680px, 92vw);
-  max-height: 80vh;
-  overflow: auto;
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  padding: 12px 14px;
-  z-index: 100;
-}
-.popup .close {
-  float: right;
-  font-family: var(--font-data);
-}
-
-/* ---------------------------------------------------------------------------
-   CORECORE noise
-   ------------------------------------------------------------------------ */
-/* Simple hairline section divider (replaced the corecore noise strips). */
-.rule-line {
-  border: 0;
-  border-top: 1px solid var(--soft);
-  margin: 1.8em 0 1.2em 0;
-}
-
-.noise {
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--ink);
-  margin: 1.6em 0 0.8em 0;
-  user-select: none;
-}
-
-.binary {
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-data);
-  font-size: 9px;
-  color: var(--soft);
-  user-select: none;
-}
-
-.pagemark {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-}
-
-/* Entry numbering — screenwalks 86/86 style */
-.entry-num {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-  margin-right: 0.4em;
-}
-
-/* Clickable entry rows — the whole block is a link. The highlighter swipe is
-   scoped to .entry (a real link) so non-clickable previewable rows (awards,
-   performances) don't recolour on hover. .work-hover mirrors :hover so hovering
-   a work's image lights up its entry exactly as hovering the text does. */
-/* A project entry is one link wrapping a title AND its description. Only the
-   title should read as the link — underlining the whole block drags a rule
-   under two lines of prose, which is what a paragraph looks like when it has
-   been mistaken for a hyperlink. Same for the tool rows and any entry
-   wrapping an image. */
-.entry,
-.entry:hover,
-.tool-list a,
-.mini-visual a,
-.img-row a,
-.gallery a {
-  text-decoration: none;
-}
-.entry .ptitle,
-.tool-list .tool-name {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-}
-
-.entry {
-  display: block;
-  color: var(--ink);
-  text-decoration: none;
-  padding: 0.15em 0;
-}
-.entry:visited { color: var(--ink); }
-.entry:hover,
-.entry.work-hover {
-  background: var(--hl-a-bg);
-  color: var(--hl-a-fg);
-}
-.entry:hover .ptitle,
-.entry.work-hover .ptitle {
-  background: transparent !important;
-  color: var(--hl-a-fg) !important;
-}
-.entry:hover a,
-.entry:hover .foot,
-.entry:hover .entry-num,
-.entry:hover .pathnote,
-.entry.work-hover a,
-.entry.work-hover .foot,
-.entry.work-hover .entry-num,
-.entry.work-hover .pathnote { color: var(--hl-a-fg); }
-
-/* Featured project — larger title for structural variety */
-.feature .ptitle {
-  font-size: 21px;
-  letter-spacing: -0.01em;
-}
-.feature { margin: 0.2em 0 0.3em 0; }
-
-/* Flat "list all" view — designforthe.net register */
-.simple-list {
-  list-style: none;
-  padding: 0;
-  margin: 0.4em 0;
-  max-width: 80ch;
-}
-.simple-list li {
-  margin: 0 0 0.75em 0;
-  line-height: 1.4;
-}
-.simple-list .sl-kind {
-  font-size: 15px;
-  color: var(--soft);
-}
-.simple-list .sl-year {
-  font-family: var(--font-data);
-  font-size: 14px;
-  color: var(--soft);
-}
-.simple-list .sl-sep { color: var(--soft); opacity: 0.6; }
-.simple-list .sl-title {
-  color: var(--link);
-}
-.simple-list .sl-role {
-  color: var(--soft);
-  font-style: italic;
-}
-
-/* ---------------------------------------------------------------------------
-   SCATTER FIELD — work images as blob-tracker detections
-   ------------------------------------------------------------------------ */
-.scatter-field {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 160ms ease;
-}
-/* get out of the way while a preview is showing */
-html[data-preview] .scatter-field { opacity: 0; }
-@media (max-width: 900px) {
-  .scatter-field { display: none; }
-}
-
-.blob {
-  position: absolute;
-  margin: 0;
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  will-change: transform;
-}
-.blob img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: url(#blob-distort);
-}
-/* Both labels sit BELOW the frame (the "indented down" look), stacked:
-   track line first, then title · year. */
-.blob-label {
-  position: absolute;
-  top: 100%;
-  left: -1px;
-  font-family: var(--font-data);
-  font-size: 9px;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: var(--ink);
-  color: var(--bg);
-  padding: 0 4px;
-}
-.blob-meta {
-  position: absolute;
-  top: calc(100% + 14px);
-  left: -1px;
-  font-family: var(--font-data);
-  font-size: 9px;
-  line-height: 1.5;
-  color: var(--soft);
-  white-space: nowrap;
-}
-/* association lines between detections of the same project */
-.blob-links {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.blob-links line {
-  stroke: var(--ink);
-  stroke-opacity: 0.45;
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
-}
-/* corner ticks */
-.blob::before,
-.blob::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  pointer-events: none;
-}
-.blob::before {
-  left: -1px;
-  top: -1px;
-  border-left: 2px solid var(--ink);
-  border-top: 2px solid var(--ink);
-}
-.blob::after {
-  right: -1px;
-  bottom: -1px;
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
-}
-
-/* ---------------------------------------------------------------------------
-   VISUAL FIELD — /visual: every image scattered, clickable to its work
-   ------------------------------------------------------------------------ */
-.visual-field {
-  column-count: 4;
-  column-gap: 18px;
-  width: 100%;
-  margin-top: 1.4em;
-}
-@media (max-width: 1100px) {
-  .visual-field { column-count: 3; }
-}
-@media (max-width: 700px) {
-  .visual-field { column-count: 2; column-gap: 12px; }
-}
-
-.vblob {
-  position: relative;
-  display: block;
-  break-inside: avoid;
-  margin: 0 0 40px 0; /* room for the two stacked labels below the frame */
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  text-decoration: none;
-  color: inherit;
-  transition: box-shadow 160ms ease;
-}
-.vblob img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-/* YouTube embeds scatter like any other detection; the frame link handles
-   the click-through, so the embed itself is a silent preview. */
-.vblob .yt {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  background: #000;
-  pointer-events: none;
-}
-/* Local clips scatter too, muted, playing only while on screen. */
-.vblob video.vid {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: #000;
-  pointer-events: none;
-}
-
-/* Hidden-from-live items: dropped by the production build; on localhost they
-   stay in place, dimmed and marked, so what's hidden is always visible. */
-.vblob-hidden { opacity: 0.35; border-style: dashed; }
-.vblob-hiddenmark {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  font-family: var(--font-data);
-  font-size: 9px;
-  line-height: 1.5;
-  padding: 1px 6px;
-  background: #c00;
-  color: #fff;
-  text-transform: uppercase;
-}
-/* dev editor: per-frame hide/show toggle */
-/* Edit-mode controls on a visual frame: hide/show + pin/unpin. */
-.vblob-ctl {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  gap: 2px;
-}
-.vblob-ctl button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-  border: 0;
-  background: var(--ink);
-  color: var(--bg);
-  cursor: pointer;
-}
-.vblob-pinmark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  font-family: var(--font-data);
-  font-size: 9px;
-  line-height: 1.5;
-  padding: 1px 6px;
-  background: var(--link);
-  color: #fff;
-}
-.vblob-hide {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-  border: 0;
-  background: var(--ink);
-  color: var(--bg);
-  cursor: pointer;
-}
-.vblob:hover {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-}
-.vblob:hover .blob-label {
-  background: var(--link);
-  color: var(--hl-a-fg);
-}
-/* hover CTA prompting the click-through to the work */
-.vblob-cta {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 7px 9px;
-  font-family: var(--font-data);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: var(--link);
-  color: var(--hl-a-fg);
-  opacity: 0;
-  transition: opacity 150ms ease;
-  pointer-events: none;
-}
-.vblob:hover .vblob-cta {
-  opacity: 1;
-}
-.vblob::before,
-.vblob::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  pointer-events: none;
-  z-index: 2;
-}
-.vblob::before {
-  left: -1px;
-  top: -1px;
-  border-left: 2px solid var(--ink);
-  border-top: 2px solid var(--ink);
-}
-.vblob::after {
-  right: -1px;
-  bottom: -1px;
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
-}
-
-/* ---------------------------------------------------------------------------
-   CONTENT EDITOR — dev-only in-place text editing (npm run studio to save)
-   ------------------------------------------------------------------------ */
-.editbar {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 12px;
   z-index: 200;
+  background: rgba(0, 0, 0, 0.92);
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: var(--bg);
-  border: 1px solid var(--ink);
-  padding: 4px 6px;
+  justify-content: center;
+  cursor: zoom-out;
 }
-.editbar-status {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-}
-/* Per-row image resize control, shown in edit mode. */
-.img-resize {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  margin-bottom: 6px;
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-}
-.img-resize button {
-  all: revert;
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px; /* shared compact control size */
-  cursor: pointer;
-}
-.img-resize button.on {
-  background: var(--link);
-  color: var(--hl-a-fg);
-}
-.editable-on {
-  outline: 1px dashed var(--link);
-  outline-offset: 3px;
-  cursor: text;
-  white-space: pre-line;
-}
-.editable-on:focus {
-  outline: 2px solid var(--link);
-}
-
-/* About sheet — a compact panel that slides up in the bottom-right corner,
-   non-modal. Narrow, but grows tall enough to fit its contents. */
-.sheet-panel {
-  position: fixed;
-  left: auto;
-  right: 20px;
-  bottom: 20px;
-  width: min(400px, calc(100vw - 40px));
-  max-height: 82vh;
-  overflow: auto;
-  background: var(--bg);
-  border: 1px solid var(--ink);
-  padding: 12px 16px 16px 16px;
-  /* above the work-timeline rail (70), below the top toggles (85) */
-  z-index: 80;
-  /* Closed, the panel is pushed below the fold AND hidden outright. The
-     transform alone left only 28px of clearance under the 20px bottom offset,
-     and mobile browsers resize the viewport as the URL bar shows and hides —
-     enough for the sheet to peek up from the bottom edge on some phones.
-     visibility is switched with a 0s delay so it survives the close animation
-     and only disappears once the slide has finished. */
-  transform: translateY(calc(100% + 28px));
-  visibility: hidden;
-  transition: transform 240ms ease, visibility 0s linear 240ms;
-}
-.sheet-panel.open {
-  transform: translateY(0);
-  visibility: visible;
-  transition: transform 240ms ease, visibility 0s linear 0s;
-}
-.sheet-panel .sheet-close { float: right; }
-
-/* ---------------------------------------------------------------------------
-   BIG TYPE — bordoclima-scale work pages
-   ------------------------------------------------------------------------ */
-.bigtitle {
-  font-family: "Arial Narrow", Arial, sans-serif;
-  font-stretch: condensed;
-  font-weight: 400;
-  font-size: clamp(2.6rem, 10.5vw, 9rem);
-  line-height: 0.92;
-  letter-spacing: -0.015em;
-  margin: 0.1em 0 0.15em -0.04em;
-  word-break: break-word;
-}
-.bigyear {
-  font-family: var(--font-data);
-  font-size: clamp(1rem, 2.4vw, 1.6rem);
-  color: var(--soft);
+.lightbox img,
+.lightbox video {
+  max-width: 94vw;
+  max-height: 92vh;
   display: block;
 }
+.lightbox-hint {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: #bbb;
+}
 
 /* ---------------------------------------------------------------------------
-   SPREADSHEET (/cv)
+   Spreadsheet (/cv); the rest is in cv/cv.css
    ------------------------------------------------------------------------ */
+.cv-sheet { --font-body: Arial, Helvetica, sans-serif; font-family: var(--font-body); }
+.cv-toolbar > button { color: var(--link); text-decoration: underline; text-underline-offset: 2px; margin-right: 6px; }
 .sheet {
   font-family: var(--font-body);
   font-size: 13px;
@@ -1499,868 +403,113 @@ html[data-preview] .scatter-field { opacity: 0; }
   box-shadow: inset 0 -3px 0 0 var(--link);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* ---------------------------------------------------------------------------
-   Detail-page credits — traditional portfolio block: date and place, then a
-   labelled line per credit. Body type, sitting quietly with the prose.
+   Content editor: dev-only, in-place text editing (npm run studio to save)
    ------------------------------------------------------------------------ */
-.credits {
-  max-width: 72ch;
-  margin: 1.1em 0 1.5em;
-  line-height: 1.45;
-}
-.credits p {
-  margin: 0;
-}
-.credits p:first-child {
-  margin-bottom: 0.35em;
-}
-
-/* ---------------------------------------------------------------------------
-   Click-to-enlarge lightbox on detail-page galleries.
-   ------------------------------------------------------------------------ */
-.zoomable { cursor: zoom-in; display: block; line-height: 0; }
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: rgba(0, 0, 0, 0.92);
+/* dev editor: per-image reorder + size, overlaid bottom-left */
+.gallery-ctl {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: zoom-out;
+  gap: 2px;
+  padding: 2px;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.72);
 }
-.lightbox img,
-.lightbox video {
-  max-width: 94vw;
-  max-height: 92vh;
-  display: block;
+.gallery-ctl button {
+  font-family: var(--font-data);
+  font-size: 11px;
+  padding: 1px 6px; /* shared compact control size */
+  border: 0;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
 }
-.lightbox-hint {
+.gallery-ctl button.on { background: var(--hl-b-bg); }
+.gallery-ctl button:disabled { opacity: 0.3; cursor: default; }
+
+.editbar {
   position: fixed;
-  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: #bbb;
-}
-
-/* /preview only: plain ground — the plotter grid comes off the body (scoped
-   with :has since body is outside the page tree), leaving the morphing point
-   cloud as the only thing behind the text. Everything else lays out exactly
-   like the live homepage: same 56ch column, same spacing. */
-body:has(.preview-page) {
-  background-image: none;
-}
-
-/* ---- /preview: colour schemes ----------------------------------------- */
-/* Alternatives to the blue-yellow base, switched by the picker on /preview.
-   Each redefines only the palette variables the rest of the sheet already
-   reads, so nothing else needs to know a scheme exists. The point cloud
-   follows through --pt / --pt-alpha like it does for dark mode. */
-html[data-scheme="mono"] {
-  --bg: #ffffff;
-  --ink: #111111;
-  --soft: #777777;
-  --link: #111111;
-  --hl-a-bg: #111111;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #e6e6e6;
-  --hl-b-fg: #111111;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #111111;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="amber"] {
-  --bg: #0d0b06;
-  --ink: #ffb000;
-  --soft: #8a6410;
-  --link: #ffd166;
-  --hl-a-bg: #ffb000;
-  --hl-a-fg: #0d0b06;
-  --hl-b-bg: #4a3208;
-  --hl-b-fg: #ffd166;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #ffd166;
-  --pt: 255, 176, 0;
-  --pt-alpha: 0.55;
-  color-scheme: dark;
-}
-html[data-scheme="blueprint"] {
-  --bg: #0a1b3d;
-  --ink: #e8f0ff;
-  --soft: #7f9bd0;
-  --link: #8ecbff;
-  --hl-a-bg: #8ecbff;
-  --hl-a-fg: #0a1b3d;
-  --hl-b-bg: #16336d;
-  --hl-b-fg: #e8f0ff;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #8ecbff;
-  --pt: 232, 240, 255;
-  --pt-alpha: 0.5;
-  color-scheme: dark;
-}
-html[data-scheme="sage"] {
-  --bg: #eceee7;
-  --ink: #1f2a22;
-  --soft: #6b7a6e;
-  --link: #2f6b45;
-  --hl-a-bg: #2f6b45;
-  --hl-a-fg: #eceee7;
-  --hl-b-bg: #cfd9c6;
-  --hl-b-fg: #1f2a22;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #2f6b45;
-  --pt: 31, 42, 34;
-  --pt-alpha: 0.9;
-}
-
-/* The picker itself — plain squared buttons, out of the way under the nav. */
-.scheme-picker {
+  bottom: 12px;
+  z-index: 200;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin: 0 0 1em 0;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  padding: 4px 6px;
+}
+.editbar-status {
   font-family: var(--font-data);
-  font-size: 11px;
-}
-.scheme-label {
-  color: var(--soft);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-right: 2px;
-}
-.scheme-picker button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  padding: 1px 6px;
-}
-.scheme-picker button.on {
-  /* Weight and ink, not a filled block: over a borderless button the solid
-     swatch read as a smear rather than a selection. */
-  color: var(--ink);
-  font-weight: 700;
-  background: none;
-}
-html[data-btn="square"] .scheme-picker button.on,
-html[data-btn="solid"] .scheme-picker button.on,
-html[data-btn="pill"] .scheme-picker button.on,
-html[data-btn="mono"] .scheme-picker button.on {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-/* ---- /preview: plain scroll indicator --------------------------------- */
-/* Replaces the work rail. A hairline that fills left to right; scaleX is
-   transform-only so it never triggers layout while scrolling. */
-.scrollline {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 90;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-  pointer-events: none;
-}
-.scrollline-fill {
-  height: 100%;
-  width: 100%;
-  transform-origin: 0 50%;
-  background: var(--ink);
-}
-
-
-/* ---- /preview: variations on the base palette -------------------------- */
-/* Riffs on the original blue-yellow rather than departures from it: white or
-   near-white ground, dark text, one saturated link colour, one highlighter.
-   Only the palette variables move; nothing else in the sheet knows. */
-html[data-scheme="ink"] {
-  --bg: #ffffff;
-  --ink: #0a1a2f;
-  --soft: #5c6f85;
-  --link: #0000ff;
-  --hl-a-bg: #0000ff;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #0a1a2f;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #0000ff;
-  --pt: 10, 26, 47;
-  --pt-alpha: 1;
-}
-html[data-scheme="red"] {
-  --bg: #ffffff;
-  --ink: #000000;
-  --soft: #7a6a6a;
-  --link: #e00000;
-  --hl-a-bg: #e00000;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #000000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #e00000;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="green"] {
-  --bg: #ffffff;
-  --ink: #000000;
-  --soft: #6a7a6a;
-  --link: #007a2f;
-  --hl-a-bg: #007a2f;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #000000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #007a2f;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="violet"] {
-  --bg: #ffffff;
-  --ink: #000000;
-  --soft: #746a85;
-  --link: #5b00ff;
-  --hl-a-bg: #5b00ff;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #d4ff00;
-  --hl-b-fg: #000000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #5b00ff;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="cream"] {
-  --bg: #f7f3e8;
-  --ink: #171512;
-  --soft: #7a7264;
-  --link: #0000ff;
-  --hl-a-bg: #0000ff;
-  --hl-a-fg: #f7f3e8;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #171512;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #0000ff;
-  --pt: 23, 21, 18;
-  --pt-alpha: 1;
-}
-html[data-scheme="cool"] {
-  --bg: #eef1f7;
-  --ink: #101820;
-  --soft: #6b7684;
-  --link: #0033cc;
-  --hl-a-bg: #0033cc;
-  --hl-a-fg: #eef1f7;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #101820;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #0033cc;
-  --pt: 16, 24, 32;
-  --pt-alpha: 1;
-}
-html[data-scheme="orange"] {
-  --bg: #ffffff;
-  --ink: #000000;
-  --soft: #857065;
-  --link: #0000ff;
-  --hl-a-bg: #0000ff;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ff7a00;
-  --hl-b-fg: #ffffff;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #ff7a00;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="noir"] {
-  --bg: #000000;
-  --ink: #ffffff;
-  --soft: #8a8a8a;
-  --link: #ffe000;
-  --hl-a-bg: #ffe000;
-  --hl-a-fg: #000000;
-  --hl-b-bg: #1f1f1f;
-  --hl-b-fg: #ffe000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #ffe000;
-  --pt: 255, 255, 255;
-  --pt-alpha: 0.55;
-  color-scheme: dark;
-}
-
-/* Dot-size control sits with the palette picker. */
-.dot-picker { margin-top: -0.6em; }
-
-/* The palette the site used before "paper" became the default, kept so the
-   two can be compared side by side. */
-html[data-scheme="original"] {
-  --bg: #ffffff;
-  --ink: #000000;
-  --soft: #666666;
-  --link: #0000ff;
-  --hl-a-bg: #0000ff;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #000000;
-  --title-bg: var(--hl-a-bg);
-  --title-fg: var(--hl-a-fg);
-  --accent: #0000ff;
-  --pt: 0, 0, 0;
-  --pt-alpha: 1;
-}
-html[data-scheme="original"] a { text-decoration: none; }
-
-/* ---- /preview: grey on white, blue underline -------------------------- */
-/* Cut to the grammar of the reference sheets: a near-white ground, forms
-   ghosted back to pale grey so they read as watermark rather than image,
-   small crisp near-black text over the top, links in the old browser blue
-   WITH the underline left on, and a maroon reserved for the one line that
-   needs to be noticed.
-
-   The yellow highlighter goes. In this register a section label is coloured
-   text, not a block — so the highlight variables carry a transparent ground
-   and a colour, which turns every block swipe into plain coloured type
-   without touching a single rule that reads them. */
-html[data-scheme="paper"] {
-  --bg: #ffffff;
-  --ink: #111111;
-  --soft: #8e8e8e;
-  --link: #0000ee;
-  /* Titles are blue type rather than a blue block, as in the references —
-     but the yellow highlighter stays exactly as it is on the live site. It
-     is the one piece of the base palette this scheme keeps. */
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: #ffe000;
-  --hl-b-fg: #111111;
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --accent: #0000ee;
-  --pt: 178, 178, 178;
-  --pt-alpha: 1;
-}
-html[data-scheme="xerox"] {
-  --bg: #f7f7f4;
-  --ink: #1a1a1a;
-  --soft: #9a9a94;
-  --link: #0000ee;
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: transparent;
-  --hl-b-fg: #7d1f1f;
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --accent: #7d1f1f;
-  --pt: 186, 186, 180;
-  --pt-alpha: 1;
-}
-html[data-scheme="ghost"] {
-  /* The palest of the three: the cloud sits back far enough to be furniture. */
-  --bg: #fcfcfc;
-  --ink: #242424;
-  --soft: #a2a2a2;
-  --link: #0000ee;
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: transparent;
-  --hl-b-fg: #8b1a1a;
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --accent: #8b1a1a;
-  --pt: 200, 200, 200;
-  --pt-alpha: 1;
-}
-html[data-scheme="slate"] {
-  --bg: #ffffff;
-  --ink: #4a5058;
-  --soft: #9aa1ab;
-  --link: #0000ee;
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: transparent;
-  --hl-b-fg: #8b1a1a;
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --accent: #2b5bff;
-  --pt: 186, 190, 196;
-  --pt-alpha: 1;
-}
-html[data-scheme="mist"] {
-  --bg: #fafbfc;
-  --ink: #5b6270;
-  --soft: #a6adb8;
-  --link: #1a3fd0;
-  --hl-a-bg: #1a3fd0;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: transparent;
-  --hl-b-fg: #7d1f1f;
-  --title-bg: transparent;
-  --title-fg: #1a3fd0;
-  --accent: #1a3fd0;
-  --pt: 196, 201, 210;
-  --pt-alpha: 1;
-}
-html[data-scheme="steel"] {
-  --bg: #ffffff;
-  --ink: #3f4650;
-  --soft: #8b939e;
-  --link: #0000ee;
-  --hl-a-bg: #0000ee;
-  --hl-a-fg: #ffffff;
-  --hl-b-bg: transparent;
-  --hl-b-fg: #8b1a1a;
-  --title-bg: transparent;
-  --title-fg: #0000ee;
-  --accent: #1a4fd0;
-  --pt: 176, 182, 190;
-  --pt-alpha: 1;
-}
-
-
-/* ---- /preview: Gaussian blur backdrop ---------------------------------- */
-.blurfield {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  /* Published by blur-field.tsx each frame: eased pointer offset, scroll
-     progress, and a decaying pulse. The blobs read them from here, so one
-     style write drives the whole field. */
-  --bf-x: 0;
-  --bf-y: 0;
-  --bf-s: 0;
-  --bf-p: 0;
-}
-.blurfield .bf {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(110px);
-  will-change: transform;
-  /* Kept faint on purpose: this sits directly behind body copy, and a
-     saturated wash at full strength turns the text into an effort. The pulse
-     lifts it briefly when an entry is hovered. */
-  opacity: calc(0.26 + var(--bf-p) * 0.16);
-  transition: opacity 220ms linear;
-}
-/* Each blob takes the pointer at a different depth and drifts on its own
-   clock, so the field parallaxes rather than sliding as one sheet. */
-.bf-1 {
-  width: 46vw; height: 46vw; min-width: 320px; min-height: 320px;
-  top: -6vh; left: 8vw;
-  background: var(--accent);
-  transform: translate3d(
-    calc(var(--bf-x) * 13vw),
-    calc(var(--bf-y) * 9vh + var(--bf-s) * -14vh),
-    0
-  ) scale(calc(1 + var(--bf-p) * 0.12));
-  animation: bf-drift-a 34s ease-in-out infinite alternate;
-}
-.bf-2 {
-  width: 40vw; height: 40vw; min-width: 280px; min-height: 280px;
-  top: 26vh; left: 46vw;
-  background: var(--link);
-  opacity: calc(0.2 + var(--bf-p) * 0.14);
-  transform: translate3d(
-    calc(var(--bf-x) * -9vw),
-    calc(var(--bf-y) * -7vh + var(--bf-s) * 18vh),
-    0
-  ) scale(calc(1.05 - var(--bf-p) * 0.08));
-  animation: bf-drift-b 44s ease-in-out infinite alternate;
-}
-.bf-3 {
-  width: 34vw; height: 34vw; min-width: 240px; min-height: 240px;
-  top: 58vh; left: 14vw;
-  background: var(--hl-b-bg);
-  opacity: calc(0.5 + var(--bf-p) * 0.2);
-  transform: translate3d(
-    calc(var(--bf-x) * 20vw),
-    calc(var(--bf-y) * 14vh + var(--bf-s) * -26vh),
-    0
-  );
-  animation: bf-drift-c 39s ease-in-out infinite alternate;
-}
-.bf-4 {
-  width: 28vw; height: 28vw; min-width: 200px; min-height: 200px;
-  top: 8vh; left: 68vw;
-  background: var(--ink);
-  opacity: calc(0.1 + var(--bf-p) * 0.06);
-  transform: translate3d(
-    calc(var(--bf-x) * -24vw),
-    calc(var(--bf-y) * -18vh + var(--bf-s) * 10vh),
-    0
-  );
-  animation: bf-drift-b 52s ease-in-out infinite alternate-reverse;
-}
-/* The keyframes ride on top of the pointer transform via composition — each
-   blob keeps drifting even when the pointer is still. */
-@keyframes bf-drift-a {
-  from { translate: 0 0; }
-  to   { translate: 9vw 11vh; }
-}
-@keyframes bf-drift-b {
-  from { translate: 0 0; }
-  to   { translate: -12vw 8vh; }
-}
-@keyframes bf-drift-c {
-  from { translate: 0 0; }
-  to   { translate: 10vw -12vh; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .blurfield .bf { animation: none; }
-}
-
-/* Backdrop switch. The generative field is the site background now, so it is
-   what shows when no data-backdrop is set; /preview opts into the others. */
-.genfield { display: block; }
-.blurfield,
-.ptcloud { display: none; }
-html[data-backdrop="cloud"] .ptcloud { display: block; }
-html[data-backdrop="cloud"] .genfield,
-html[data-backdrop="plain"] .genfield { display: none; }
-html[data-backdrop="blur"] .blurfield { display: block; }
-html[data-backdrop="blur"] .genfield { display: none; }
-html[data-backdrop^="gen-"] .genfield { display: block; }
-
-/* The simulations run on a few hundred pixels and are scaled up here, so the
-   upscale is what softens them. auto (not pixelated) keeps that smooth. */
-.genfield {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
-  pointer-events: none;
-  image-rendering: auto;
-}
-
-/* ---- /preview: button styles ------------------------------------------ */
-/* Alternatives to the flat square box, chosen with the "buttons" switch.
-   Each only restyles the button itself, so the nav, the pickers and every
-   inline control change together. */
-
-/* square — the flat box the site used before underlines became the default. */
-html[data-btn="square"] button {
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  color: var(--ink);
-  padding: 2px 7px;
-  margin: 0 2px 2px 0;
-  text-decoration: none;
-}
-html[data-btn="square"] button:hover {
-  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
-}
-
-/* bracket — the old terminal convention, [ like this ]. */
-html[data-btn="bracket"] button {
-  border: none;
-  background: none;
-  padding: 0 2px;
-  color: var(--link);
-}
-html[data-btn="bracket"] button::before { content: "["; color: var(--soft); }
-html[data-btn="bracket"] button::after { content: "]"; color: var(--soft); }
-html[data-btn="bracket"] button:hover { color: var(--ink); background: none; }
-html[data-btn="bracket"] button.on { color: var(--ink); font-weight: 700; }
-
-/* solid — filled ink block, reversed out. */
-html[data-btn="solid"] button {
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-html[data-btn="solid"] button:hover {
-  background: var(--link);
-  border-color: var(--link);
-  color: var(--bg);
-}
-html[data-btn="solid"] button.on { background: var(--link); border-color: var(--link); }
-
-/* hairline — a rule under the label only, no box. */
-html[data-btn="hairline"] button {
-  border: none;
-  border-bottom: 1px solid var(--ink);
-  background: none;
-  padding: 1px 3px;
-  color: var(--ink);
-}
-html[data-btn="hairline"] button:hover { border-bottom-color: var(--link); color: var(--link); background: none; }
-html[data-btn="hairline"] button.on { border-bottom-width: 3px; }
-
-/* pill — the one rounded option, for comparison. */
-html[data-btn="pill"] button {
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: var(--bg);
-  padding: 2px 10px;
-}
-html[data-btn="pill"] button.on { background: var(--ink); color: var(--bg); }
-
-/* mono — everything in the data typeface, uppercase and tracked out. */
-html[data-btn="mono"] button {
-  font-family: var(--font-data);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border: 1px solid var(--soft);
-  background: none;
-  padding: 2px 6px;
-}
-html[data-btn="mono"] button:hover { border-color: var(--ink); background: none; }
-html[data-btn="mono"] button.on { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-
-/* shadow — flat box with a hard offset shadow, no blur. */
-html[data-btn="shadow"] button {
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  box-shadow: 2px 2px 0 0 var(--ink);
-  margin: 0 4px 4px 0;
-}
-html[data-btn="shadow"] button:active {
-  box-shadow: 0 0 0 0 var(--ink);
-  transform: translate(2px, 2px);
-}
-html[data-btn="shadow"] button.on { box-shadow: 2px 2px 0 0 var(--link); }
-
-/* ---- /preview: typefaces ----------------------------------------------- */
-/* "narrow" runs one condensed grotesque for everything — Arial Narrow at
-   16/20 — and "unified" goes the whole way, dropping the separate technical
-   face. The rest are here for contrast. All system stacks: no webfont means
-   no flash of unstyled text and nothing extra to download. */
-html[data-font="narrow"] {
-  --font-body: "Arial Narrow", "Helvetica Neue Condensed", "Liberation Sans Narrow", Arial, sans-serif;
-  --lh-body: 1.25;
-}
-/* One family for the whole page, technical register included. */
-html[data-font="unified"] {
-  --font-body: "Arial Narrow", "Helvetica Neue Condensed", "Liberation Sans Narrow", Arial, sans-serif;
-  --font-data: "Arial Narrow", "Helvetica Neue Condensed", Arial, sans-serif;
-  --lh-body: 1.25;
-}
-html[data-font="helvetica"] {
-  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --lh-body: 1.3;
-}
-html[data-font="system"] {
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --lh-body: 1.35;
-}
-html[data-font="times"] {
-  --font-body: "Times New Roman", Times, serif;
-  --lh-body: 1.35;
-}
-html[data-font="georgia"] {
-  --font-body: Georgia, "Times New Roman", serif;
-  --lh-body: 1.4;
-}
-html[data-font="verdana"] {
-  --font-body: Verdana, Geneva, sans-serif;
-  --lh-body: 1.35;
-}
-/* Everything in the technical face — the whole site as one terminal. */
-html[data-font="courier"] {
-  --font-body: "Courier New", Courier, monospace;
-  --font-data: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --lh-body: 1.35;
-}
-
-/* ---- project page body media ------------------------------------------ */
-/* Sized to its own proportions inside a cap. The old full-bleed box with a
-   forced ratio cropped anything that did not match and, on a phone, scaled a
-   640px source across the whole screen, which is what read as low quality.
-   max-height keeps a single image or clip from owning the viewport. */
-.blockmedia {
-  margin: 1.2em 0 1.6em;
-  padding: 0;
-  line-height: 0;
-}
-.blockmedia img,
-.blockmedia video {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 68vh;
-  background: var(--bg);
-}
-.blockmedia figcaption {
-  line-height: 1.35;
   font-size: 11px;
   color: var(--soft);
-  margin-top: 4px;
 }
-
-/* Galleries, same rule on small screens. Stretching to width:100% there was
-   the single worst offender: it upscaled every thumbnail to the full width of
-   the phone. Natural width, bounded, is sharper and calmer. */
-@media (max-width: 700px) {
-  .gallery-item img,
-  .gallery-item video,
-  .gallery-item .yt {
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 62vh;
-  }
-  .gallery-item .yt {
-    width: 100%; /* an iframe has no intrinsic size to fall back on */
-    height: auto;
-  }
+.editable-on {
+  outline: 1px dashed var(--link);
+  outline-offset: 3px;
+  cursor: text;
+  white-space: pre-line;
 }
-
-/* ---- /preview: the secondary face ------------------------------------- */
-/* --font-data is the technical register: the "now" mark, the corner readout,
-   captions, the foot line and the CV sheet. Everything already reads it, so
-   these only redefine the variable. System stacks throughout, so there is
-   nothing to download and no flash of unstyled text. */
-html[data-dataface="courier"] {
-  --font-data: "Courier New", Courier, monospace;
-}
-html[data-dataface="mono"] {
-  --font-data: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-}
-html[data-dataface="menlo"] {
-  --font-data: Menlo, Consolas, "DejaVu Sans Mono", monospace;
-}
-html[data-dataface="andale"] {
-  --font-data: "Andale Mono", "Courier New", monospace;
-}
-html[data-dataface="lucida"] {
-  --font-data: "Lucida Console", "Lucida Sans Typewriter", monospace;
-}
-/* Condensed sans rather than a typewriter: still clearly a second voice, but
-   it sits closer to the body type. */
-html[data-dataface="narrow"] {
-  --font-data: "Arial Narrow", "Helvetica Neue Condensed", Arial, sans-serif;
-}
-/* A serif for the technical bits, which reads as editorial rather than data. */
-html[data-dataface="georgia"] {
-  --font-data: Georgia, "Times New Roman", serif;
-}
-/* No second face at all: one family for everything. */
-html[data-dataface="unified"] {
-  --font-data: var(--font-body);
+.editable-on:focus {
+  outline: 2px solid var(--link);
 }
 
 /* ---------------------------------------------------------------------------
-   WIDER INDEX (desktop): a wider reading column and bigger strips that run
-   most of the way across, so the work fills the page instead of a narrow
-   column beside empty space. Phones keep their own one-image layout above.
+   Phones. The figure becomes a list under one held picture; the map becomes
+   the figure without its stack.
    ------------------------------------------------------------------------ */
-@media (min-width: 901px) {
-  .leftcol { max-width: 76ch; }
-  .preview-zone { left: calc(76ch + 4vw); }
-  .image-row { width: 90vw; max-width: 90vw; max-height: 172px; }
-  .image-module img,
-  .image-module video.vid,
-  .image-module .yt { height: 172px; }
-  .image-row.size-m { max-height: 260px; }
-  .image-row.size-m img,
-  .image-row.size-m .image-module video.vid,
-  .image-row.size-m .image-module .yt { height: 260px; }
-  .image-row.size-l { max-height: 400px; }
-  .image-row.size-l img,
-  .image-row.size-l .image-module video.vid,
-  .image-row.size-l .image-module .yt { height: 400px; }
-}
+@media (max-width: 899px) {
+  .topnav, .page-frame, .foot-nav { padding-left: 14px; padding-right: 14px; }
+  .topnav { height: auto; line-height: 1.5; padding-top: 10px; padding-bottom: 9px; }
+  .topnav::after, .topnav .out { display: none; }
+  .topnav > * { position: static; display: block; white-space: normal; }
+  .topnav .name { font-size: 17px; }
+  .topnav .go > * { margin-right: 18px; font-size: 16px; }
+  .topnav .is { line-height: 1.3; margin-top: 2px; color: var(--soft); }
+  .foot-nav { padding-top: 12px; margin-top: 40px; font-size: 16px; line-height: 28px; }
+  .foot-nav::before { left: 14px; right: 14px; }
+  .page-frame { padding-top: 14px; }
 
-/* Visible name at the top of the index. */
-.namemark { margin: 0 0 0.8em; }
-.namemark-handle {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--soft);
-}
+  .top { display: block; position: sticky; top: 0; z-index: 3; background: var(--bg); padding-top: 4px; border-bottom: 1px solid; }
+  .top .stack { position: relative; }
+  .cap { margin: 7px 0 0; height: 62px; min-height: 62px; overflow: hidden; line-height: 20px; max-width: none; }
+  .cap a, .cap span, .cap br { display: none; }
+  .jump { display: flex; justify-content: space-between; padding: 6px 0 8px; font-size: 15px; color: var(--soft); }
+  .jump button { padding: 5px 0; font-style: italic; }
+  .jump .on { color: var(--ink); }
+  .list { display: block; }
+  .list i { display: block; padding: 20px 0 5px; font-size: 14px; color: var(--soft); }
+  .row { display: block; padding: 9px 0 10px; border-top: 1px solid var(--hair); text-decoration: none; }
+  .row b { display: block; font-weight: normal; font-size: 18px; line-height: 23px; text-decoration: underline; text-decoration-thickness: 1px; }
+  .row span { display: block; font-size: 14px; line-height: 18px; color: var(--soft); }
+  .row.on b { color: var(--ink); }
+  .iv-index .fig, .wall { display: none; }
+  .iv-map .jump, .plan { display: none; }
+  .iv-map .cap { display: block; }
+  .iv-map .fig { display: block; margin: 16px 0 40px; font-size: 12.5px; }
+  .fig .h { font-size: 11.5px; }
+  .fig .k, .fig .p { padding: 2px 0; }
 
-/* Works already under selected works: kept in their section on wide
-   screens, dropped on phones where the repeat costs whole screens. */
-.sec-item { display: contents; }
-@media (max-width: 700px) {
-  .dup-sel { display: none; }
-  .sec-item .image-row { display: none; }
-}
-
-/* "↑ top" exists only for phones. */
-.to-top { display: none; }
-@media (max-width: 700px) {
-  .to-top { display: inline-block; }
-}
-
-/* Previous / index / next under a project page. */
-.pn {
-  display: flex;
-  justify-content: space-between;
-  gap: 1em;
-  flex-wrap: wrap;
-  margin-top: 2.4em;
-}
-
-
-/* Selected works: the work's own links beside the write-up, and a date /
-   place line under the pictures. */
-.entry-actions {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--soft);
-  margin: 0.25em 0 0.5em;
-}
-.entry-actions a,
-.entry-actions a:visited { color: inherit; text-decoration: underline; }
-.row-caption {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--soft);
-  text-transform: uppercase;
-  margin: 0.35em 0 1.8em;
-}
-
-/* Gig log: date / what / kind columns, grouped by year. */
-.log-year { margin-top: 1.6em; }
-.log-list { list-style: none; padding: 0; margin: 0.4em 0 0; }
-.log-list li {
-  display: grid;
-  grid-template-columns: 5.5em 1fr auto;
-  gap: 0.8em;
-  padding: 0.15em 0;
-  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 18%, transparent);
-}
-.log-date, .log-kind {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--soft);
-  padding-top: 0.2em;
-}
-.log-where { color: var(--soft); }
-@media (max-width: 560px) {
-  .log-list li { grid-template-columns: 4.5em 1fr; }
+  .project { display: block; }
+  .media { margin-top: 26px; }
+  .gallery-item { flex-basis: 100%; max-width: 100%; }
+  .more-work { margin-top: 44px; }
+  .more-work .cell { grid-column: 1 / -1; }
+  .work-rows li { grid-template-columns: 3em 1fr; font-size: 17px; }
+  .work-rows .sum { grid-column: 2; }
+  .visual-field { column-count: 2; column-gap: 12px; }
   .log-kind { display: none; }
+}
+@media (max-width: 899px) and (max-height: 520px) {
+  .cap { display: none !important; }
+  .jump { padding: 2px 0; }
+}
+@media (max-width: 374px) {
+  .iv-map .fig { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

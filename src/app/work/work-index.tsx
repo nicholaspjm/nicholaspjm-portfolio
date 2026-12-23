@@ -4,7 +4,6 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { NavButton } from "@/components/ui/nav-button";
-import { Editable } from "@/components/ui/editable";
 import { editableText } from "@/content/editable-text";
 import { inTheWorks } from "@/content/in-the-works";
 
@@ -98,22 +97,20 @@ const SECTIONS: { id: string; label: string; section: string }[] = [
  *  is present in the prerendered HTML instead of popping in after hydration. */
 function Rows({ items }: { items: WorkItem[] }) {
   return (
-    <ul>
+    <ul className="work-rows">
       {items.map((p) => (
         <li key={p.slug}>
-          {p.year && <em>{p.year}. </em>}
+          <span className="yr">{p.year}</span>
           {p.unlinked ? (
-            <span className="ptitle unlinked">
-              {editableText[`work.${p.slug}.title`] ?? p.title}
-            </span>
+            <span>{editableText[`work.${p.slug}.title`] ?? p.title}</span>
           ) : (
-            <Link className="ptitle" href={`/work/${p.slug}`}>
+            <Link href={`/work/${p.slug}/`} prefetch={false}>
               {editableText[`work.${p.slug}.title`] ?? p.title}
             </Link>
           )}
-          {". "}
-          {editableText[`work.${p.slug}.summary`] ?? p.summary}{" "}
-          <span className="foot">({p.categories.join(" / ")})</span>
+          <span className="sum">
+            {editableText[`work.${p.slug}.summary`] ?? p.summary}
+          </span>
         </li>
       ))}
     </ul>
@@ -184,11 +181,7 @@ export function WorkIndex({ projects }: { projects: WorkItem[] }) {
   return (
     <>
 
-      <h1 className="labelrow">
-        <Editable id="label.indexOfWork" as="span" className="extra">
-          index of work
-        </Editable>
-      </h1>
+      <h1>All work</h1>
 
       <p>
         <NavButton href="/work">all</NavButton>
@@ -202,7 +195,7 @@ export function WorkIndex({ projects }: { projects: WorkItem[] }) {
         ))}
       </p>
 
-      <p className="foot" style={{ color: "var(--soft)" }}>
+      <p className="foot">
         Still being written up: {inTheWorks.map((w) => w.title).join(", ")}.
       </p>
 

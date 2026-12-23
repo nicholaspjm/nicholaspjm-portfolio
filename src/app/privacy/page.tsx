@@ -17,20 +17,16 @@ const updated = "22 December 2026";
 export default function PrivacyPage() {
   return (
     <>
-      <h1 className="labelrow" style={{ marginTop: "0.6em" }}>
-        <span className="extra">privacy</span>
-      </h1>
+      <h1>Privacy</h1>
 
       <div style={{ maxWidth: "64ch" }}>
-        <p style={{ marginTop: "0.6em" }}>
+        <p>
           This is the personal portfolio of Nicholas Marriott. It has no
           accounts, no forms, no advertising and no tracking scripts, and it
           sets no cookies of its own.
         </p>
 
-        <h2 className="labelrow tight">
-          <span className="extra">visits</span>
-        </h2>
+        <h2>Visits</h2>
         <p>
           The site is served by Cloudflare. Like any web host, Cloudflare
           handles basic request details (IP address, browser, page requested)
@@ -39,11 +35,9 @@ export default function PrivacyPage() {
           identify individual visitors.
         </p>
 
-        <h2 className="labelrow tight">
-          <span className="extra">your browser</span>
-        </h2>
+        <h2>Your browser</h2>
         <p>
-          If you switch to dark mode or change the colour scheme, that choice
+          If you switch to dark mode, that choice
           is saved in your browser&rsquo;s local storage so it sticks next
           time. It never leaves your device.
         </p>
@@ -53,9 +47,7 @@ export default function PrivacyPage() {
           once you press play.
         </p>
 
-        <h2 className="labelrow tight">
-          <span className="extra">search console reporting</span>
-        </h2>
+        <h2>Search console reporting</h2>
         <p>
           I use a private tool, run only on my own computer, that signs in to
           my Google account with read-only access to Google Search Console. It
@@ -74,9 +66,7 @@ export default function PrivacyPage() {
           any time from the Google account&rsquo;s security settings.
         </p>
 
-        <h2 className="labelrow tight">
-          <span className="extra">contact</span>
-        </h2>
+        <h2>Contact</h2>
         <p>
           Questions about any of this:{" "}
           <a href={`mailto:${site.email}`}>{site.email}</a>. More about me on
