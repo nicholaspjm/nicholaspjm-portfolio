@@ -8,7 +8,7 @@ export function Figure({ data, children }: { data: FigureData; children: ReactNo
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => (root.current ? mount(root.current, data) : undefined), [data]);
   return (
-    <div ref={root} className={`iv iv-${data.mode}`}>
+    <div ref={root} className="iv">
       {children}
     </div>
   );

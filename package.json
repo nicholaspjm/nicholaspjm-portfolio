@@ -12,6 +12,7 @@
     "scan-images": "node scripts/scan-images.mjs",
     "og-images": "node scripts/make-og-images.mjs",
     "og-default": "node scripts/make-og-default.mjs",
+    "frames": "node scripts/make-frames.mjs",
     "convert-videos": "node scripts/convert-videos.mjs",
     "new-project": "node scripts/new-project.mjs",
     "studio": "node scripts/studio-server.mjs",

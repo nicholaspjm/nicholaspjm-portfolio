@@ -26,25 +26,21 @@ const labels: Record<string, string> = {
 };
 
 const names = `
-d touring tour visuals
-d festival festival visuals
-d concert concert visuals
-d lighting lighting design
+d touring tour and festival visuals
 d liveperf live performance
+d lighting stage lighting
 d musicvideo music videos
 d vfx visual effects
-d album album artwork
-d installation installation
+d installation installations
 d interactive interactive art
 d generative generative art
 d projection projection mapping
 d appdev app development
 d webdev web development
-d teaching teaching and talks
+d teaching workshops and talks
 k touchdesigner touchdesigner
 k glsl glsl
-k splat gaussian splats
-k scan 3d scans
+k scan 3d scans and splats
 k audio audio-reactive
 k livecode live coding
 k biomimicry biomimicry
@@ -59,30 +55,30 @@ r lyrical lyrical lemonade
 
 const joins = `
 a7x>touring a7x>rockinrio
-xx>touring xx>festival xx>coachella xx>audio
+xx>touring xx>coachella xx>audio
 murph>touring
-ravyn>festival
-nu>concert nu>rising
-meredith>concert meredith>festival
+ravyn>touring
 nabii>touring
 threadtour>touring
+nu>liveperf nu>rising
+meredith>touring meredith>liveperf
 ryozenji>liveperf ryozenji>projection
-topia>festival topia>projection
-syserror>concert
+topia>touring topia>projection
+syserror>liveperf
 gum>teaching gum>biomimicry
-a326>festival a326>liveperf
-ftc26>festival ftc26>lighting ftc26>glsl
-ftc25>festival ftc25>lighting ftc25>glsl
-thread>concert thread>glsl thread>audio
-handclap>concert
+a326>touring a326>liveperf
+ftc26>touring ftc26>lighting ftc26>glsl
+ftc25>touring ftc25>lighting ftc25>glsl
+thread>liveperf thread>audio
+handclap>liveperf
 live>livecode live>liveperf live>glsl
 cat>livecode cat>liveperf
 pitchffg>livecode pitchffg>liveperf
 nin>grammy nin>rollingstone nin>musicvideo nin>glsl nin>scan
 odetari>musicvideo odetari>vfx
-smoke>lyrical smoke>musicvideo smoke>vfx smoke>splat smoke>scan
-nike>vfx nike>splat nike>scan
-cheahdx>album
+smoke>lyrical smoke>musicvideo smoke>vfx smoke>scan
+nike>vfx nike>scan
+cheahdx>generative
 chadstone>installation chadstone>interactive
 hybrid>installation hybrid>audio
 mach1>installation mach1>biomimicry
@@ -101,10 +97,10 @@ ${words.find((w) => w.id === "touchdesigner")!.works.filter((id) => labels[id]).
 
 /** Names here that are also words on the front page, so one held there is held here. */
 const same: Record<string, string> = {
-  touring: "tour-visuals", festival: "festival-stage-visuals", concert: "concert-and-club-visuals", lighting: "lighting-design", liveperf: "audiovisual-performance",
-  musicvideo: "music-video-visuals", vfx: "visual-effects-vfx", album: "album-artwork", installation: "installation-design", interactive: "interactive-art", generative: "generative-art",
-  projection: "projection-mapping", appdev: "app-development", webdev: "web-development", teaching: "teaching-and-talks", touchdesigner: "touchdesigner", glsl: "glsl-shaders", splat: "gaussian-splatting",
-  scan: "3d-scanning", audio: "audio-reactive-visuals", livecode: "live-coding", biomimicry: "biological-simulation",
+  touring: "tour-and-festival-visuals", liveperf: "live-visuals-and-performance", lighting: "stage-lighting-design",
+  musicvideo: "music-videos", vfx: "visual-effects-vfx", installation: "installations", interactive: "interactive-art", generative: "generative-art",
+  projection: "projection-mapping", appdev: "app-development", webdev: "web-development", teaching: "workshops-and-talks", touchdesigner: "touchdesigner", glsl: "glsl-shaders",
+  scan: "3d-scans-and-splats", audio: "audio-reactive-visuals", livecode: "live-coding", biomimicry: "biological-simulation",
 };
 
 const lines = names.trim().split("\n").map((l) => l.match(/^(\w) (\w+) (.+)$/)!);
