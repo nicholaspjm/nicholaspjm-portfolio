@@ -7,7 +7,7 @@ export const project: Project = {
   section: "installation",
   year: "2026",
   date: "November 2026, Lardner Park, Victoria",
-  credits: ["Client: A3 Festival", "LED wall and six LED towers"],
+  credits: ["Client: A3 Festival", "In collaboration with Joli Boardman and Studio John Fish", "LED wall and six LED towers"],
   weight: 0.75,
   summary:
     "Live visuals for an LED wall and six LED towers at A3 Festival 2026, Lardner Park, Victoria.",
@@ -27,8 +27,8 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals for an LED wall and six LED towers at A3 Festival 2026, Lardner Park, Victoria.",
-        "I built the visuals in TouchDesigner and mapped them across the wall and towers as one canvas, so a single image could run the full width of the stage and out into the crowd. They were played live from the desk across the weekend.",
+        "Live visuals for an LED wall and six LED towers at A3 Festival 2026, Lardner Park, Victoria, made in collaboration with Joli Boardman and Studio John Fish.",
+        "The visuals were built in TouchDesigner and mapped across the wall and towers as one canvas, so a single image could run the full width of the stage and out into the crowd. They were played live from the desk across the weekend.",
       ],
     },
   ],

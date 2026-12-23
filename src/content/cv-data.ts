@@ -35,8 +35,8 @@ export const performances: CVEntry[] = [
   },
   {
     "year": "2026",
-    "title": "Ryozenji temple, Tokyo",
-    "detail": "Live visual performance. Tokyo, 15 November."
+    "title": "Ryozenji temple, Shizuoka",
+    "detail": "Live visual performance. Shizuoka, Japan, 15 November."
   },
   {
     "year": "2026",
