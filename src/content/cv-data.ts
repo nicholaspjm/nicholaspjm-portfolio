@@ -23,8 +23,15 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "tour",
     "year": "2026",
+    "title": "Phantasy Break, Tokyo",
+    "detail": "Live visuals.",
+    "place": "Forest Limit, Tokyo, Japan, 13 November"
+  },
+  {
+    "section": "tour",
+    "year": "2026",
     "title": "Thread, Asia tour",
-    "detail": "Visual design for the club night's dates in Asia.",
+    "detail": "Visual and lighting design for the club night's dates in Asia.",
     "place": "Chengdu, China, October",
     "link": {
       "href": "/work/thread-asia-tour/",
@@ -35,7 +42,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Nabii, Asia tour",
-    "detail": "Visual design for a timecoded, 14-song show.",
+    "detail": "Visual design and tour visuals for a timecoded, 14-song show.",
     "place": "From Naarm / Melbourne, 10 September, to Tokyo",
     "link": {
       "href": "/work/nabii-asia-tour/",
@@ -46,7 +53,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Avenged Sevenfold, world tour",
-    "detail": "Visuals for “See You Later”.",
+    "detail": "Tour visuals, for the production company See You Later.",
     "place": "World tour, including Rock in Rio, 5 September",
     "link": {
       "href": "/work/avenged-sevenfold-world-tour/",
@@ -101,8 +108,8 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Hand Clap, album launch",
-    "detail": "Live visuals.",
-    "place": "Naarm / Melbourne",
+    "detail": "Live visuals for the launch of the album “Upon Reflection”.",
+    "place": "Nicholas Building, Naarm / Melbourne, 22 May",
     "link": {
       "href": "/work/handclap-album-launch/",
       "label": "project"
@@ -134,6 +141,7 @@ export const cvEntries: CVEntry[] = [
     "year": "2026",
     "title": "Nike, Air Liquid Max",
     "detail": "Visual effects and visual design for the launch commercial, built from 3D scans (Gaussian splats).",
+    "place": "Launched March",
     "link": {
       "href": "/work/nike-air-liquid-max/",
       "label": "project"
@@ -228,6 +236,13 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "installation",
     "year": "2024",
+    "title": "Platform Presents, fifth birthday",
+    "detail": "Interactive portal installation, and projection-mapped visuals performed live.",
+    "place": "Abbotsford Convent and QQQ, Naarm / Melbourne, 9 November"
+  },
+  {
+    "section": "installation",
+    "year": "2024",
     "title": "Autumn Contemplations",
     "detail": "Personal series of real-time studies in an autumn palette.",
     "link": {
@@ -261,7 +276,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "SYS_ERROR",
-    "detail": "Visuals for an audiovisual club night by Platform Presents.",
+    "detail": "Led the visual and spatial design of an audiovisual club night by Platform Presents, with Jessica Dang on set and lighting.",
     "place": "The Industrique, Naarm / Melbourne, 17 July",
     "link": {
       "href": "/work/system-error/",
@@ -289,13 +304,6 @@ export const cvEntries: CVEntry[] = [
       "href": "/work/pitch-2026/",
       "label": "project"
     }
-  },
-  {
-    "section": "performance",
-    "year": "2026",
-    "title": "Luminous Festival",
-    "detail": "Presented a commissioned work.",
-    "place": "March"
   },
   {
     "section": "performance",
@@ -378,7 +386,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2024",
     "title": "Atmos",
-    "detail": "Visuals mapped onto the inside of a dome and performed live.",
+    "detail": "Visuals mapped onto the inside of a dome and performed live, with Steph Judd.",
     "place": "Norla Dome, Naarm / Melbourne, October",
     "link": {
       "href": "/work/atmos-norla-dome/",
@@ -508,7 +516,7 @@ export const cvEntries: CVEntry[] = [
   },
   {
     "section": "software",
-    "year": "",
+    "year": "2026",
     "title": "wiki visualiser",
     "detail": "Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",
     "link": {
@@ -521,14 +529,14 @@ export const cvEntries: CVEntry[] = [
     "year": "ongoing",
     "title": "Touch Collective, co-founder",
     "detail": "TouchDesigner workshops, artist talks and live visual events.",
-    "place": "Naarm / Melbourne and online"
+    "place": "Naarm / Melbourne and online, since 2025"
   },
   {
     "section": "teaching",
     "year": "ongoing",
     "title": "YouTube, @nicholaspjm",
     "detail": "TouchDesigner tutorials and creative coding education.",
-    "place": "Online",
+    "place": "Online, since 2024",
     "link": {
       "href": "https://youtube.com/@nicholaspjm",
       "label": "@nicholaspjm"
@@ -561,7 +569,7 @@ export const cvEntries: CVEntry[] = [
     "year": "2026",
     "title": "TouchDesigner workshop for Asian Heritage Week",
     "detail": "With Platform Presents.",
-    "place": "23 May"
+    "place": "Naarm / Melbourne, 23 May"
   },
   {
     "section": "teaching",
@@ -574,15 +582,30 @@ export const cvEntries: CVEntry[] = [
     "section": "teaching",
     "year": "2025",
     "title": "Talk, Creative Technology Melbourne",
-    "detail": "Invited talk on real-time visual systems.",
+    "detail": "Artist talk, introducing the artist's own practice.",
     "place": "Naarm / Melbourne"
   },
   {
     "section": "teaching",
     "year": "2025",
     "title": "Workshop, Melbourne Fringe Festival",
-    "detail": "Hands-on introduction to real-time visuals in TouchDesigner.",
-    "place": "Naarm / Melbourne"
+    "detail": "Introductory TouchDesigner workshop, taught with Minnie Park as Touch Collective.",
+    "place": "Science Gallery Melbourne, 3 October",
+    "link": {
+      "href": "https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between",
+      "label": "article"
+    }
+  },
+  {
+    "section": "teaching",
+    "year": "2025",
+    "title": "Touch Collective workshops",
+    "detail": "Three TouchDesigner workshops for beginners, one of them with Platform Presents.",
+    "place": "City Library, 8 June; online, 29 June; No Vacancy Gallery, 15 November",
+    "link": {
+      "href": "https://derivative.ca/workshop/touchcollective-workshop-1-learn-build-your-first-audio-reactive-visual/72058",
+      "label": "listing"
+    }
   },
   {
     "section": "award",
@@ -639,7 +662,7 @@ export const cvEntries: CVEntry[] = [
     "section": "education",
     "year": "2018",
     "title": "Sophia University (上智大学)",
-    "detail": "Study abroad.",
+    "detail": "Exchange semester, on a JASSO scholarship.",
     "place": "Tokyo, Japan"
   }
 ];
