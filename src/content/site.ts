@@ -46,7 +46,6 @@ export const site: SiteInfo = {
     "Australia",
   ],
   // Measures how visits go, and switches the privacy page to the wording that
-  // says so. Leave it off until measure/worker.ts is running at /_m/.
-  // `NEXT_PUBLIC_MEASURE=1 npm run build` turns it on for a local test only.
-  measure: process.env.NEXT_PUBLIC_MEASURE === "1",
+  // says so. False turns both off. See measure/README.md.
+  measure: true,
 };

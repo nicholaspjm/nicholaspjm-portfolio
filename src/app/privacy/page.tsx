@@ -33,8 +33,10 @@ function Measured() {
         works were on screen and for how long, what was pointed at or pressed,
         whether my contact details were copied, how far the page was scrolled,
         which site you came from, and whether anything was slow or broken. It
-        also notes your country, whether you&rsquo;re on a phone or a computer,
-        the size of the window, and whether dark mode or reduced motion is on.
+        also notes your country, whether you&rsquo;re on a phone, a tablet or a
+        computer, the size of the window, and whether dark mode or reduced
+        motion is on. If you came from an app such as Instagram, it notes which
+        app.
       </p>
       <p>
         It does not record your name, email address, IP address, anything you

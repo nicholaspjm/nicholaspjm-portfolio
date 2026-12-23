@@ -25,7 +25,7 @@ as Instagram have a browser of their own, so open it there too.
 ## Try it here
 
 ```sh
-NEXT_PUBLIC_MEASURE=1 npm run build
+npm run build
 npx wrangler d1 execute portfolio-visits --local --config measure/wrangler.local.jsonc --file measure/schema.sql
 npx wrangler dev --config measure/wrangler.local.jsonc --port 3011
 ```
@@ -45,7 +45,7 @@ Each is `[seconds since the visit began, code, ...]`.
 | `opn` | work, seconds | its strip was open, or on a phone it was the row being read |
 | `hld` | word or map name, 1 by hand or 0 on arrival | held; empty when let go |
 | `clk` | thing, 1 or 0 if it does nothing, x ‰, y px, `m`ouse `t`ouch `k`eyboard | pressed |
-| `rag` `stk` `ctx` `pul` | thing | pressed again and again; pressed but nothing opened in 2 s; right-clicked; map name pulled |
+| `rag` `stk` `ctx` `pul` | thing | pressed again and again; pressed but nothing opened in 2 s; right-clicked; map dragged along |
 | `cpy` | `email`, `phone`, `other` | copied; never the text |
 | `scr` | y px, page height | a scroll came to rest |
 | `ply` `yt` | thing | a clip or YouTube video was started |
@@ -54,5 +54,5 @@ Each is `[seconds since the visit began, code, ...]`.
 | `err` `bad` | message and place; picture | something broke |
 | `hid` `vis` `kbd` `pin` `rsz` | | tab hidden, shown; Tab key used; pinch zoom; turned or resized |
 
-Things are named from the site's own ids and addresses: `w:xx@stack` a work and where it was, `k:tour-visuals@words` a
-word, `n:coachella` a map name, `a:/info/@head` a link, `i:2` a picture, `bare:…` something that isn't pressable.
+Things are named from the site's own ids and addresses: `w:xx@stack` a work and where it was, `k:installations@words` a
+word, `n:coachella` a map name, `row:the-xx` a name in the list beside the map, `a:/info/@head` a link, `i:2` a picture, `bare:…` something that isn't pressable.

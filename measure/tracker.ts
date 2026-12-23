@@ -57,7 +57,7 @@
 
   /* ---------- what is this? ---------- */
   const slug = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
-  const ZONES: [string, string][] = [[".topnav", "head"], [".foot-nav", "foot"], [".about-this", "panel"], [".cap", "cap"], [".more-work", "more"], [".pn", "more"], [".wall", "wall"], [".list", "list"], ["[data-stack]", "stack"], ["[data-tools],.tool-rows", "tools"], [".col-works", "names"], [".fig", "words"], [".filed", "filed"], [".links", "links"], [".cv-sheet,.cv-head", "cv"], [".info", "info"], [".media", "media"], [".prose", "text"]];
+  const ZONES: [string, string][] = [[".topnav", "head"], [".foot-nav", "foot"], [".about-this", "panel"], [".cap", "cap"], [".more-work", "more"], [".pn", "more"], [".wall", "wall"], [".list", "list"], ["[data-stack]", "stack"], [".web-map", "map"], [".tool-rows", "tools"], [".col-works", "names"], [".fig", "words"], [".filed", "filed"], [".links", "links"], [".cv-sheet,.cv-head", "cv"], [".info", "info"], [".media", "media"], [".prose", "text"]];
   const zone = (e: Element) => ZONES.find(([s]) => e.closest(s))?.[1] ?? "page";
   const target = (a: HTMLAnchorElement) => /^(mailto|tel):/.exec(a.href)?.[1] ?? (a.origin === location.origin ? a.pathname + a.hash : a.host.replace(/^www\./, "") + a.pathname).slice(0, 80);
   const place = (e: Element, s: string) => [...d.querySelectorAll(s)].indexOf(e);
@@ -67,6 +67,8 @@
     const up = (s: string) => t.closest<HTMLElement>(s);
     let e: HTMLElement | null;
     if ((e = up("svg .n"))) return "n:" + e.dataset.id;
+    if ((e = up("svg .pic"))) return `n:${e.dataset.id}@pic`;
+    if ((e = up(".web-list button"))) return "row:" + slug(e.textContent); // the list has names only
     if ((e = up("[data-jump]"))) return "jump:" + slug(e.dataset.jump);
     if ((e = up("[data-word]"))) return `k:${e.dataset.word}@wall`;
     if ((e = up("[data-id]"))) return `${e.tagName === "BUTTON" ? "k" : "w"}:${e.dataset.id}@${zone(e)}`;
@@ -78,6 +80,8 @@
       return n ? "panel:" + n.dataset.id : "panel";
     }
     if (up(".dark-toggle")) return "dark";
+    if (up("[data-more]")) return "b:more@cap";
+    if ((e = up(".zoom button"))) return `b:${slug(e.textContent)}@map`;
     if (up(".lightbox")) return "lightbox";
     if ((e = up(".gallery-item"))) return "i:" + place(e, ".gallery-item");
     if ((e = up(".blockmedia"))) return "m:" + place(e, ".blockmedia");
@@ -99,7 +103,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {
@@ -119,7 +123,7 @@
     d.querySelectorAll(LOOK).forEach((e) => {
       if (label.has(e)) return;
       let k = name(e);
-      if (e.matches(".foot-nav")) k = "foot"; else if (e.matches(".credits,.filed,.links")) k = slug(e.className);
+      if (e.matches(".foot-nav")) k = "foot"; else if (e.matches(".web-list")) k = "maplist"; else if (e.matches(".credits,.filed,.links")) k = slug(e.className);
       else if (e.matches(".prose p")) k += "/" + (e.textContent ?? "").trim().split(/\s+/).length; // how many words there were to read
       else if (e.matches(".cv-sheet")) k = "cv"; else if (e.matches(".info section")) k = "h:" + slug(e.querySelector("h2")?.textContent);
       else if (e.matches(".wall h2")) k = `h:${slug(e.textContent)}@wall`;
@@ -161,7 +165,8 @@
   }
   function tally() {
     rest(); shut(); settle();
-    if (heat.size) { put("ht", Math.round(innerWidth / 10) * 10, ...[...heat].flat()); heat = new Map(); }
+    const cells = [...heat].flat(); heat = new Map();
+    for (let i = 0; i < cells.length; i += 800) put("ht", Math.round(innerWidth / 10) * 10, ...cells.slice(i, i + 800));
     if (busyFor) put("end", clean(path), one(busyFor), Math.round(Math.min(1, deep) * 100), turns); busyFor = 0;
   }
 
@@ -192,7 +197,7 @@
   const mouse = (e: PointerEvent) => { alive(); if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; moved = last; } };
 
   on(d, "pointermove", (e: PointerEvent) => { mouse(e); if (next) { over = next; next = ""; overAt = last; } });
-  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === (over || next)) return; rest(); if (!/^(bare|stack$|map$)|@stack$/.test(k)) next = k; });
+  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === (over || next)) return; rest(); if (!/^(bare|stack$|map$)|@(stack|map)$/.test(k)) next = k; });
   on(d.documentElement, "pointerleave", (e: PointerEvent) => { if (e.target === d.documentElement) { rest(); mx = -1; } });
   on(w, "scroll", () => {
     alive(); const y = scrollY, way = Math.sign(y - peak);
@@ -205,8 +210,8 @@
   let down: { el: Element; x: number; y: number; t: number; pull: boolean; panel: boolean } | null = null;
   on(d, "pointerdown", (e: PointerEvent) => { mouse(e); down = { el: e.target as Element, x: e.clientX, y: e.clientY, t: last, pull: false, panel: !!d.querySelector(".about-this") }; });
   on(d, "pointerup", (e: PointerEvent) => {
-    const n = down?.el.closest?.("svg .n"); if (!n || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 8) return;
-    down.pull = true; put("pul", name(n));
+    if (!down?.el.closest?.(".web-map svg") || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 8) return;
+    down.pull = true; put("pul", "map"); // the map was dragged along
   });
 
   const PRESS = "a,button,[role=button],summary,input,select,label,video[controls],.zoomable,.lightbox,[data-stack]";
@@ -225,7 +230,7 @@
     const mine = row; setTimeout(() => { if (row === mine) row = null; });
     // three presses on one spot within a second or so
     burst = [...burst.filter((b) => last - b.t < 1200 && Math.hypot(b.x - e.clientX, b.y - e.clientY) < 40), { t: last, x: e.clientX, y: e.clientY }];
-    if (e.detail && burst.length >= 3 && !/^(dark|look|panel|b:|jump)/.test(k)) { put("rag", k); burst = []; }
+    if (e.detail && burst.length >= 3 && !/^(dark|look|panel|b:|jump|row)/.test(k)) { put("rag", k); burst = []; }
     // a link that was pressed but went nowhere
     const a = el.closest("a"); if (!a || a.origin !== location.origin || a.pathname === path || e.metaKey || e.ctrlKey || e.shiftKey || e.type === "auxclick") return;
     const was = path; setTimeout(() => { if (!d.hidden && location.pathname === was) put("stk", k); }, 2000);
@@ -236,7 +241,7 @@
   on(d, "copy", () => { const s = getSelection()?.toString() ?? ""; put("cpy", s.includes("@nicholaspjm") ? "email" : /480\s?748/.test(s) ? "phone" : "other"); });
   let keys = false;
   on(d, "keydown", (e: KeyboardEvent) => { alive(); if (e.key === "Tab" && !keys) { keys = true; put("kbd"); } });
-  on(d, "play", (e: Event) => { const v = e.target as HTMLVideoElement; if (!v.matches(".vid,[data-stack] *")) put("ply", name(v)); });
+  on(d, "play", (e: Event) => { const v = e.target as HTMLVideoElement; if (!v.autoplay && !v.matches(".vid,[data-stack] *")) put("ply", name(v)); });
   on(w, "blur", () => { setTimeout(() => { const f = d.activeElement; if (f?.tagName === "IFRAME") put("yt", name(f)); }); });
   w.visualViewport?.addEventListener("resize", () => { if (!zoomed && (w.visualViewport?.scale ?? 1) > 1.25) { zoomed = true; put("pin"); } });
   const wide = () => (innerWidth < 900 ? 0 : 1); let size = wide();
