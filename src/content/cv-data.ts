@@ -18,12 +18,20 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "Meredith Music Festival, with Nū",
-    "detail": "Live visuals for Nū. Meredith, Victoria, December."
+    "detail": "Live visuals for Nū. Meredith, Victoria, December.",
+    "link": {
+      "href": "/work/nu-meredith/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
     "title": "A3 Festival 2026",
-    "detail": "Visuals. November."
+    "detail": "Visuals. November.",
+    "link": {
+      "href": "/work/a3-festival-2026/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",
@@ -43,7 +51,7 @@ export const performances: CVEntry[] = [
   {
     "year": "2026",
     "title": "System Error, Platform",
-    "detail": "Visuals for SYS_ERROR. Platform, Naarm / Melbourne, 17 July."
+    "detail": "Visuals for SYS_ERROR. The Industrique, Naarm / Melbourne, 17 July."
   },
   {
     "year": "2026",
@@ -95,7 +103,7 @@ export const performances: CVEntry[] = [
   {
     "year": "2025",
     "title": "TESSELATE's TOPIA Festival, Main Stage",
-    "detail": "Visual design and live performance."
+    "detail": "Visual design and live performance. Abbotsford Convent, Naarm / Melbourne, September."
   }
 ];
 
@@ -143,7 +151,11 @@ export const teaching: CVEntry[] = [
   {
     "year": "2026",
     "title": "Talk, GUM",
-    "detail": "Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October."
+    "detail": "Talk on biological systems and biomimicry in TouchDesigner. Foshan, Guangdong, 7 October.",
+    "link": {
+      "href": "/work/crafting-new-worlds-with-biomimicry/",
+      "label": "project"
+    }
   },
   {
     "year": "2026",

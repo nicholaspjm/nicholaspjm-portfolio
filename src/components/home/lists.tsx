@@ -145,7 +145,7 @@ export function InTheWorksTeaser() {
         <Editable id="inTheWorks.teaser.asia">Asia tours</Editable>
       </strong>
       <Editable id="inTheWorks.teaser.rest">
-        , the 2026 A3 and Meredith festivals, and more.
+        , System Error, and more.
       </Editable>{" "}
       <a href="#in-the-works">in the works ↓</a>
     </p>

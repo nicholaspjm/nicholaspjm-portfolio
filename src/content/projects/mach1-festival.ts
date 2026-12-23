@@ -5,7 +5,7 @@ export const project: Project = {
   title: "Mach1 Festival",
   section: "installation",
   year: "2026",
-  date: "2026",
+  date: "March 2026, Victoria",
   credits: ["Client: Mach1 Festival", "Tent installation and visual design"],
   weight: 0.7,
   summary:

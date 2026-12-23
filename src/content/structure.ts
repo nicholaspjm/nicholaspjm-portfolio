@@ -58,6 +58,12 @@ export const structure: {
       "title": "Smokedope2016 2016lyfe",
       "text": null
     },
+    "a3-festival-2026": {
+      "section": "installation",
+      "hidden": false,
+      "title": "A3 Festival 2026",
+      "text": null
+    },
     "atmos-norla-dome": {
       "section": "installation",
       "hidden": false,
@@ -94,6 +100,12 @@ export const structure: {
       "title": "Mach1 Festival",
       "text": null
     },
+    "nu-meredith": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Nu Meredith",
+      "text": null
+    },
     "nu-saul-williams": {
       "section": "installation",
       "hidden": false,
@@ -116,6 +128,12 @@ export const structure: {
       "section": "sketch",
       "hidden": false,
       "title": "Autumn Contemplations",
+      "text": null
+    },
+    "crafting-new-worlds-with-biomimicry": {
+      "section": "sketch",
+      "hidden": false,
+      "title": "Crafting New Worlds With Biomimicry",
       "text": null
     },
     "woven-touch": {

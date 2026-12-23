@@ -25,6 +25,9 @@ import { project as handclapAlbumLaunch } from "./handclap-album-launch";
 import { project as autumnContemplations } from "./autumn-contemplations";
 import { project as wovenTouch } from "./woven-touch";
 import { project as throughTheLookingGlassChadstone } from "./through-the-looking-glass-chadstone";
+import { project as a3Festival2026 } from "./a3-festival-2026";
+import { project as nuMeredith } from "./nu-meredith";
+import { project as craftingNewWorlds } from "./crafting-new-worlds-with-biomimicry";
 
 export const projects: Project[] = [
   theXxFestivalTour,
@@ -52,4 +55,7 @@ export const projects: Project[] = [
   autumnContemplations,
   wovenTouch,
   throughTheLookingGlassChadstone,
+  a3Festival2026,
+  nuMeredith,
+  craftingNewWorlds,
 ];

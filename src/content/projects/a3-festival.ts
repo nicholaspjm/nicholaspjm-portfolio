@@ -7,7 +7,7 @@ export const project: Project = {
   title: "A3 Festival 2025",
   section: "installation",
   year: "2025",
-  date: "2025",
+  date: "November 2025, Lardner Park, Victoria",
   credits: ["Client: A3 Festival", "Main-stage visual design and live performance"],
   weight: 0.75,
   summary:
@@ -20,7 +20,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Main-stage visual design and live performance at A3 Festival, 2025.",
+        "Main-stage visual design and live performance at A3 Festival 2025, Lardner Park, Victoria.",
       ],
     },
   ],

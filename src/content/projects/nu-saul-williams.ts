@@ -19,7 +19,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, part of RISING 2026, Naarm / Melbourne.",
+        "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, on 5 June 2026, part of RISING.",
       ],
     },
   ],
