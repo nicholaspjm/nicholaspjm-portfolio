@@ -86,28 +86,28 @@ interface EntryGroup { title?: string; kind: WordKind; words: Entry[] }
 const entries: EntryGroup[] = [
   // What someone would book, commission or come to see. No two should be ways of
   // saying the same thing, and a personal piece is filed by what it is.
-  { title: "Practice", kind: "kind", words: [
+  { title: "Visual design", kind: "kind", words: [
     { name: "Tour and festival visuals", works: "xx a7x murph nabii threadtour ravyn a3 a326 topia meredith ftc26 ftc25 pitch26" },
-    { name: "Live audiovisual performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
     { name: "Stage lighting design", works: "ftc26 ftc25 patchplot gobo" },
-  ] },
-  { kind: "kind", words: [
     { name: "Music videos and VFX", works: "nin odetari smoke nike" },
     { name: "Commercial and brand work", works: "nike chadstone" },
     { name: "Album artwork", works: "cheahdx" },
   ] },
-  { kind: "kind", words: [
+  { title: "Art and performance", kind: "kind", words: [
+    { name: "Live audiovisual performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
     { name: "Installations", works: "chadstone hybrid mach1 dream" },
     { name: "Interactive art", works: "forgotten chadstone dream woven" },
     { name: "Generative art", works: "organica autumn mach1 cheahdx" },
   ] },
-  { kind: "kind", words: [
+  { title: "Software", kind: "kind", words: [
     { name: "App development", works: "cuecue" },
     { name: "Web development", works: "dream patchplot gobo" },
     { name: "Software for artists", works: "woven gobo patchplot cuecue" },
+  ] },
+  { title: "Teaching", kind: "kind", words: [
     { name: "Workshops and talks", works: "gum touchco" },
   ] },
-  { title: "Tools and techniques", kind: "technique", words: [
+  { title: "Made with", kind: "technique", words: [
     { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
     { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven gum" },
     { name: "3D scans and splats", works: "nike smoke nin" },
@@ -128,7 +128,7 @@ const entries: EntryGroup[] = [
     { name: "TOPIA Festival, Melbourne", note: "main stage visuals, 2025", works: "topia" },
     { name: "Platform Presents, Melbourne", note: "group exhibition, 2025", works: "hybrid" },
   ] },
-  { title: "Press", kind: "place", words: [
+  { title: "Featured in", kind: "place", words: [
     { name: "It's Nice That", note: "on Abstracted Organica, 2026", works: "organica" },
     { name: "Rolling Stone Australia", note: "on the Nine Inch Nails video, 2025", works: "nin" },
     { name: "Lyrical Lemonade", note: "premiered the smokedope2016 video, 2025", works: "smoke" },
@@ -139,11 +139,11 @@ const entries: EntryGroup[] = [
  *  the front page, `wall` the order of the pictures underneath, where the first
  *  of each group is the large one, and `kinds` are the words beside them. */
 const shelves = [
-  { title: "Visual", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "Music videos and VFX", "Commercial and brand work", "Album artwork"] },
+  { title: "Visual design", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "Music videos and VFX", "Commercial and brand work", "Album artwork"] },
   { title: "Installation & performance", short: "Installation", list: "chadstone hybrid mach1 forgotten atmos ryozenji a326 a3 topia ftc26 pitch26 pitchffg meredith nu syserror thread handclap live cat", wall: "a326 chadstone hybrid ryozenji pitchffg topia mach1 meredith ftc26 live forgotten syserror cat a3 atmos nu pitch26 thread handclap", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Stage lighting design"] },
   { title: "Generative & interactive", short: "Generative", list: "organica autumn woven", wall: "organica autumn woven", kinds: ["Generative art", "Interactive art"] },
-  { title: "Developer", short: "Developer", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development", "Software for artists"] },
-  { title: "Workshops and talks", short: "Talks", list: "touchco gum", wall: "gum touchco", kinds: ["Workshops and talks"] },
+  { title: "Software", short: "Software", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development", "Software for artists"] },
+  { title: "Teaching", short: "Teaching", list: "touchco gum", wall: "gum touchco", kinds: ["Workshops and talks"] },
 ];
 
 export interface Word { id: string; name: string; note?: string; kind: WordKind; works: string[] }
