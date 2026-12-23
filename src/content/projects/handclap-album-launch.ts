@@ -1,7 +1,6 @@
 import type { Project } from "@/types/content";
 
 // Media auto-associates from content/installation & performance/handclap-album-launch/.
-// Details to be filled in; summary and text are editable in the studio.
 export const project: Project = {
   slug: "handclap-album-launch",
   title: "Hand Clap Album Launch",
@@ -15,6 +14,13 @@ export const project: Project = {
   role: "Live visuals",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
+  images: [
+    { video: "/videos/projects/handclap-album-launch/projection-1.mp4", caption: "Projected in the room" },
+    { video: "/videos/projects/handclap-album-launch/render-1.mp4", caption: "Render" },
+    { src: "/images/projects/handclap-album-launch/01.jpg", caption: "Render" },
+    { video: "/videos/projects/handclap-album-launch/projection-2.mp4", caption: "Projected in the room" },
+    { video: "/videos/projects/handclap-album-launch/render-2.mp4", caption: "Render" },
+  ],
   blocks: [
     {
       kind: "text",

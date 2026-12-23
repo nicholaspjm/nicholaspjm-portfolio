@@ -28,6 +28,12 @@ export const structure: {
     "through-the-looking-glass-chadstone"
   ],
   "entries": {
+    "avenged-sevenfold-world-tour": {
+      "section": "commissioned",
+      "hidden": false,
+      "title": "Avenged Sevenfold World Tour",
+      "text": null
+    },
     "cheahdx-purespace": {
       "section": "commissioned",
       "hidden": false,
@@ -100,6 +106,12 @@ export const structure: {
       "title": "Mach1 Festival",
       "text": null
     },
+    "nabii-asia-tour": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Nabii Asia Tour",
+      "text": null
+    },
     "nu-meredith": {
       "section": "installation",
       "hidden": false,
@@ -112,16 +124,52 @@ export const structure: {
       "title": "Nu Saul Williams",
       "text": null
     },
+    "pitch-2026": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Pitch 2026",
+      "text": null
+    },
     "pitch-far-from-god": {
       "section": "installation",
       "hidden": false,
       "title": "Pitch Far From God",
       "text": null
     },
+    "reptant": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Reptant",
+      "text": null
+    },
+    "ryozenji-temple": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Ryozenji Temple",
+      "text": null
+    },
+    "system-error": {
+      "section": "installation",
+      "hidden": false,
+      "title": "System Error",
+      "text": null
+    },
+    "thread-asia-tour": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Thread Asia Tour",
+      "text": null
+    },
     "thread-congee-club": {
       "section": "installation",
       "hidden": false,
       "title": "Thread Congee Club",
+      "text": null
+    },
+    "topia-festival": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Topia Festival",
       "text": null
     },
     "autumn-contemplations": {
