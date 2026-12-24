@@ -6,14 +6,16 @@ import { calm, whenSmall } from "./phone-index";
 import { mountMap, type MapHandle } from "./practice-engine";
 import { crumbs, roads, type Spot } from "./roads";
 
-/** Where the mould crosses from one stretch into the next, so that the page reads as one growth. */
-const SEAMS = [0.17, 0.5, 0.84];
+/** Where the trunk crosses from one stretch into the next, so that the page reads as one growth. */
+const SEAM = 0.5;
 
 /**
  * A stretch of slime mould. Whatever inside it has `data-spot` is something it
- * grows to, starting from the one with `data-from`, and it keeps off all of
- * them. `joins` says what leads to what; without it everything is joined to
- * whatever is nearest. It is worked out shortly before it comes into view and
+ * grows to, and it keeps off all of them. Everything is fed through one trunk:
+ * on the first screen that comes up from the foot of it, and in the stretches
+ * below it comes down from the one above. A stretch with nothing `below` starts
+ * from whatever has `data-from`. `joins` adds what else leads to what; without
+ * it that is whatever is nearest. It is worked out shortly before it comes into view and
  * grows once it does. A press on open ground sets it growing again from there.
  */
 export function MouldPatch({ now, joins, above, below, className = "", style, children }: { now: string; joins?: [string, string][]; above?: boolean; below?: boolean; className?: string; style?: CSSProperties; children: ReactNode }) {
@@ -28,17 +30,18 @@ export function MouldPatch({ now, joins, above, below, className = "", style, ch
       const W = had, H = box.clientHeight, frame = box.getBoundingClientRect(), at: Record<string, Spot> = {}, sizes: Record<string, [number, number]> = {}, all: [string, string][] = [];
       const things = [...box.querySelectorAll<HTMLElement>("[data-spot]")];
       for (const e of things) { const b = e.getBoundingClientRect(), id = e.dataset.spot!; at[id] = { x: b.x - frame.x + b.width / 2, y: b.y - frame.y + b.height / 2, w: b.width, h: b.height }; sizes[id] = [b.width + 6, b.height + 6]; }
-      const from = things.find((e) => e.dataset.from !== undefined)!.dataset.spot!, menu = (id: string) => id.startsWith("/"), inner = Object.keys(at).filter((id) => !menu(id));
+      const menu = (id: string) => id.startsWith("/"), inner = Object.keys(at).filter((id) => !menu(id)), own = things.find((e) => e.dataset.from !== undefined)!.dataset.spot!, from = above ? "head" : below ? "foot" : own;
       const nearest = (x: number, y: number, n: number, but = "") => inner.filter((id) => id !== but).map((id) => ({ id, d: Math.hypot(Math.max(0, Math.abs(at[id].x - x) - at[id].w / 2), Math.max(0, Math.abs(at[id].y - y) - at[id].h / 2)) })).sort((a, b) => a.d - b.d).slice(0, n).map((n) => n.id);
-      if (given.current) all.push(...given.current.filter((j) => j.every((id) => at[id]))); else for (const id of inner) for (const o of nearest(at[id].x, at[id].y, 2, id)) all.push([id, o]);
+      if (given.current) all.push(...given.current.filter((j) => j.every((id) => at[id]))); else for (const id of inner) all.push([id, nearest(at[id].x, at[id].y, 1, id)[0]]);
+      // the trunk, and everything on it
+      const ends: [string, Spot][] = [...(above ? [["head", { x: W * SEAM, y: 5, w: 0, h: 0 }] as [string, Spot]] : []), ...(below ? [["foot", { x: W * SEAM, y: H - 5, w: 0, h: 0 }] as [string, Spot]] : [])];
+      if (above && below) all.push(["head", "foot"]);
+      for (const id of inner) if (id !== from) all.push([id, from]);
       for (const e of things) { const id = e.dataset.spot!; if (menu(id)) all.push([id, nearest(at[id].x, at[id].y, 1)[0]]); }
-      // it runs off both sides of the screen, and into the stretches above and below, from whatever is nearest
-      const down = Math.round(H / 125), edge: [number, number][] = [...(above ? SEAMS.map((x): [number, number] => [x, 0]) : []), ...(below ? SEAMS.map((x): [number, number] => [x, 1]) : []), ...Array.from({ length: down * 2 }, (_, i): [number, number] => [i % 2, (Math.floor(i / 2) + (i % 2 ? 0.75 : 0.45)) / down])];
-      const ends = edge.map(([x, y], i) => { const id = `edge-${i}`, X = Math.max(5, Math.min(W - 5, x * W)), Y = Math.max(5, Math.min(H - 5, y * H)); for (const o of nearest(X, Y, 2)) all.push([id, o]); return [id, { x: X, y: Y, w: 0, h: 0 }] as [string, Spot]; });
-      const loose = crumbs(W, H, at, 50, above ? 16 : 48).map(([x, y], i) => { const id = `crumb-${i}`; all.push([id, nearest(x, y, 1)[0]]); return [id, { x, y, w: 0, h: 0 }] as [string, Spot]; });
-      loose.forEach(([a, p], i) => { const by = loose.filter((_, j) => j > i).sort((m, n) => Math.hypot(m[1].x - p.x, m[1].y - p.y) - Math.hypot(n[1].x - p.x, n[1].y - p.y))[0]; if (by) all.push([a, by[0]]); });
+      // and twigs into the open ground, off whichever vein is nearest
+      const loose = crumbs(W, H, at, 84, above ? 16 : 48).map(([x, y], i) => { const id = `crumb-${i}`; all.push([id, from]); return [id, { x, y, w: 0, h: 0 }] as [string, Spot]; });
       for (const [id, s] of [...ends, ...loose]) { at[id] = s; sizes[id] = [0, 0]; }
-      const nodes = Object.keys(at).map((id): MapNode => ({ id, type: id === from || things.some((e) => e.dataset.spot === id && e.tagName === "BUTTON") ? "d" : "w", label: id, part: 0 }));
+      const nodes = Object.keys(at).map((id): MapNode => ({ id, type: things.some((e) => e.dataset.spot === id && e.tagName === "BUTTON") ? "d" : "w", label: id, part: 0 }));
       map.current = mountMap(svg.current!, canvas.current, { nodes, joins: [], look: "mould", inside: true, alone: { plan: roads(W, H, at, all), sizes, from, round: ["name", "under"] }, pick: () => {} });
       if (begun || calm()) return;
       // each thing appears as the mould gets to it, but for the menu, which is there from the start

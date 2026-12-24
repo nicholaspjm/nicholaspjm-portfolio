@@ -17,7 +17,7 @@ const PLACES: Record<string, Place> = {
   a7x: { x: 69, y: 11.5, plain: true, to: ["tours", "recent-gigs"] }, xx: { x: 90, y: 29, plain: true, to: ["tours"] }, meredith: { x: 21, y: 26, plain: true, to: ["festivals", "recent-gigs"] }, a326: { x: 16, y: 44, plain: true, to: ["festivals"] },
   nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, chadstone: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 91, plain: true, to: ["live-sets"] },
 };
-const JOINS = Object.entries(PLACES).flatMap(([id, p]) => [...(p.plain ? [] : [[id, "name"]]), ...(p.to ?? []).map((o) => [id, o])]) as [string, string][];
+const JOINS = Object.entries(PLACES).flatMap(([id, p]) => (p.to ?? []).map((o) => [id, o])) as [string, string][];
 
 /** Names for the first screen, where the maps' own would say too little. */
 const CALLED: Record<string, string> = { a326: "a3 festival", chadstone: "chadstone", pitchffg: "pitch music & arts" };
@@ -49,6 +49,7 @@ function lay(pics: PhoneWork[], names: PhoneWork[], turn: number) {
   names.forEach((_, i) => { lines.push({ left: `${(i + turn) % 2 ? 34 : 64}%`, top: at(i * 11) }); }); if (names.length) u += names.length * 11 + 3;
   return { spots, lines, height: at(4) };
 }
+/** The menu as it is at the top of every other page (site-header.tsx). */
 const NAV = [["/map/", "map"], ["/cv/", "cv"], ["/info/", "about / contact"], ["/tools/", "my tools"]];
 /** Pictures shown at once under a word. */
 const FEW = 4;
@@ -95,7 +96,7 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
     <div className="land">
       <i className="screen" ref={screen} aria-hidden />
       <MouldPatch now={open ? `${open.word.id} ${open.from}` : "name"} joins={open ? [...few.map((w): [string, string] => [w.id, "under"])] : JOINS} below={!open} className="top">
-        <nav aria-label="Pages">{NAV.map(([to, name]) => <Link key={to} href={to} data-spot={to}>{name}</Link>)}</nav>
+        <nav aria-label="Main"><span aria-current="page">index</span>{NAV.map(([to, name]) => <Link key={to} href={to} data-spot={to}>{name}</Link>)}</nav>
         {open ? (
           <>
             <div className="under" data-spot="under" data-from="">

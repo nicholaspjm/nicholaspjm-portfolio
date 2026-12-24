@@ -19,26 +19,26 @@ export function roads(W: number, H: number, at: Record<string, Spot>, joins: [st
   const rim = (x: number, y: number) => (x < 2 || y < 2 || x > gw - 3 || y > gh - 3 ? 2.6 : 1);
   const cell = (n: Spot) => Math.max(0, Math.min(gh - 1, Math.floor(n.y / G))) * gw + Math.max(0, Math.min(gw - 1, Math.floor(n.x / G)));
 
-  // the cheapest way across, where ground already walked costs less and other boxes cost a lot
+  // the cheapest way across, where ground already walked costs much less, so that roads run together into a trunk, and other boxes cost a lot
   function route([a, b]: [string, string]) {
     const A = cell(at[a]), B = cell(at[b]), ia = ids.indexOf(a), ib = ids.indexOf(b), dist = new Float64Array(gw * gh).fill(1e9), from = new Int32Array(gw * gh).fill(-1), heap: [number, number][] = [[0, A]]; dist[A] = 0;
     const push = (v: [number, number]) => { heap.push(v); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const r = heap[0], l = heap.pop()!; if (heap.length) { heap[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[i], heap[c]] = [heap[c], heap[i]]; i = c; } } return r; };
     while (heap.length) {
       const [d, c] = pop(); if (c === B) break; if (d > dist[c]) continue; const x = c % gw, y = (c / gw) | 0;
-      for (const [dx, dy, l] of WAYS) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= gw || Y >= gh) continue; const k = Y * gw + X, o = own[k], nd = d + l * (o >= 0 && o !== ia && o !== ib ? 14 : (rim(X, Y) * (0.3 + rough[k] ** 2 * 5)) / (1 + 1.6 * Math.sqrt(flow[k])) + 0.03); if (nd < dist[k]) { dist[k] = nd; from[k] = c; push([nd, k]); } }
+      for (const [dx, dy, l] of WAYS) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= gw || Y >= gh) continue; const k = Y * gw + X, o = own[k], nd = d + l * (o >= 0 && o !== ia && o !== ib ? 14 : (rim(X, Y) * (0.6 + rough[k] * 1.2)) / (1 + 5 * Math.sqrt(flow[k])) + 0.03); if (nd < dist[k]) { dist[k] = nd; from[k] = c; push([nd, k]); } }
     }
     const p: number[] = []; for (let c = B; c >= 0; c = from[c]) p.push(c); return p.reverse();
   }
   let R: number[][] = [];
-  for (let pass = 0; pass < 3; pass++) { const laid = new Float32Array(gw * gh); R = joins.map((j) => { const p = route(j); for (const c of p) { laid[c]++; if (!pass) flow[c]++; } return p; }); for (let c = 0; c < flow.length; c++) flow[c] = flow[c] * 0.5 + laid[c]; }
+  for (let pass = 0; pass < 5; pass++) { const laid = new Float32Array(gw * gh); R = joins.map((j) => { const p = route(j); for (const c of p) { laid[c]++; if (!pass) flow[c]++; } return p; }); for (let c = 0; c < flow.length; c++) flow[c] = flow[c] * 0.5 + laid[c]; }
 
   // the used cells are smoothed together, so that shared roads stay shared
   let pos = new Map<number, number[]>(); const near = new Map<number, Set<number>>(), pin = new Set(joins.flat().map((id) => cell(at[id])));
   for (const p of R) p.forEach((c, i) => { if (!pos.has(c)) { pos.set(c, [((c % gw) + 0.5) * G, (((c / gw) | 0) + 0.5) * G]); near.set(c, new Set()); } if (i) { near.get(c)!.add(p[i - 1]); near.get(p[i - 1])!.add(c); } });
   for (let k = 0; k < 12; k++) { const next = new Map<number, number[]>(); pos.forEach((p, c) => { const S = near.get(c)!; if (pin.has(c) || !S.size) return next.set(c, p); let x = 0, y = 0; for (const q of S) { x += pos.get(q)![0]; y += pos.get(q)![1]; } next.set(c, [p[0] * 0.4 + (x / S.size) * 0.6, p[1] * 0.4 + (y / S.size) * 0.6]); }); pos = next; }
   // and nothing that grows is straight
-  pos.forEach((p, c) => { if (pin.has(c)) return; const [x, y] = p; p[0] += 3.4 * Math.sin(y * 0.071 + x * 0.023) + 1.8 * Math.sin(y * 0.19 + 1); p[1] += 3.4 * Math.sin(x * 0.083 + y * 0.031 + 2) + 1.8 * Math.sin(x * 0.17); });
+  pos.forEach((p, c) => { if (pin.has(c)) return; const [x, y] = p; p[0] += 3 * Math.sin(y * 0.05 + x * 0.02) + 1.2 * Math.sin(y * 0.13 + 1); p[1] += 2.4 * Math.sin(x * 0.06 + y * 0.03 + 2); });
   const routes: Plan["routes"] = {};
   joins.forEach(([a, b], i) => { if (R[i].length > 1) routes[`${a}>${b}`] = "M" + R[i].map((c) => pos.get(c)!.map((v) => v.toFixed(1)).join(",")).join("L"); });
   return { W, H, at: Object.fromEntries(ids.map((id) => [id, [at[id].x, at[id].y]])), routes };

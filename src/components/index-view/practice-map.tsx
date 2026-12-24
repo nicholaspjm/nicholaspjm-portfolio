@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { MapNode } from "@/content/map";
 import { places, tours } from "@/content/world";
 import { kept } from "./engine";
+import { PhoneMap } from "./phone-map";
 import { LOOKS, mountMap, type Look, type MapHandle, type Plans } from "./practice-engine";
 import { TryBar, useTried } from "./try-bar";
 import { WorkLink } from "./work-link";
@@ -13,9 +14,9 @@ import { WorldMap } from "./world-map";
 
 export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null; small: string | null }
 
-/** The three ways of drawing the practice, and the world it has been shown in. */
-type View = Look | "world";
-const VIEWS: Record<View, string> = { ...LOOKS, world: "world" };
+/** The three ways of drawing the practice, the world it has been shown in, and the one a phone has. */
+type View = Look | "world" | "lines";
+const VIEWS: Record<Exclude<View, "lines">, string> = { ...LOOKS, world: "world" };
 
 const tourIds = Object.keys(tours);
 
@@ -28,7 +29,8 @@ const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by 
 /**
  * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
- * pressing it says what it is. A phone has the slime mould alone.
+ * pressing it says what it is. A phone has a map of its own (phone-map.tsx),
+ * since its front page is the slime mould.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
@@ -47,7 +49,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     const begin = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
       const all = Object.keys(LOOKS) as Look[];
-      if (matchMedia("(max-width: 699px)").matches) setLook("mould");
+      if (matchMedia("(max-width: 699px)").matches) setLook("lines");
       else {
         if (q && q in VIEWS) openWith(q as View, "choice");
         const { look: l, by: b } = opening ?? openWith(all[Math.floor(Math.random() * all.length)], "chance");
@@ -62,12 +64,12 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
 
   const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { still: w.small, note: `${w.role}, ${w.year}`, text: w.text }])), [works]);
   // where the names sit is only fetched when it is needed
-  const world = look === "world", drawn = look && !world && (look === "ring" || plan);
+  const world = look === "world", lines = look === "lines", drawn = look && !world && !lines && (look === "ring" || plan);
   useEffect(() => {
-    if (look && look !== "ring" && look !== "world") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plans));
+    if (look && look !== "ring" && look !== "world" && look !== "lines") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plans));
   }, [look]);
   useEffect(() => {
-    if (!look || look === "world" || !drawn) return;
+    if (!look || look === "world" || look === "lines" || !drawn) return;
     const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, shape, pick, over: setOver }));
     return () => { h.stop(); handle.current = null; };
   }, [nodes, joins, look, drawn, plan, links, pick, shape]);
@@ -79,7 +81,10 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     const b = box.current, map = b?.parentElement?.querySelector<HTMLElement>(".web-map"); if (!b || !map) return;
-    b.style.left = b.style.top = b.style.right = ""; if (look === "network" || look === "world" || map.clientWidth < 700) return;
+    b.style.left = b.style.top = b.style.right = b.style.bottom = "";
+    // on a phone it is at the foot of the screen, or at the head when the name pressed is lower down
+    if (look === "lines") { const n = map.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(); if (n && n.bottom > innerHeight * 0.52) { b.style.top = "12px"; b.style.bottom = "auto"; } return; }
+    if (look === "network" || look === "world" || map.clientWidth < 700) return;
     const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
     for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
@@ -141,9 +146,9 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       </div>
       <div className="web-side">
       <div className="looks" role="group" aria-label="Ways of drawing the map">
-        {(Object.keys(VIEWS) as View[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
+        {(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
       </div>
-      {world ? <><WorldMap lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
+      {lines ? <PhoneMap nodes={nodes} joins={joins} held={held} pick={pick} /> : world ? <><WorldMap lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
