@@ -699,27 +699,24 @@ body:has(.web) .foot-nav { display: none; }
   .as-figure .said { height: 88px; margin: 9px 0 0; overflow: hidden; font-size: 15px; line-height: 19px; }
   .as-figure .said i, .as-figure .said span { display: block; }
 
-  /* one at a time (phone-grown.tsx) */
-  .pg { position: relative; margin: 0 -14px 22px; height: min(calc(100svh - 72px), 128vw); }
-  .pg canvas { display: block; width: 100%; height: 100%; color: var(--link); background: var(--fill); touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
-  .pg .said { position: absolute; left: 14px; right: 14px; bottom: 16px; margin: 0; line-height: 25px; pointer-events: none; }
-  .pg .said a, .pg .said i { padding: 3px 7px; background: var(--bg); box-decoration-break: clone; -webkit-box-decoration-break: clone; pointer-events: auto; }
-  .pg .said a { font-size: 18px; }
-  .pg .said i { font-size: 14px; }
-  .as-grown section { padding: 0 0 22px; }
-  .as-grown h2 { margin: 0 0 4px; font-size: 16px; line-height: 20px; }
-  .as-grown .row { display: block; padding: 3px 0; font-size: 16px; line-height: 21px; }
-
-  /* down the page (phone-vine.tsx) */
-  .as-vine { position: relative; margin: 0 -14px; overflow: hidden; }
-  .as-vine > canvas { position: absolute; left: 0; width: 100%; color: var(--link); image-rendering: pixelated; pointer-events: none; }
-  .as-vine h2 { position: absolute; margin: 0; padding: 4px 9px; background: var(--link); color: var(--bg); font: 16px/20px var(--font-data); white-space: nowrap; }
-  .as-vine .row { position: absolute; display: block; text-decoration: none; color: var(--link); }
-  .as-vine .pic { position: relative; display: block; overflow: hidden; background: var(--fill); }
-  .as-vine .pic img, .as-vine .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .as-vine b { display: block; margin-top: 4px; font: 13.5px/20px var(--font-data); }
-  .as-vine b span { padding: 2px 6px; background: var(--bg); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .as-vine .right b { text-align: right; }
+  /* a kind of work at a time (phone-parts.tsx) */
+  .as-parts { --stage: min(56.2vw, 62svh); }
+  .as-parts section { padding: 0 0 44px; }
+  .as-parts h2 { margin: 0 0 3px; font-size: 16px; line-height: 20px; }
+  .part-pic { display: flex; justify-content: flex-end; align-items: flex-end; height: var(--stage); margin: 0 -14px; }
+  .part-pic a { position: relative; display: block; overflow: hidden; background: var(--link) 0 0 / 100% 100%; }
+  .part-pic img, .part-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .as-parts .said { height: 40px; margin: 0 0 9px; font-size: 16px; line-height: 20px; }
+  .as-parts .said i { display: block; font-size: 14px; }
+  .part-rows { position: relative; margin-top: 30px; margin-right: -14px; }
+  .part-rows.alone { margin-top: 6px; }
+  .part-rows svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .part-rows path { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.22; }
+  .part-rows path.on { stroke-width: 1.1; opacity: 1; }
+  .part-rows a { display: flex; justify-content: space-between; height: 25px; font-size: 15px; line-height: 25px; white-space: nowrap; text-decoration: none; }
+  .part-rows .part-slit { width: 42%; margin: 1px 0; background: var(--link) 0 0 / 100% 100%; }
+  .part-rows .on .part-name { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .part-rows .on .part-slit { visibility: hidden; }
   .try-bar.on-phone { display: block; right: 10px; bottom: 10px; }
 
   .info { display: block; }
@@ -739,6 +736,8 @@ body:has(.web) .foot-nav { display: none; }
 }
 @media (max-width: 899px) and (max-height: 480px) { .pf { min-height: 580px; } }
 @media (max-width: 374px) {
+  .part-rows a { font-size: 13.5px; }
+  .part-rows .part-slit { width: 38%; }
   .topnav .go > * { margin-right: 11px; font-size: 15px; }
   .try-bar.on-phone button { margin-left: 4px; }
 }

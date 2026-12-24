@@ -1,8 +1,7 @@
 "use client";
 
 import { PhoneFigure } from "./phone-figure";
-import { PhoneGrown } from "./phone-grown";
-import { PhoneVine } from "./phone-vine";
+import { PhoneParts } from "./phone-parts";
 import { TryBar, useTried } from "./try-bar";
 
 export interface PhoneWork {
@@ -17,9 +16,9 @@ export interface PhoneWork {
 }
 export interface PhoneShelf { short: string; title: string; works: PhoneWork[] }
 
-/** The front page on a phone, which is a page of its own. Three to choose from for now. */
+/** The front page on a phone, which is a page of its own. Two to choose from for now. */
 export function PhoneIndex({ shelves }: { shelves: PhoneShelf[] }) {
-  const way = useTried("phone"), Way = [PhoneFigure, PhoneGrown, PhoneVine][way - 1];
+  const way = useTried("phone"), Way = [PhoneFigure, PhoneParts][way - 1];
   return (
     <div className="list" data-list>
       <Way shelves={shelves} />
