@@ -57,5 +57,4 @@ nameservers point, then set them to Cloudflare afterwards. GoDaddy took it.
    something the move broke, but the zone is on Cloudflare now and adding
    `v=spf1 include:_spf.google.com ~all` is a two-minute job that helps mail
    land where it should.
-3. **Cloudflare Web Analytics**, which is why `gaId` in `src/content/site.ts`
-   is deliberately empty: free, cookieless, and no consent banner.
+3. **Cloudflare Web Analytics**: free, cookieless, and no consent banner.

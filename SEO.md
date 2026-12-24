@@ -114,6 +114,5 @@ description, written to fit a search result in under ~160 characters.
    be measured, and nothing gets indexed on a schedule you control — no amount
    of on-page work substitutes for it.
 3. **Cloudflare Web Analytics.** Cloudflare dashboard → *Web Analytics* → add
-   `nicholaspjm.com`. Free, cookieless, and needs no consent banner, which is
-   why `gaId` in `site.ts` is deliberately left empty. Only works once the
+   `nicholaspjm.com`. Free, cookieless, and needs no consent banner. Only works once the
    domain is proxied through Cloudflare, so do it after step 1.
