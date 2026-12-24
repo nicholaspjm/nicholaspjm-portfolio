@@ -27,25 +27,28 @@ const tourIds = Object.keys(tours);
  *  in the tab, and nothing is stored: a view the visitor chose stays chosen. */
 const small = () => matchMedia(PHONE).matches;
 let opening: { look: View; by: "chance" | "choice" } | null = null;
+/** On a phone the map opens with one place already showing its work, which is how anyone knows what the marks are. Once a visit. */
+const PREVIEW = "coachella";
+let previewed = false;
 const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by });
 
 /**
  * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
- * pressing it says what it is. A phone has the world alone, still until it is
- * touched, with the places listed under it: its front page is already the slime
+ * pressing it says what it is. A phone has the world alone, open on one
+ * place and still until it is touched, with the places listed under it: its front page is already the slime
  * mould, and the others need a wide window.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
-  const [held, setHeld] = useState<string | null>(null);
+  const [held, setHeld] = useState<string | null>(null), [given, setGiven] = useState(false);
   const [look, setLook] = useState<View | null>(null);
   const [by, setBy] = useState<"chance" | "choice" | undefined>();
   const [over, setOver] = useState<string | null>(null);
   const [plan, setPlan] = useState<Plans | null>(null), radial = useTried("radial"), ground = useTried("names"), organic = useTried("organic"), shape = look === "ring" ? radial : ground, [turn, setTurn] = useState(-1);
 
   const pick = useCallback((id: string | null) => {
-    setHeld(id); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
+    setHeld(id); setGiven(false); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
   }, [nodes]);
 
   // what the address asks for: a look, and a name to start on
@@ -60,6 +63,8 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         setLook(l); setBy(b);
       }
       const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start && (!phone || places.some((p) => p.works.includes(start.id)))) pick(start.id);
+      else if (phone && !previewed) { setHeld(PREVIEW); setGiven(true); }
+      if (phone) previewed = true;
     });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") pick(null); };
     window.addEventListener("keydown", esc);
@@ -148,7 +153,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           <div key={a}>
             <h2>{a}</h2>
             {places.filter((p) => p.area === a).map((p) => (
-              <button type="button" key={p.id} data-id={p.id} className={lights.includes(p.id) ? "on" : undefined} aria-pressed={p.id === held} onClick={() => from(p.id)} onPointerEnter={() => setOver(p.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(p.id)} onBlur={() => setOver(null)}>{p.name}</button>
+              <button type="button" key={p.id} data-id={p.id} className={lights.includes(p.id) ? "on" : undefined} aria-pressed={p.id === held && !given} onClick={() => from(p.id)} onPointerEnter={() => setOver(p.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(p.id)} onBlur={() => setOver(null)}>{p.name}</button>
             ))}
           </div>
         )) : years.map((y) => (

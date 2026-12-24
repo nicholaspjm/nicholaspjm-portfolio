@@ -17,7 +17,7 @@
  */
 import { land, places, tours, water, whereNow } from "@/content/world";
 
-export interface WorldInput { way: number; pick(id: string | null): void; over(id: string | null): void }
+export interface WorldInput { way: number; /** the place it is turned to when it appears */ from?: string | null; pick(id: string | null): void; over(id: string | null): void }
 export interface WorldHandle { light(ids: string[], tour: string | null, alone?: boolean): void; centre(id: string | null): void; stop(): void }
 
 /** A phone, either way up. The same is in globals.css, for what is round the map. */
@@ -58,7 +58,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   const back = document.createElement("canvas"), b = back.getContext("2d")!, index = (id: string) => places.findIndex((p) => p.id === id);
   let W = 0, H = 0, D = 1, phone = false, panes: Pane[] = [], raf = 0, was = "", painted = "", gone = 0, lit = new Set<number>(), tour: number[] = [], drawn = 0, turned = -1e9, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
   /** where the globe and the round one are seen from */
-  const view = { lon: places[0].at[0], lat: places[0].at[1], to: null as number[] | null, quick: 0.1 };
+  const [lon0, lat0] = (places.find((p) => p.id === input.from) ?? places[0]).at, view = { lon: lon0, lat: lat0, to: null as number[] | null, quick: 0.1 };
   let alone = false, clock = 0, speed = 0, blink = 0, trail = 0, ends: number[] = [];
   const cell = (lon: number, lat: number) => clamp(((90 - lat) * 4) | 0, 0, RH - 1) * RW + ((((lon + 180) * 4) | 0) + RW) % RW;
   /** latitude for a height on the sheet, looked up */
