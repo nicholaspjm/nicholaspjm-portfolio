@@ -11,8 +11,8 @@ export const project: Project = {
   writeup:
     "Australian landscapes meet real-time growth systems (DLA, Physarum). The term was coined by Gabriella Brown for It's Nice That.",
   summary:
-    "A recent series spanning multiple practices, where Australian landscapes meet real-time biomimicry (DLA, Physarum). A term coined by Gabriella Brown for It's Nice That.",
-  role: "Featured artist",
+    "A series in which Australian landscapes meet real-time biological simulation. The title is a term coined by Gabriella Brown for It's Nice That.",
+  role: "Generative series",
   categories: ["Installation", "Live Visuals"],
   links: [
     {
@@ -31,7 +31,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "“Abstracted Organica”, a term coined by Gabriella Brown, was a perfect way to encapsulate a recent series of work that spanned across multiple practices in early 2026. The culmination of inspiration from Australian landscapes and real-time biomimicry-style algorithms (DLA, Physarum, and others) resulted in this.",
+        "“Abstracted Organica”, a term coined by Gabriella Brown, describes a series of works made across several media in early 2026. The series draws on Australian landscapes and real-time growth algorithms, among them diffusion-limited aggregation and Physarum.",
       ],
     },
     {

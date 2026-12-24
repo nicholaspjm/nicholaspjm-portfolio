@@ -7,11 +7,11 @@ export const project: Project = {
   section: "sketch",
   year: "2026",
   date: "July 2026",
-  credits: ["Personal work", "Released as an open TouchDesigner tool"],
+  credits: ["Released as an open TouchDesigner tool"],
   weight: 0.55,
   summary:
     "A TouchDesigner instrument that weaves text, images, and 3D geometry into drooping woven thread. Real time, with gravity and click-drag interaction.",
-  role: "Personal work, released tool",
+  role: "Concept, software development",
   categories: ["Personal", "Tool"],
   tags: ["TouchDesigner", "GLSL"],
   links: [

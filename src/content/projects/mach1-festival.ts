@@ -9,7 +9,7 @@ export const project: Project = {
   credits: ["Client: Mach1 Festival", "Tent installation and visual design"],
   weight: 0.7,
   summary:
-    "Festival tent installation and visual design for Mach1 Festival.",
+    "Tent installation and visual design for Mach1 Festival, Victoria.",
   role: "Installation, visual design",
   categories: ["Installation", "Festival"],
   tags: ["TouchDesigner"],
@@ -33,7 +33,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Festival tent installation and visual design for Mach1 Festival.",
+        "Tent installation and visual design for Mach1 Festival, Victoria.",
       ],
     },
   ],

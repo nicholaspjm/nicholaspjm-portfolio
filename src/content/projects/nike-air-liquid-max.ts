@@ -8,8 +8,8 @@ export const project: Project = {
   credits: ["Client: Nike", "Campaign: Air Liquid Max launch"],
   weight: 0.9,
   summary:
-    "Gaussian-splat VFX commercial for Nike's Air Liquid Max product launch campaign.",
-  role: "VFX, visual design",
+    "Visual effects for Nike's Air Liquid Max launch commercial, built with Gaussian splats.",
+  role: "Visual effects, visual design",
   categories: ["Commercial", "VFX"],
   tags: ["Gaussian Splat", "TouchDesigner"],
   blocks: [
@@ -17,7 +17,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Gaussian-splat VFX commercial for Nike's Air Liquid Max product launch. Hero environments and product treatments built from photogrammetric splats and rendered into the campaign film.",
+        "Visual effects for Nike's Air Liquid Max launch commercial. Hero environments and product treatments built from photogrammetric splats and rendered into the campaign film.",
       ],
     },
   ],

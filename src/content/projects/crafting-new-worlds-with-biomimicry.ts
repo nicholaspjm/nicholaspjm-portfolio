@@ -11,7 +11,7 @@ export const project: Project = {
   credits: ["Talk at THE3.EDU Meetup, Foshan", "Live simulations: slime mould, reaction-diffusion, Lenia, diffusion-limited aggregation"],
   weight: 0.6,
   summary:
-    "A talk on biological systems and biomimicry in TouchDesigner, given at the THE3.EDU meetup in Foshan, China, with every simulation running live.",
+    "A talk on biological systems and biomimicry in TouchDesigner, given at the THE3.EDU meetup in Foshan, China, with every simulation run in real time.",
   role: "Talk, real-time simulations",
   categories: ["Talk", "Real-time"],
   tags: ["TouchDesigner", "GLSL"],
@@ -36,7 +36,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "A talk on biological systems and biomimicry in TouchDesigner, given at the THE3.EDU meetup in Foshan, China, with every simulation running live.",
+        "A talk on biological systems and biomimicry in TouchDesigner, given at the THE3.EDU meetup in Foshan, China, with every simulation run in real time.",
         "The whole talk is one TouchDesigner network. The slides are nodes wired left to right, the simulations hang off the slides that use them, and the camera travels along the wires between them.",
       ],
     },

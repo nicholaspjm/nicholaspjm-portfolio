@@ -18,7 +18,7 @@ export interface MapNode { id: string; type: NodeType; label: string; /** where 
 const labels: Record<string, string> = {
   a7x: "avenged sevenfold world tour", xx: "the xx festival tour", murph: "its murph weightless tour", ravyn: "ravyn lenae", nu: "nū, opening for saul williams",
   a326: "a3 festival 2026", a3: "a3 festival 2025", nabii: "nabii asia tour", threadtour: "thread asia tour", meredith: "nū at meredith", ryozenji: "ryozenji temple, japan", topia: "topia festival", syserror: "sys_error", gum: "biomimicry talk", ftc26: "for the cause 2026", ftc25: "for the cause 2025", thread: "thread & congee club", handclap: "hand clap album launch",
-  live: "live av performances", cat: "cat among animals", pitchffg: "far from god, close to heaven", pitch26: "pitch music & arts 2026",
+  live: "audiovisual performances", cat: "cat among animals", pitchffg: "far from god, close to heaven", pitch26: "pitch music & arts 2026",
   nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / purespace",
   chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
   organica: "abstracted organica", autumn: "autumn contemplations", woven: "woven touch",
@@ -31,13 +31,16 @@ const short: Record<string, string> = {
   a7x: "avenged sevenfold", xx: "the xx", murph: "its murph", nu: "nū, saul williams", nabii: "nabii", threadtour: "thread, asia", ryozenji: "ryozenji temple", handclap: "hand clap", pitchffg: "far from god", pitch26: "pitch 2026", nin: "nine inch nails", odetari: "odetari", smoke: "smokedope2016", nike: "nike", cheahdx: "cheahdx", chadstone: "the looking glass", forgotten: "forgotten", atmos: "atmos",
 };
 
+/** A word that is longer on the front page than there is room for on the maps. */
+const fits: Record<string, string> = { "music-videos-and-vfx": "music video visuals" };
+
 /** Joins between the words themselves. */
 const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "software-for-artists"], ["app-development", "web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
 export const HUB = "touchdesigner";
 
 const wordGroups = groups.filter((g) => g.kind !== "place");
 export const mapNodes: MapNode[] = [
-  ...wordGroups.flatMap((g, part) => g.words.map((w) => ({ id: w.id, type: g.kind === "technique" ? ("k" as const) : ("d" as const), label: w.name.toLowerCase(), short: short[w.id], word: w.id, part }))),
+  ...wordGroups.flatMap((g, part) => g.words.map((w) => ({ id: w.id, type: g.kind === "technique" ? ("k" as const) : ("d" as const), label: fits[w.id] ?? w.name.toLowerCase(), short: short[w.id], word: w.id, part }))),
   ...shelvesOf.flatMap((s, part) => s.works.map((id) => ({ id, type: "w" as const, label: labels[id], short: short[id], part: 100 + part }))),
 ];
 export const mapJoins: [string, string][] = [...wordGroups.flatMap((g) => g.words).flatMap((w) => w.works.map((id) => [id, w.id] as [string, string])), ...between];

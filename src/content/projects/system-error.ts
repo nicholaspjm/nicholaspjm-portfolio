@@ -30,7 +30,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "I led the visual and spatial design of SYS_ERROR, an audiovisual club night by Platform Presents at The Industrique, Naarm / Melbourne, on 17 July 2026. Jessica Dang designed the set and lighting.",
+        "I led the visual and spatial design of SYS_ERROR, an audiovisual event by Platform Presents at The Industrique, Naarm / Melbourne, on 17 July 2026. Jessica Dang designed the set and lighting.",
       ],
     },
   ],

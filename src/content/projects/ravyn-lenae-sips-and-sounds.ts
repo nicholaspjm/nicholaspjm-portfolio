@@ -8,7 +8,7 @@ export const project: Project = {
   credits: ["Client: Ravyn Lenae", "Coca-Cola Sips & Sounds Music Festival, Auditorium Shores"],
   weight: 0.75,
   summary:
-    "Stage visual design for Ravyn Lenae's set at Sips & Sounds Music Festival, Austin, TX.",
+    "Stage visual design for Ravyn Lenae's performance at Sips & Sounds Music Festival, Austin, Texas.",
   role: "Stage visual design",
   categories: ["Live Visuals", "Festival"],
   tags: ["TouchDesigner"],
@@ -17,7 +17,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Stage visual design for Ravyn Lenae's set at Sips & Sounds Music Festival in Austin, Texas. Built in collaboration with the artist's management and creative direction.",
+        "Stage visual design for Ravyn Lenae's performance at Sips & Sounds Music Festival in Austin, Texas. Built in collaboration with the artist's management and creative direction.",
       ],
     },
   ],

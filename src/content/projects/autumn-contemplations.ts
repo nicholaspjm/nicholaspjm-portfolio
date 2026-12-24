@@ -8,11 +8,11 @@ export const project: Project = {
   section: "sketch",
   year: "2024",
   date: "2024",
-  credits: ["Personal work"],
+  credits: ["Self-initiated"],
   weight: 0.5,
   summary:
-    "A personal series of real-time studies: slow, organic systems in an autumn palette.",
-  role: "Personal work",
+    "A series of real-time studies: slow, organic systems in an autumn palette.",
+  role: "Generative series",
   categories: ["Personal", "Real-time"],
   tags: ["TouchDesigner", "GLSL"],
   blocks: [
@@ -20,7 +20,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "A personal series of real-time studies: slow, organic systems in an autumn palette.",
+        "A series of real-time studies: slow, organic systems in an autumn palette.",
       ],
     },
   ],

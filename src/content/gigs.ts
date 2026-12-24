@@ -16,7 +16,7 @@ export interface Gig {
 }
 
 export const gigs: Gig[] = [
-  { year: "2026", date: "5 Dec", title: "Nabii", kind: "visuals" },
+  { year: "2026", date: "5 Dec", title: "Nabii", where: "live visual design", kind: "visuals" },
   { year: "2026", date: "29 Sep", title: "Lighting workshop", kind: "workshop" },
   { year: "2026", date: "24 Jul", title: "Felt", where: "library portal", kind: "visuals" },
   { year: "2026", date: "20 Mar", title: "Luminous Festival", where: "art installation", kind: "visuals" },

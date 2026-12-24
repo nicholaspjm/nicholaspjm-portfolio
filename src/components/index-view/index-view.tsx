@@ -155,20 +155,20 @@ const gigs = [...new Set(["meredith", "a326", "a7x", "xx", ...dated])].slice(0, 
 
 /** What a phone calls things: plain words anyone would know. */
 const phoneWords: PhoneWord[] = [
-  { id: "recent-gigs", name: "recent gigs", works: gigs },
+  { id: "recent-gigs", name: "recent live work", works: gigs },
   // made for someone else's stage, screen or record, or for its own sake
-  { id: "recent-visuals", name: "recent visuals", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" ") },
+  { id: "recent-visuals", name: "visual design", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" ") },
   // the best known of each kind, which the page opens with
   { id: "selected", name: "selected works", works: "xx a7x nin nike hybrid a326 organica woven".split(" ") },
-  { id: "tours", name: "tours", works: under("tour-visuals") },
-  { id: "festivals", name: "festivals", works: under("festival-stage-visuals") },
-  { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx") },
+  { id: "tours", name: "tour visuals", works: under("tour-visuals") },
+  { id: "festivals", name: "festival visuals", works: under("festival-stage-visuals") },
+  { id: "music-videos", name: "music video visuals", works: under("music-videos-and-vfx") },
   { id: "installations", name: "installations", works: under("installations") },
   { id: "interactive-art", name: "interactive art", works: under("interactive-art") },
   { id: "generative-art", name: "generative art", works: under("generative-art") },
-  { id: "lighting", name: "lighting", works: under("stage-lighting-design") },
-  { id: "live-sets", name: "live sets", works: under("live-audiovisual-performance") },
-  { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists") },
+  { id: "lighting", name: "lighting design", works: under("stage-lighting-design") },
+  { id: "live-sets", name: "audiovisual performance", works: under("live-audiovisual-performance") },
+  { id: "software", name: "software design", works: under("app-development", "web-development", "software-for-artists") },
   { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];
 

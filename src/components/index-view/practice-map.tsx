@@ -134,13 +134,13 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       <div className="web-list">
         {world && (
           <div>
-            <h2>Right now</h2>
+            <h2>Currently in</h2>
             <Now held={held} lights={lights} pick={from} over={setOver} />
           </div>
         )}
         {world && (
           <div className="tours">
-            <h2>On tour</h2>
+            <h2>Tour visuals</h2>
             {tourIds.map((id) => <button type="button" key={id} data-id={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => from(id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{halves(works.find((w) => w.id === id)!.name)[0]}</button>)}
           </div>
         )}

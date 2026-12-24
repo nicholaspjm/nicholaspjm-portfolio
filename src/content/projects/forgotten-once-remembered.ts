@@ -8,8 +8,8 @@ export const project: Project = {
   date: "March 2025, Naarm / Melbourne",
   credits: ["In collaboration with Grace Kim (Nabii)", "Performed by Carmen Y 易嘉敏", "Presented at Pitch Music & Arts and Babie Club"],
   summary:
-    "Interactive audiovisual dance piece with Grace Kim (Nabii), interpreted by Carmen Y 易嘉敏. Pitch Music & Arts and Babie Club.",
-  role: "Concept, code",
+    "Interactive audiovisual dance work with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Presented at Pitch Music & Arts and Babie Club.",
+  role: "Concept, interactive systems",
   categories: ["Installation", "Interactive", "Collaboration"],
   tags: ["TouchDesigner", "Interactive"],
   links: [
@@ -27,7 +27,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Forgotten, Once Remembered is an interactive audiovisual piece by Nick Marriott and Grace Kim (Nabii), interpreted and brought to life by Carmen Y 易嘉敏. Presented at Pitch Music & Arts Festival and Babie Club, Naarm / Melbourne.",
+        "Forgotten, Once Remembered is an interactive audiovisual piece by Nicholas Marriott and Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Presented at Pitch Music & Arts Festival and Babie Club, Naarm / Melbourne.",
       ],
     },
     {

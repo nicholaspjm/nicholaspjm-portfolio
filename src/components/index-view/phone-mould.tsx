@@ -9,13 +9,13 @@ import type { PhoneWord, PhoneWork } from "./phone-index";
 import { WorkLink } from "./work-link";
 
 /** What is on the first screen, in hundredths of it each way. */
-interface Place { x: number; y: number; /** what it is joined to besides the name */ to?: string[]; /** a work, by name alone */ plain?: true }
+interface Place { x: number; y: number; /** what it is joined to besides the name */ to?: string[]; /** a work, by name alone */ plain?: true; /** too long for one line here */ two?: true }
 const PLACES: Record<string, Place> = {
-  "recent-gigs": { x: 31, y: 17 }, tours: { x: 78, y: 22, to: ["recent-gigs"] }, "recent-visuals": { x: 65, y: 35.5, to: ["tours", "recent-gigs"] }, festivals: { x: 21, y: 35.5, to: ["recent-gigs"] },
-  installations: { x: 71, y: 63.5, to: ["recent-visuals"] }, "music-videos": { x: 27, y: 64.5, to: ["festivals"] }, software: { x: 74, y: 81, to: ["installations"] }, "live-sets": { x: 23, y: 81, to: ["music-videos", "software"] },
+  "recent-gigs": { x: 31, y: 17 }, tours: { x: 78, y: 22, to: ["recent-gigs"] }, "recent-visuals": { x: 69, y: 36, to: ["tours", "recent-gigs"] }, festivals: { x: 24, y: 35, to: ["recent-gigs"] },
+  installations: { x: 71, y: 63.5, to: ["recent-visuals"] }, "music-videos": { x: 25, y: 64, two: true, to: ["festivals"] }, software: { x: 74, y: 81, to: ["installations"] }, "live-sets": { x: 23, y: 82, two: true, to: ["music-videos", "software"] },
   // names most people will know, beside what they are
   a7x: { x: 69, y: 11.5, plain: true, to: ["tours", "recent-gigs"] }, xx: { x: 90, y: 29, plain: true, to: ["tours"] }, meredith: { x: 21, y: 26, plain: true, to: ["festivals", "recent-gigs"] }, a326: { x: 16, y: 44, plain: true, to: ["festivals"] },
-  nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, hybrid: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 91, plain: true, to: ["live-sets"] },
+  nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, hybrid: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 92, plain: true, to: ["live-sets"] },
 };
 const JOINS = Object.entries(PLACES).flatMap(([id, p]) => (p.to ?? []).map((o) => [id, o])) as [string, string][];
 
@@ -114,7 +114,7 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
             <p className="me-name" data-spot="name" data-from="">{site.name.split(" ").map((n) => <span key={n}>{n}</span>)}</p>
             {Object.entries(PLACES).map(([id, p]) => {
               const style = { left: `${p.x}%`, top: `${p.y}%` }, word = words.find((w) => w.id === id);
-              return word ? <button type="button" key={id} className="word" data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
+              return word ? <button type="button" key={id} className={p.two ? "word two" : "word"} data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
             })}
           </>
         )}

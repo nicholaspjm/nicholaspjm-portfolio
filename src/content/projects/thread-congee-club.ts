@@ -11,7 +11,7 @@ export const project: Project = {
   credits: ["Client: Thread, Congee Club", "Ongoing visual design"],
   weight: 0.6,
   summary:
-    "Real-time, audio-reactive GLSL visuals for Thread and Congee Club's first birthday at Miscellania, Naarm / Melbourne.",
+    "Audio-reactive visual design, written in GLSL, for Thread and Congee Club's first birthday at Miscellania, Naarm / Melbourne.",
   role: "Visual design, live performance",
   categories: ["Live Visuals", "Club"],
   tags: ["TouchDesigner", "GLSL"],
@@ -20,13 +20,13 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "A real-time, audio-reactive visual and my second dive into GLSL in TouchDesigner. This time I tried to craft something organic while staying true to the abstraction and palette of Justin Deng's work.",
+        "The aim was an organic system that stayed true to the abstraction and palette of Justin Deng's work.",
       ],
     },
     {
       kind: "text",
       paragraphs: [
-        "I experimented with a 2D physalis growth system in GLSL and TouchDesigner. Reaction-diffusion shaders generate the vein-like lattices, and curl-noise advection drives the natural branching. Local density clamps act like crowding while decay erodes it in low-nutrient regions, resulting in the visual you see.",
+        "The piece is built on a 2D physalis growth system. Reaction-diffusion shaders generate the vein-like lattices, and curl-noise advection drives the natural branching. Local density clamps act like crowding while decay erodes it in low-nutrient regions.",
       ],
     },
   ],

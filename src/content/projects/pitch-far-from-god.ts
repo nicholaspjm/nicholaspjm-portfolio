@@ -7,11 +7,11 @@ export const project: Project = {
   title: "Pitch Music & Arts: Far from God, Close to Heaven",
   section: "installation",
   year: "2025",
-  date: "March 2025, Grampian Plains, VIC",
-  credits: ["Pitch Music & Arts", "Three-hour improvised audiovisual set"],
+  date: "March 2025, Grampian Plains, Victoria",
+  credits: ["Pitch Music & Arts", "Three-hour improvised audiovisual performance"],
   weight: 0.72,
   summary:
-    "A three-hour improvised audiovisual set at Pitch Music & Arts, Grampian Plains, Victoria.",
+    "A three-hour improvised audiovisual performance at Pitch Music & Arts, Grampian Plains, Victoria.",
   role: "Visual design, live performance",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner", "Live Coding"],
@@ -20,7 +20,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "For my second performance at Pitch Music & Arts, I collaborated with Far from God, Close to Heaven on a three-hour improvised audiovisual set. I performed live visuals on stage, transitioning from abstract starry galaxies to intricate microcosms, the visuals reacting in real time to the improvised music and intertwining with my own spontaneous visual storytelling.",
+        "For my second performance at Pitch Music & Arts, I collaborated with Far from God, Close to Heaven on three hours of improvised audiovisual performance. I performed live visuals on stage, transitioning from abstract starry galaxies to intricate microcosms, the visuals reacting in real time to the improvised music and intertwining with my own spontaneous visual storytelling.",
       ],
     },
   ],

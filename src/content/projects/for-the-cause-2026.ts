@@ -10,7 +10,7 @@ export const project: Project = {
   credits: ["Client: For The Cause", "Lighting design and main-stage visuals"],
   weight: 0.85,
   summary:
-    "Full lighting design and main-stage visuals for For The Cause (FTC) 2026, an intimate festival on Boonwurrung Country.",
+    "Lighting design and main-stage visuals for the festival For The Cause 2026, Boonwurrung Country.",
   role: "Lighting design, visual design, live performance",
   categories: ["Festival", "Lighting", "Live Visuals"],
   tags: ["TouchDesigner", "DMX", "GLSL"],

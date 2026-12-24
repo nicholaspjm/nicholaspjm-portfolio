@@ -9,11 +9,11 @@ type Col = "year" | "title" | "detail" | "place";
 
 /** `name` heads the rows, `tab` is the same thing short enough for a tab. */
 const SECTIONS: Record<Section, { name: string; tab: string }> = {
-  tour: { name: "Tours and concerts", tab: "Tours and concerts" },
-  video: { name: "Music videos, commercials, album artwork", tab: "Videos and commercials" },
+  tour: { name: "Tour and concert visuals", tab: "Tour and concert visuals" },
+  video: { name: "Music video, commercial and album visuals", tab: "Video and commercial" },
   installation: { name: "Installations and artworks", tab: "Installations" },
-  performance: { name: "Festivals and live performance", tab: "Festivals" },
-  software: { name: "Apps and tools", tab: "Apps and tools" },
+  performance: { name: "Festival visuals and performance", tab: "Festivals and performance" },
+  software: { name: "Software and tools", tab: "Software and tools" },
   teaching: { name: "Talks and workshops", tab: "Talks and workshops" },
   award: { name: "Awards", tab: "Awards" },
   press: { name: "Press", tab: "Press" },
@@ -23,8 +23,8 @@ const SECTIONS: Record<Section, { name: string; tab: string }> = {
 const COLS: { id: Col; letter: string; name: string }[] = [
   { id: "year", letter: "A", name: "Date" },
   { id: "title", letter: "B", name: "Title" },
-  { id: "detail", letter: "C", name: "What" },
-  { id: "place", letter: "D", name: "Where" },
+  { id: "detail", letter: "C", name: "Description" },
+  { id: "place", letter: "D", name: "Location" },
 ];
 
 /** "Dec 2026", "2025", "ongoing" */

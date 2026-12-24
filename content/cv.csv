@@ -1,14 +1,14 @@
 ﻿section,year,title,detail,place,link_href,link_label
-tour,2026,Nū at Meredith Music Festival,Live visuals for Nū's Sunday morning set.,"Meredith, Victoria, December",/work/nu-meredith/,project
-tour,2026,"Phantasy Break, Tokyo",Live visuals.,"Forest Limit, Tokyo, Japan, 13 November",,
-tour,2026,"Thread, Asia tour",Visual and lighting design for the club night's dates in Asia.,"Chengdu, China, October",/work/thread-asia-tour/,project
-tour,2026,"Nabii, Asia tour","Visual design and tour visuals for a timecoded, 14-song show.","From Naarm / Melbourne, 10 September, to Tokyo",/work/nabii-asia-tour/,project
-tour,2026,"Avenged Sevenfold, world tour","Tour visuals, for the production company See You Later.","World tour, including Rock in Rio, 5 September",/work/avenged-sevenfold-world-tour/,project
-tour,2026,"Nū, opening for Saul Williams",Live visuals for Nū's opening set at “Saul Williams meets Carlos Niño & Friends”.,"RISING, Melbourne Recital Centre, 5 June",/work/nu-saul-williams/,project
-tour,2026,"The xx, festival tour","Visual design that reacts to the music, with MTLA Studio, Axonbody and Forms.","Coachella main stage, April, and other festivals",/work/the-xx-festival-tour/,project
+tour,2026,Nū at Meredith Music Festival,Visual design for Nū's performance.,"Meredith, Victoria, December",/work/nu-meredith/,project
+tour,2026,"Phantasy Break, Tokyo",Live visual design.,"Forest Limit, Tokyo, Japan, 13 November",,
+tour,2026,"Thread, Asia tour",Visual and lighting design for Thread's dates in Asia.,"Chengdu, China, October",/work/thread-asia-tour/,project
+tour,2026,"Nabii, Asia tour","Tour visual design for a timecoded, 14-song show.","From Naarm / Melbourne, 10 September, to Tokyo",/work/nabii-asia-tour/,project
+tour,2026,"Avenged Sevenfold, world tour","Tour visual design, for the production company See You Later.","World tour, including Rock in Rio, 5 September",/work/avenged-sevenfold-world-tour/,project
+tour,2026,"Nū, opening for Saul Williams",Visual design for Nū's opening performance at “Saul Williams meets Carlos Niño & Friends”.,"RISING, Melbourne Recital Centre, 5 June",/work/nu-saul-williams/,project
+tour,2026,"The xx, festival tour","Audio-reactive visual design, with MTLA Studio, Axonbody and Forms.","Coachella main stage, April, and other festivals",/work/the-xx-festival-tour/,project
 tour,2026,Ravyn Lenae at Sips & Sounds Music Festival,Stage visual design.,"Austin, Texas, 13 March",/work/ravyn-lenae-sips-and-sounds/,project
 tour,2026,"Its Murph, Weightless Tour",Tour visual design.,North America,/work/its-murph-weightless-tour/,project
-tour,2026,"Hand Clap, album launch",Live visuals for the launch of the album “Upon Reflection”.,"Nicholas Building, Naarm / Melbourne, 22 May",/work/handclap-album-launch/,project
+tour,2026,"Hand Clap, album launch",Visual design for the launch of the album “Upon Reflection”.,"Nicholas Building, Naarm / Melbourne, 22 May",/work/handclap-album-launch/,project
 tour,2025,Reptant and 1800Play,Live visual design.,,/work/reptant/,project
 video,2026,"Odetari ft. SOYEON, “DON'T DIE”",Visual effects for the official music video.,Released March,/work/odetari-dont-die/,project
 video,2026,"Nike, Air Liquid Max","Visual effects and visual design for the launch commercial, built from 3D scans (Gaussian splats).",Launched March,/work/nike-air-liquid-max/,project
@@ -19,25 +19,25 @@ installation,2026,Through the Looking Glass,"Large-scale reactive light installa
 installation,2026,"Mach1 Festival, tent installation",Installation and visual design.,"Victoria, March",/work/mach1-festival/,project
 installation,2026,Abstracted Organica,Series of works that grow Australian landscapes with real-time biological simulation.,,/work/abstracted-organica/,project
 installation,2025,Hybrid 1.0,"Installation of 640 LEDs behind frosted acrylic, responding to sound.","Group exhibition by Platform Presents, Naarm / Melbourne, December",/work/hybrid-1-0/,project
-installation,2025,Bugskin,Interactive installation for an immersive art party by Platform Presents.,"Norla Dome, Naarm / Melbourne, 15 August",https://www.platformpresents.com.au/events,listing
-installation,2025,"Forgotten, Once Remembered","Interactive dance piece with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.","Pitch Music & Arts, and Babie Club, Naarm / Melbourne, March",/work/forgotten-once-remembered/,project
+installation,2025,Bugskin,Interactive installation for an immersive art event by Platform Presents.,"Norla Dome, Naarm / Melbourne, 15 August",https://www.platformpresents.com.au/events,listing
+installation,2025,"Forgotten, Once Remembered","Interactive dance work with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.","Pitch Music & Arts, and Babie Club, Naarm / Melbourne, March",/work/forgotten-once-remembered/,project
 installation,2024,"Platform Presents, fifth birthday","Interactive portal installation, and projection-mapped visuals performed live.","Abbotsford Convent and QQQ, Naarm / Melbourne, 9 November",,
-installation,2024,Autumn Contemplations,Personal series of real-time studies in an autumn palette.,,/work/autumn-contemplations/,project
-performance,2026,A3 Festival 2026,"Live visuals for an LED wall and six LED towers, with Joli Boardman and Studio John Fish.","Lardner Park, Victoria, November",/work/a3-festival-2026/,project
+installation,2024,Autumn Contemplations,Series of real-time studies in an autumn palette.,,/work/autumn-contemplations/,project
+performance,2026,A3 Festival 2026,"Visual design and live performance for an LED wall and six LED towers, with Joli Boardman and Studio John Fish.","Lardner Park, Victoria, November",/work/a3-festival-2026/,project
 performance,2026,Ryozenji temple,"Live visual performance, projected onto screens inside the temple hall.","Shizuoka, Japan, 15 November",/work/ryozenji-temple/,project
-performance,2026,SYS_ERROR,"Led the visual and spatial design of an audiovisual club night by Platform Presents, with Jessica Dang on set and lighting.","The Industrique, Naarm / Melbourne, 17 July",/work/system-error/,project
+performance,2026,SYS_ERROR,"Led the visual and spatial design of an audiovisual event by Platform Presents, with Jessica Dang on set and lighting.","The Industrique, Naarm / Melbourne, 17 July",/work/system-error/,project
 performance,2026,For The Cause 2026,"Lighting design and operation, and main-stage visuals.","Boonwurrung Country, Victoria, March",/work/for-the-cause-2026/,project
 performance,2026,Pitch Music & Arts 2026,"Visual design and live performance, solo.","Grampian Plains, Victoria, March",/work/pitch-2026/,project
 performance,2025,"A3 Festival 2025, main stage",Visual design and live performance.,"Lardner Park, Victoria, November",/work/a3-festival/,project
 performance,2025,"TOPIA Festival, main stage",Visual design and live performance for the festival by TESSELATE.,"Abbotsford Convent, Naarm / Melbourne, 26 September",/work/topia-festival/,project
 performance,2025,"For The Cause 2025, main stage",Visual design across the whole festival.,"Boonwurrung Country, Victoria, March",/work/for-the-cause-25/,project
-performance,2025,"Pitch Music & Arts 2025: Far from God, Close to Heaven",Three-hour improvised audiovisual set.,"Grampian Plains, Victoria, March",/work/pitch-far-from-god/,project
+performance,2025,"Pitch Music & Arts 2025: Far from God, Close to Heaven",Three-hour improvised audiovisual performance.,"Grampian Plains, Victoria, March",/work/pitch-far-from-god/,project
 performance,2025,Cat Among Animals,"Live-coded audiovisual performance with Steve Pan, curated by Chloé.","Oddany Gallery, Naarm / Melbourne",/work/cat-among-animals/,project
-performance,2025,"Thread & Congee Club, first birthday",Live visuals for the club night.,"Miscellania, Naarm / Melbourne",/work/thread-congee-club/,project
-performance,2025,Live audiovisual performances,"Series across 2024 and 2025, with sound and visuals built live in front of the audience.","dshut, Six12 and Oddany Gallery, Naarm / Melbourne",/work/live-coding/,project
+performance,2025,"Thread & Congee Club, first birthday",Audio-reactive visual design.,"Miscellania, Naarm / Melbourne",/work/thread-congee-club/,project
+performance,2025,Live audiovisual performances,"Series across 2024 and 2025, with sound and visuals composed in front of the audience.","dshut, Six12 and Oddany Gallery, Naarm / Melbourne",/work/live-coding/,project
 performance,2024,Atmos,"Visuals mapped onto the inside of a dome and performed live, with Steph Judd.","Norla Dome, Naarm / Melbourne, October",/work/atmos-norla-dome/,project
 software,2026,CueCue,App for playing and organising the music on DJ USB drives.,iPhone and Android,https://cuecuedj.app,cuecuedj.app
-software,2026,Dream Deposit,Website and projection for an installation by Nabii. Visitors type in a dream and it joins the others.,In the browser,https://nicholaspjm.github.io/dream-deposit-live/,open
+software,2026,Dream Deposit,Website and projection for an installation by Nabii. Visitors type in a dream and it joins a shared archive.,In the browser,https://nicholaspjm.github.io/dream-deposit-live/,open
 software,2026,patchplot,Lighting plan software for clubs and small venues.,In the browser,https://nicholaspjm.github.io/patchplot/,open
 software,2026,gobo,Tool for controlling stage lights by writing code live.,In the browser,https://gobolive.cc/,open
 software,2026,nts desktop,"Unofficial desktop player for NTS Radio, for Mac and Windows.",Desktop app,https://github.com/nicholaspjm/nts-desktop,github
@@ -46,7 +46,7 @@ software,2026,Woven Touch,"Tool that weaves text, images and 3D shapes into thre
 software,2026,palette chooser,Tool that picks a colour palette from any image or live video.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/touchdesigner-161131590,patreon
 software,2026,TD-Notes-Tools,Notebook and sticky-note panels for working inside TouchDesigner.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/free-notes-tool-160785727,patreon
 software,2026,datamosh,Tool for performing with video-compression glitches live.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/free-datamosh-150619699,patreon
-software,2026,blob tracker,Program that tracks moving shapes in a webcam or video and draws lines between them.,Desktop app,https://github.com/nicholaspjm/blobtracker,github
+software,2026,blob tracker,Software that tracks moving shapes in a webcam or video and draws lines between them.,Desktop app,https://github.com/nicholaspjm/blobtracker,github
 software,2026,web blob tracker,"The blob tracker for the browser, with nothing to install.",In the browser,https://nicholaspjm.github.io/web-blob-tracker/,open
 software,2024,wiki visualiser,"Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",,https://www.patreon.com/stevencokerfan,patreon
 teaching,ongoing,"Touch Collective, co-founder","TouchDesigner workshops, artist talks and live visual events.","Naarm / Melbourne and online, since 2024",/work/touch-collective/,project
@@ -54,7 +54,7 @@ teaching,ongoing,"YouTube, @nicholaspjm",TouchDesigner tutorials and creative co
 teaching,2026,"Talk, “Crafting New Worlds with Biomimicry”","How living systems can be simulated in TouchDesigner, with every simulation running live.","THE3.EDU meetup, Foshan, China, 7 October",/work/crafting-new-worlds-with-biomimicry/,project
 teaching,2026,TouchDesigner workshop with Platform Presents,"For beginners, on audio-reactive particles. Hosted with Jessica Dang.","Sydney, 8 August",https://derivative.ca/workshop/sydney-australia-workshop-and-meetup/75140,listing
 teaching,2026,Touch Collective online workshops,TouchDesigner workshops.,"Online, February and March",,
-teaching,2025,"Talk, Creative Technology Melbourne","Artist talk, introducing the artist's own practice.",Naarm / Melbourne,,
+teaching,2025,"Talk, Creative Technology Melbourne",Artist talk introducing the practice.,Naarm / Melbourne,,
 teaching,2025,"Workshop, Melbourne Fringe Festival","Introductory TouchDesigner workshop, taught with Minnie Park as Touch Collective.","Science Gallery Melbourne, 3 October",https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between,article
 teaching,2025,Touch Collective workshops,"Three TouchDesigner workshops for beginners, one of them with Platform Presents.","City Library, 8 June; online, 29 June; No Vacancy Gallery, 15 November",https://derivative.ca/workshop/touchcollective-workshop-1-learn-build-your-first-audio-reactive-visual/72058,listing
 award,2026,"Nine Inch Nails, Grammy Award for Best Rock Song",Won by the band for “As Alive As You Need Me To Be”. Visual design for the song's official music video.,"68th Grammy Awards, 1 February",/work/nin-as-alive-as-you-need-me-to-be/,project

@@ -10,8 +10,8 @@ export const project: Project = {
   credits: ["Client: Hand Clap", "Album launch visuals"],
   weight: 0.6,
   summary:
-    "Visuals for Hand Clap's album launch, Naarm / Melbourne.",
-  role: "Live visuals",
+    "Visual design for the launch of Hand Clap's album “Upon Reflection”, Nicholas Building, Naarm / Melbourne.",
+  role: "Concert visual design",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
@@ -25,7 +25,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visuals for the album launch of Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Naarm / Melbourne.",
+        "Visual design for the album launch of Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Naarm / Melbourne.",
       ],
     },
   ],

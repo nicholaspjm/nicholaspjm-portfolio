@@ -9,8 +9,8 @@ export const project: Project = {
   credits: ["Client: For The Cause", "Main-stage visual design"],
   weight: 0.75,
   summary:
-    "Main-stage visual design for For The Cause (FTC), an intimate festival on Boonwurrung Country.",
-  role: "Visual / lighting design",
+    "Main-stage visual design for the festival For The Cause 2025, Boonwurrung Country.",
+  role: "Visual and lighting design",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner", "GLSL"],
   images: [
@@ -31,7 +31,7 @@ export const project: Project = {
     {
       kind: "text",
       paragraphs: [
-        "I built an endlessly evolving GLSL fractal as the backbone of the set, alongside a suite of other real-time GLSL pieces that reacted to the night.",
+        "I built an endlessly evolving GLSL fractal as the basis of the visuals, alongside a series of other real-time GLSL works.",
       ],
     },
     {

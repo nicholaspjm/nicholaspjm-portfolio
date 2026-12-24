@@ -11,7 +11,7 @@ export const project: Project = {
   credits: ["Client: Atmos", "Norla Dome", "Projection-mapped visuals", "With Steph Judd"],
   weight: 0.6,
   summary:
-    "Live, projection-mapped visuals for Atmos at the Norla Dome, Naarm / Melbourne.",
+    "Projection-mapped visual design for Atmos, performed live inside the Norla Dome, Naarm / Melbourne.",
   role: "Visual design, live performance",
   categories: ["Live Visuals", "Projection Mapping"],
   tags: ["TouchDesigner"],

@@ -18,7 +18,7 @@ export const project: Project = {
     {
       youtube: "SLvYbaZUn-Y",
       start: 3885,
-      caption: "Weightless Tour live set",
+      caption: "Weightless Tour, North America",
     },
   ],
   blocks: [
@@ -32,7 +32,7 @@ export const project: Project = {
     {
       kind: "embed",
       url: "https://www.youtube.com/embed/SLvYbaZUn-Y?start=3885",
-      caption: "Weightless Tour live set",
+      caption: "Weightless Tour, North America",
     },
   ],
 };

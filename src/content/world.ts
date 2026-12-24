@@ -21,7 +21,7 @@ export const places: Place[] = [
   { id: "victoria", name: "Victoria, festivals", area: "Australia", at: [142.7, -37.2], works: ["a326", "meredith", "a3", "pitch26", "pitchffg", "ftc26", "ftc25", "mach1"] },
   { id: "sydney", name: "Sydney", area: "Australia", at: [151.21, -33.87], works: ["a7x"], also: ["TouchDesigner workshop with Platform Presents, 2026"] },
   { id: "brisbane", name: "Brisbane", area: "Australia", at: [153.03, -27.47], works: ["a7x"] },
-  { id: "aotearoa", name: "Born here, 1999", area: "Aotearoa New Zealand", at: [172.6, -42.2], works: [], also: ["Aotearoa New Zealand"] },
+  { id: "aotearoa", name: "Birthplace, 1999", area: "Aotearoa New Zealand", at: [172.6, -42.2], works: [], also: ["Aotearoa New Zealand"] },
   { id: "auckland", name: "Auckland", area: "Aotearoa New Zealand", at: [174.76, -36.85], works: ["a7x"] },
   { id: "tokyo", name: "Tokyo", area: "Asia", at: [139.69, 35.69], works: ["nabii", "a7x"], also: ["Phantasy Break, Forest Limit, 2026"] },
   { id: "shizuoka", name: "Shizuoka", area: "Asia", at: [138.38, 34.98], works: ["ryozenji"] },

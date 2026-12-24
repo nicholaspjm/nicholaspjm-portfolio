@@ -8,7 +8,7 @@ export const project: Project = {
   credits: ["Client: smokedope2016", "Released via Lyrical Lemonade", "Official music video"],
   weight: 0.75,
   summary:
-    "Official music video visual design for smokedope2016 via Lyrical Lemonade. Gaussian splat environments built from 3D scans.",
+    "Visual design for smokedope2016's official music video “2016LYFE”, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.",
   role: "Visual design",
   categories: ["Music Video", "VFX"],
   tags: ["TouchDesigner", "Gaussian Splat", "3D Scan"],
@@ -32,7 +32,7 @@ export const project: Project = {
     {
       kind: "text",
       paragraphs: [
-        "The result is a visual language that feels alive. Scenes reconstructed from real space, then made to breathe and come apart in ways only real-time tooling makes possible.",
+        "Scenes reconstructed from real spaces move, separate and reform in real time.",
       ],
     },
     {

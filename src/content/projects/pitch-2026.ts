@@ -11,7 +11,7 @@ export const project: Project = {
   credits: ["Client: Pitch Music & Arts"],
   weight: 0.7,
   summary:
-    "Solo visual design and live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
+    "Visual design and solo live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
   role: "Visual design, live performance",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -24,7 +24,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Solo visual design and live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
+        "Visual design and solo live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
       ],
     },
   ],

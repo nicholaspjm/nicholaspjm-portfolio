@@ -2,7 +2,7 @@ import type { Project } from "@/types/content";
 
 export const project: Project = {
   slug: "live-coding",
-  title: "Live AV Performances",
+  title: "Live Audiovisual Performances",
   section: "installation",
   year: "2025",
   date: "2024-2025, Naarm / Melbourne",
@@ -14,7 +14,7 @@ export const project: Project = {
   categories: ["Performance", "Live Coding"],
   tags: ["TouchDesigner", "GLSL", "Live Coding"],
   images: [
-    { src: "/images/projects/live-coding/01.png", caption: "Live coding set" },
+    { src: "/images/projects/live-coding/01.png", caption: "Live-coded performance" },
     { src: "/images/projects/live-coding/02.jpg", caption: "Performance" },
     { src: "/images/projects/live-coding/03.jpg", caption: "On stage" },
     { src: "/images/projects/live-coding/04.jpg", caption: "Rendered frame" },
@@ -46,7 +46,7 @@ export const project: Project = {
       src: "/videos/projects/live-coding/01.mp4",
       ratio: "9/16",
       autoplay: false,
-      caption: "Set capture",
+      caption: "Performance documentation",
     },
   ],
 };

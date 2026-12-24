@@ -9,9 +9,9 @@ import { urlOf, yearOf } from "@/components/index-view/data";
 import { ListView, type ListRow } from "@/components/list-view/list-view";
 
 export const metadata: Metadata = pageMeta({
-  title: "List of work, shows, workshops and talks",
+  title: "All work: visual design, installation, performance and teaching",
   description:
-    "Every project, show, live visual set, workshop and talk by Nicholas Marriott (nicholaspjm), newest first: tours, festivals, music videos, installations and software from Naarm / Melbourne.",
+    "Every project by Nicholas Marriott (nicholaspjm), newest first: tour and festival visual design, music video visuals, installations, audiovisual performance, software and teaching, from Naarm / Melbourne.",
   path: "/work/",
 });
 

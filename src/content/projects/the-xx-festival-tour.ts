@@ -28,9 +28,9 @@ export const project: Project = {
   credits: ["Client: The xx", "Presented at Coachella, main stage", "Festival tour visual design"],
   weight: 1,
   writeup:
-    "Audio-reactive visuals for The xx's 2026 festival run, including the Coachella main stage, with MTLA Studio, Axonbody and Forms.",
+    "Audio-reactive visual design for The xx's 2026 festival tour, including the Coachella main stage, with MTLA Studio, Axonbody and Forms.",
   summary:
-    "Audio-reactive TouchDesigner visual design for The xx's 2026 festival tour, including Coachella Main Stage.",
+    "Audio-reactive visual design for The xx's 2026 festival tour, including the Coachella main stage.",
   role: "Visual design",
   categories: ["Live Visuals", "Touring"],
   tags: ["TouchDesigner", "Audio-reactive"],
@@ -41,7 +41,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Audio-reactive TouchDesigner visual design for The xx's 2026 festival run, including Coachella Main Stage. Built in collaboration with MTLA Studio, Axonbody and Forms.",
+        "Audio-reactive visual design for The xx's 2026 festival tour, including the Coachella main stage. Built in collaboration with MTLA Studio, Axonbody and Forms.",
       ],
     },
     // Add media once files are in the folders, e.g.:

@@ -10,8 +10,8 @@ export const project: Project = {
   credits: ["Client: Nū", "Opening for Saul Williams meets Carlos Niño & Friends", "Melbourne Recital Centre, RISING"],
   weight: 0.7,
   summary:
-    "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, RISING 2026.",
-  role: "Live visuals",
+    "Visual design for Nū's opening performance for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, RISING 2026.",
+  role: "Concert visual design",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
@@ -22,7 +22,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals for Nū's opening set for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, part of RISING 2026, Naarm / Melbourne.",
+        "Visual design for Nū's opening performance for Saul Williams meets Carlos Niño & Friends at Melbourne Recital Centre, part of RISING 2026, Naarm / Melbourne.",
       ],
     },
   ],

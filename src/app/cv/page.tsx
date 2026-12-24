@@ -6,7 +6,7 @@ import { CVSheet } from "@/components/ui/cv-sheet";
 import "./cv.css";
 
 export const metadata: Metadata = pageMeta({
-  title: "CV: tours, festivals, installations and teaching",
+  title: "CV: visual design, installation, performance and teaching",
   description:
     "Curriculum vitae for Nicholas Marriott: tour and festival visuals, music videos, installations, live performance, apps and tools, talks and workshops, awards, press and education.",
   path: "/cv/",

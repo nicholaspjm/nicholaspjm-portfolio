@@ -12,7 +12,7 @@ export const project: Project = {
   weight: 0.75,
   summary:
     "Live visual performance at Ryozenji temple, Shizuoka, Japan.",
-  role: "Live visuals",
+  role: "Live visual performance",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [

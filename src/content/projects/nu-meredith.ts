@@ -11,20 +11,20 @@ export const project: Project = {
   credits: ["Client: Nū", "Meredith Music Festival, Supernatural Amphitheatre"],
   weight: 0.7,
   summary:
-    "Live visuals for Nū's Sunday morning set at Meredith Music Festival 2026.",
-  role: "Live visuals",
+    "Visual design for Nū's performance at Meredith Music Festival 2026.",
+  role: "Concert visual design",
   categories: ["Festival", "Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { src: "/images/projects/nu-meredith/01.jpg", caption: "During the set" },
-    { video: "/videos/projects/nu-meredith/stage-1.mp4", caption: "During the set" },
+    { src: "/images/projects/nu-meredith/01.jpg", caption: "During the performance" },
+    { video: "/videos/projects/nu-meredith/stage-1.mp4", caption: "During the performance" },
   ],
   blocks: [
     {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals for Nū's Sunday morning set at Meredith Music Festival 2026. The set ran in full daylight, with the visuals played live from the video desk facing the stage.",
+        "Visual design for Nū's performance at Meredith Music Festival 2026. The performance took place in full daylight, with the visuals played live from the video desk facing the stage.",
       ],
     },
   ],

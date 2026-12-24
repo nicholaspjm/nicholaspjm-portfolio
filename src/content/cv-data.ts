@@ -13,7 +13,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Nū at Meredith Music Festival",
-    "detail": "Live visuals for Nū's Sunday morning set.",
+    "detail": "Visual design for Nū's performance.",
     "place": "Meredith, Victoria, December",
     "link": {
       "href": "/work/nu-meredith/",
@@ -24,14 +24,14 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Phantasy Break, Tokyo",
-    "detail": "Live visuals.",
+    "detail": "Live visual design.",
     "place": "Forest Limit, Tokyo, Japan, 13 November"
   },
   {
     "section": "tour",
     "year": "2026",
     "title": "Thread, Asia tour",
-    "detail": "Visual and lighting design for the club night's dates in Asia.",
+    "detail": "Visual and lighting design for Thread's dates in Asia.",
     "place": "Chengdu, China, October",
     "link": {
       "href": "/work/thread-asia-tour/",
@@ -42,7 +42,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Nabii, Asia tour",
-    "detail": "Visual design and tour visuals for a timecoded, 14-song show.",
+    "detail": "Tour visual design for a timecoded, 14-song show.",
     "place": "From Naarm / Melbourne, 10 September, to Tokyo",
     "link": {
       "href": "/work/nabii-asia-tour/",
@@ -53,7 +53,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Avenged Sevenfold, world tour",
-    "detail": "Tour visuals, for the production company See You Later.",
+    "detail": "Tour visual design, for the production company See You Later.",
     "place": "World tour, including Rock in Rio, 5 September",
     "link": {
       "href": "/work/avenged-sevenfold-world-tour/",
@@ -64,7 +64,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Nū, opening for Saul Williams",
-    "detail": "Live visuals for Nū's opening set at “Saul Williams meets Carlos Niño & Friends”.",
+    "detail": "Visual design for Nū's opening performance at “Saul Williams meets Carlos Niño & Friends”.",
     "place": "RISING, Melbourne Recital Centre, 5 June",
     "link": {
       "href": "/work/nu-saul-williams/",
@@ -75,7 +75,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "The xx, festival tour",
-    "detail": "Visual design that reacts to the music, with MTLA Studio, Axonbody and Forms.",
+    "detail": "Audio-reactive visual design, with MTLA Studio, Axonbody and Forms.",
     "place": "Coachella main stage, April, and other festivals",
     "link": {
       "href": "/work/the-xx-festival-tour/",
@@ -108,7 +108,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Hand Clap, album launch",
-    "detail": "Live visuals for the launch of the album “Upon Reflection”.",
+    "detail": "Visual design for the launch of the album “Upon Reflection”.",
     "place": "Nicholas Building, Naarm / Melbourne, 22 May",
     "link": {
       "href": "/work/handclap-album-launch/",
@@ -226,7 +226,7 @@ export const cvEntries: CVEntry[] = [
     "section": "installation",
     "year": "2025",
     "title": "Bugskin",
-    "detail": "Interactive installation for an immersive art party by Platform Presents.",
+    "detail": "Interactive installation for an immersive art event by Platform Presents.",
     "place": "Norla Dome, Naarm / Melbourne, 15 August",
     "link": {
       "href": "https://www.platformpresents.com.au/events",
@@ -237,7 +237,7 @@ export const cvEntries: CVEntry[] = [
     "section": "installation",
     "year": "2025",
     "title": "Forgotten, Once Remembered",
-    "detail": "Interactive dance piece with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.",
+    "detail": "Interactive dance work with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Concept and code.",
     "place": "Pitch Music & Arts, and Babie Club, Naarm / Melbourne, March",
     "link": {
       "href": "/work/forgotten-once-remembered/",
@@ -255,7 +255,7 @@ export const cvEntries: CVEntry[] = [
     "section": "installation",
     "year": "2024",
     "title": "Autumn Contemplations",
-    "detail": "Personal series of real-time studies in an autumn palette.",
+    "detail": "Series of real-time studies in an autumn palette.",
     "link": {
       "href": "/work/autumn-contemplations/",
       "label": "project"
@@ -265,7 +265,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "A3 Festival 2026",
-    "detail": "Live visuals for an LED wall and six LED towers, with Joli Boardman and Studio John Fish.",
+    "detail": "Visual design and live performance for an LED wall and six LED towers, with Joli Boardman and Studio John Fish.",
     "place": "Lardner Park, Victoria, November",
     "link": {
       "href": "/work/a3-festival-2026/",
@@ -287,7 +287,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "SYS_ERROR",
-    "detail": "Led the visual and spatial design of an audiovisual club night by Platform Presents, with Jessica Dang on set and lighting.",
+    "detail": "Led the visual and spatial design of an audiovisual event by Platform Presents, with Jessica Dang on set and lighting.",
     "place": "The Industrique, Naarm / Melbourne, 17 July",
     "link": {
       "href": "/work/system-error/",
@@ -353,7 +353,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2025",
     "title": "Pitch Music & Arts 2025: Far from God, Close to Heaven",
-    "detail": "Three-hour improvised audiovisual set.",
+    "detail": "Three-hour improvised audiovisual performance.",
     "place": "Grampian Plains, Victoria, March",
     "link": {
       "href": "/work/pitch-far-from-god/",
@@ -375,7 +375,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2025",
     "title": "Thread & Congee Club, first birthday",
-    "detail": "Live visuals for the club night.",
+    "detail": "Audio-reactive visual design.",
     "place": "Miscellania, Naarm / Melbourne",
     "link": {
       "href": "/work/thread-congee-club/",
@@ -386,7 +386,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2025",
     "title": "Live audiovisual performances",
-    "detail": "Series across 2024 and 2025, with sound and visuals built live in front of the audience.",
+    "detail": "Series across 2024 and 2025, with sound and visuals composed in front of the audience.",
     "place": "dshut, Six12 and Oddany Gallery, Naarm / Melbourne",
     "link": {
       "href": "/work/live-coding/",
@@ -419,7 +419,7 @@ export const cvEntries: CVEntry[] = [
     "section": "software",
     "year": "2026",
     "title": "Dream Deposit",
-    "detail": "Website and projection for an installation by Nabii. Visitors type in a dream and it joins the others.",
+    "detail": "Website and projection for an installation by Nabii. Visitors type in a dream and it joins a shared archive.",
     "place": "In the browser",
     "link": {
       "href": "https://nicholaspjm.github.io/dream-deposit-live/",
@@ -518,7 +518,7 @@ export const cvEntries: CVEntry[] = [
     "section": "software",
     "year": "2026",
     "title": "blob tracker",
-    "detail": "Program that tracks moving shapes in a webcam or video and draws lines between them.",
+    "detail": "Software that tracks moving shapes in a webcam or video and draws lines between them.",
     "place": "Desktop app",
     "link": {
       "href": "https://github.com/nicholaspjm/blobtracker",
@@ -601,7 +601,7 @@ export const cvEntries: CVEntry[] = [
     "section": "teaching",
     "year": "2025",
     "title": "Talk, Creative Technology Melbourne",
-    "detail": "Artist talk, introducing the artist's own practice.",
+    "detail": "Artist talk introducing the practice.",
     "place": "Naarm / Melbourne"
   },
   {

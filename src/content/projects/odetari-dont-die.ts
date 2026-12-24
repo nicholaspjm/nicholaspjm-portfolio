@@ -8,8 +8,8 @@ export const project: Project = {
   credits: ["Client: Odetari", "Featuring SOYEON of (G)I-DLE", "Official music video"],
   weight: 0.8,
   summary:
-    "VFX for Odetari's official music video for “DON'T DIE”, featuring SOYEON of (G)I-DLE.",
-  role: "VFX",
+    "Visual effects for Odetari's official music video for “DON'T DIE”, featuring SOYEON of (G)I-DLE.",
+  role: "Visual effects",
   categories: ["Music Video", "VFX"],
   tags: ["TouchDesigner"],
   links: [{ href: "https://youtu.be/h3FZlwFDwy4", label: "official video" }],
