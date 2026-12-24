@@ -3,10 +3,13 @@
  * place to another. A tour is a line from city to city in the order it went;
  * anything shown once is joined to where it was made. Two ways to see it:
  *
- * 1 both: a globe and a flat sheet at the same time. A place on one is joined
- *   to itself on the other, and the globe turns to follow a tour as it is drawn.
+ * 1 both: a globe with a flat sheet under it. A place on one is joined to
+ *   itself on the other, and the globe turns to follow a tour as it is drawn.
  * 2 round: the whole world seen from one place, every other at its true
  *   distance and direction. Pressing one rolls the world over to it.
+ * 3 globe: the globe on its own, larger.
+ *
+ * In a wide window the names stand in two columns, one at each side.
  *
  * The globe and the round one can be turned by dragging.
  */
@@ -127,7 +130,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   function pairs() {
     if (panes.length < 2 || !lit.size) return; const [g, s] = panes, few = lit.size < 3 || tour.length > 0;
     // on a tour, only the city it has got to
-    for (const n of tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : lit) { const [x, y, seen] = g.spot(places[n].at), [X, Y] = s.spot(places[n].at); if (!seen) continue; const m = Math.max(40, (X - x) * 0.45); c.strokeStyle = ink; c.lineWidth = few ? 1.3 : 0.7; c.globalAlpha = few ? 1 : 0.5; c.beginPath(); c.moveTo(x, y); if (W < 700) c.lineTo(X, Y); else c.bezierCurveTo(x + m, y, X - m * 0.4, Y - 60, X, Y); c.stroke(); } c.globalAlpha = 1;
+    for (const n of tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : lit) { const [x, y, seen] = g.spot(places[n].at), [X, Y] = s.spot(places[n].at); if (!seen) continue; const m = Math.max(30, (Y - y) * 0.4); c.strokeStyle = ink; c.lineWidth = few ? 1.3 : 0.7; c.globalAlpha = few ? 1 : 0.5; c.beginPath(); c.moveTo(x, y); if (W < 700) c.lineTo(X, Y); else c.bezierCurveTo(x, y + m, X, Y - m, X, Y); c.stroke(); } c.globalAlpha = 1;
   }
 
   /* ---------- names ---------- */
@@ -135,16 +138,20 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   const tagY = places.map(() => NaN);
   /** Seen from one place, every other is named at the side, in the order they come, on a line of its own. */
   function sides(p: Pane) {
-    c.font = `13px ${FACE}`; c.textBaseline = "middle"; const cx = (p.box[0] + p.box[2]) / 2, at = places.map((q) => p.spot(q.at)), half = [places.map((_, n) => n).filter((n) => at[n][0] < cx), places.map((_, n) => n).filter((n) => at[n][0] >= cx)];
+    c.font = `13px ${FACE}`; c.textBaseline = "middle"; const cx = (p.box[0] + p.box[2]) / 2, at = places.map((q) => p.spot(q.at)), turns = p.kind === "globe", west = (n: number) => /Europe|Americas/.test(places[n].area);
+    // a globe turns too far for its names to follow, so there each has a side and a place in it for good
+    const half = [0, 1].map((side) => places.map((_, n) => n).filter((n) => Number(turns ? !west(n) : at[n][0] >= cx) === side));
     // neither side much longer than the other
-    for (const [a, o, sign] of [[half[0], half[1], -1], [half[1], half[0], 1]] as const) { a.sort((q, z) => sign * (at[z][0] - at[q][0])); while (a.length > 20) o.push(a.pop()!); }
+    if (!turns) for (const [a, o, sign] of [[half[0], half[1], -1], [half[1], half[0], 1]] as const) { a.sort((q, z) => sign * (at[z][0] - at[q][0])); while (a.length > 20) o.push(a.pop()!); }
     let moving = false; boxes = [];
     half.forEach((list, right) => {
-      list.sort((a, e) => at[a][1] - at[e][1]); const step = Math.min(34, (H - 40) / list.length), top = H / 2 - ((list.length - 1) * step) / 2;
+      list.sort((a, e) => (turns ? places[e].at[1] - places[a].at[1] : at[a][1] - at[e][1])); const step = Math.min(34, (H - 40) / list.length), top = H / 2 - ((list.length - 1) * step) / 2;
       list.forEach((n, i) => {
         const want = top + i * step; if (Number.isNaN(tagY[n]) || calm) tagY[n] = want; else if (Math.abs(want - tagY[n]) > 0.4) { tagY[n] += (want - tagY[n]) * 0.16; moving = true; } else tagY[n] = want;
         const on = lit.has(n), any = lit.size > 0, name = places[n].name.toLowerCase(), w = c.measureText(name).width, x = right ? W - w - 6 : 6, y = tagY[n], [px, py] = at[n], edge = right ? x - 7 : x + w + 7;
-        c.strokeStyle = c.fillStyle = ink; c.lineWidth = on ? 1 : 0.6; c.globalAlpha = on ? 0.9 : any ? 0.07 : 0.24; c.beginPath(); c.moveTo(edge, y); c.bezierCurveTo((edge + px) / 2, y, (edge + px) / 2, py, px, py); c.stroke();
+        c.strokeStyle = c.fillStyle = ink; c.lineWidth = on ? 1 : 0.6; c.globalAlpha = on ? 0.9 : any ? 0.07 : 0.24; // nor does a line cross the globe to reach the far side of it
+        if (turns) c.globalAlpha *= clamp(1.5 - ((right ? cx - px : px - cx) / (cx - p.box[0])) * 2.5, 0, 1);
+        if (at[n][2]) { c.beginPath(); c.moveTo(edge, y); c.bezierCurveTo((edge + px) / 2, y, (edge + px) / 2, py, px, py); c.stroke(); }
         c.globalAlpha = on || !any ? 1 : 0.45; if (on) { c.fillRect(x - 4, y - 9, w + 8, 18); c.fillStyle = bg; } c.fillText(name, x, y + 0.5); c.globalAlpha = 1; boxes.push({ n, x: x - 6, y: y - step / 2, w: w + 12, h: step });
       });
     });
@@ -174,7 +181,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     if (view.to) { const { g, at } = between([view.lon, view.lat], view.to), [lon, lat] = calm || g < 0.004 ? view.to : at(view.quick); view.lon = lon; view.lat = lat; if (calm || g < 0.004) view.to = null; more = true; }
     ground(); c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.drawImage(back, 0, 0, back.width * 2, back.height * 2);
     for (const p of panes) { edges(p); joins(p); } pairs();
-    const last = panes[panes.length - 1]; if (last.kind === "round" && W >= 700) { if (sides(last)) more = true; } else names(last);
+    const last = panes[panes.length - 1]; if (W >= 700) { if (sides(last)) more = true; } else names(last);
     if (more) go();
   }
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -202,12 +209,12 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
 
   function size() {
     const w = frame.clientWidth, phone = w < 700; let h = frame.clientHeight; const now = `${w}x${phone ? "" : h}`; if (w < 50 || now === was) return; was = now; const flat = TALL / 360;
-    if (phone) { h = way === 2 ? w : Math.round(w * 0.94 + w * flat + 14); frame.style.height = `${h}px`; } else frame.style.height = "";
+    if (phone) { h = way !== 1 ? w : Math.round(w * 0.94 + w * flat + 14); frame.style.height = `${h}px`; } else frame.style.height = "";
     W = w; H = h; D = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); canvas.style.width = W + "px"; canvas.style.height = H + "px";
     if (way === 1) {
       if (phone) panes = [globe(W / 2, W * 0.45 + 6, W * 0.45), sheet(8, W * 0.94 + 6, W - 16)];
-      else { const r = Math.min(H * 0.3, W * 0.21), s = Math.min(W * 0.61, (H * 0.58) / flat); panes = [globe(r * 1.1 + 10, r * 1.13 + 12, r), sheet(W - s - 4, H - s * flat - 14, s)]; }
-    } else panes = [round(W / 2, H / 2, Math.min(H / 2 - 10, phone ? W / 2 - 8 : W / 2 - 190))];
+      else { const s = Math.min(W - 390, (H * 0.4) / flat), low = s * flat, r = Math.min((H - low - 78) / 2, s / 2); panes = [globe(W / 2, r + 38, r), sheet((W - s) / 2, H - low - 14, s)]; }
+    } else if (way === 3) panes = [globe(W / 2, H / 2 + 8, Math.min(H / 2 - 36, phone ? W / 2 - 14 : W / 2 - 200))]; else panes = [round(W / 2, H / 2, Math.min(H / 2 - 10, phone ? W / 2 - 8 : W / 2 - 190))];
     painted = ""; go();
   }
   const colour = () => { ink = getComputedStyle(canvas).color; bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff"; rgb = ink.match(/\d+/g)!.map(Number); painted = ""; go(); };
@@ -220,9 +227,9 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     light(ids, t) {
       lit = new Set(ids.map(index).filter((n) => n >= 0)); const next = t && tours[t] ? tours[t].map(index) : []; if (next.join() !== tour.join()) { tour = next; drawn = 0; }
       // the globe turns to what is pointed at, unless it was found on the globe itself
-      if (way === 1 && lit.size && !tour.length && pointed < 0) { view.to = [...places[[...lit][0]].at]; view.quick = 0.16; } go();
+      if (way !== 2 && lit.size && !tour.length && pointed < 0) { view.to = [...places[[...lit][0]].at]; view.quick = 0.16; } go();
     },
-    centre(id) { if (way === 1 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.1; go(); },
+    centre(id) { if (way !== 2 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.1; go(); },
     stop() { off.abort(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); cancelAnimationFrame(raf); frame.style.height = ""; },
   };
 }

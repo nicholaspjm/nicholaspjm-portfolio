@@ -9,7 +9,8 @@
  *
  * Network: every name in a place worked out ahead of time, beside what it has
  * most to do with, in lots with open space between them. Pointing at one opens pictures beside
- * it; everything else steps aside for them, lines and all, and steps back.
+ * it; everything else steps aside for them, lines and all, and steps back. A phone
+ * has a tall one, where pressing a name lights it and the page still scrolls.
  *
  * Ring: every name the same distance from the next, every join across the
  * middle, and the words with most work under them in bold. There are two for now. On its own it turns
@@ -23,7 +24,7 @@ export type Look = keyof typeof LOOKS;
 export interface MapLink { still: string | null; note: string; text: string }
 /** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
 export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string> }
-export type Plans = Record<"wide" | "tall" | "net", Plan>;
+export type Plans = Record<"wide" | "tall" | "net" | "netTall", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void;
   /** The ring: what stays lit while nothing is pointed at. */
   rest(ids: string[]): void }
@@ -150,7 +151,9 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
     for (const n of nodes) { n.x = n.tx = n.hx; n.y = n.ty = n.hy; }
-    place(); onLight = scene; plansOf.clear();
+    place(); plansOf.clear();
+    // a phone has no room for pictures between the names: what is pressed is told below
+    if (!free) return; onLight = scene;
     // while nothing else is going on, so that pointing never waits for it
     const ahead = nodes.slice(), next = () => { const n = ahead.pop(); if (!n) return; if (!plansOf.has(n)) plansOf.set(n, solve(n)); idle = setTimeout(next, 4); }; idle = setTimeout(next, 120);
   }
@@ -296,7 +299,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
 
   /* ---------- moving about, in the network ---------- */
-  let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false; const free = look === "network";
+  let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false, free = look === "network";
   const put = (v: number[]) => { view = v; svg.setAttribute("viewBox", v.map(f).join(" ")); };
   function glide(to: number[]) { cancelAnimationFrame(slide); if (calm) return put(to); const a = view, t0 = performance.now(), t = (n: number) => { const k = Math.min(1, (n - t0) / 380), z = 1 - (1 - k) ** 3; put(a.map((p, i) => p + (to[i] - p) * z)); if (k < 1) slide = requestAnimationFrame(t); }; slide = requestAnimationFrame(t); }
   function zoom(by: number, x = 0.5, y = 0.5, now = false) { const w = clamp(view[2] / by, W / 4, W * 1.15), z = w / view[2], ax = view[0] + x * view[2], ay = view[1] + y * view[3], to = [ax - (ax - view[0]) * z, ay - (ay - view[1]) * z, w, view[3] * z]; if (now) { cancelAnimationFrame(slide); put(to); } else glide(to); }
@@ -332,11 +335,11 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   /* ---------- fitting the window ---------- */
   function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
-    const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
-    frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
+    const w = frame.clientWidth, phone = look !== "ring" && w < 700, net = look === "network", plan = input.plans?.[net ? (phone ? "netTall" : "net") : phone ? "tall" : "wide"]; clear(); if (w < 50) return;
+    frame.style.height = phone && plan ? `${Math.round(plan.H * (net ? Math.max(w / plan.W, plan.W / w) : w / plan.W))}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
-    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
-    if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
+    free = net && !phone; const q = net ? phone ? 1 : Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
+    if (net) { if (plan) network(plan); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
     svg.classList.add("ready"); light();
   }
   let was = "", rz: ReturnType<typeof setTimeout> | undefined;

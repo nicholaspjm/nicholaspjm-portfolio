@@ -336,7 +336,8 @@ body:has(.web) .foot-nav { display: none; }
 @media (max-width: 699px) {
   .web.web { height: auto; padding-bottom: 20px; flex-direction: column; }
   .web-side { flex: none; width: 100%; }
-  .web-list, .zoom, .looks [data-look="network"], .looks [data-look="ring"] { display: none; }
+  .web-list, .zoom, .looks [data-look="ring"] { display: none; }
+  .map-network > svg { touch-action: auto; cursor: auto; }
   .looks { margin: 0 14px; }
   .web-map { flex: none; width: 100%; margin: 0; }
   .world-list { display: block; margin: 18px 14px 0; font: 14px/20px var(--font-data); }

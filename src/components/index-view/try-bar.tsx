@@ -9,7 +9,7 @@ const choices = {
   radial: ["this", "previous"],
   /** what is behind the names on the organic map */
   names: ["blocks", "grown", "solid"],
-  world: ["both", "round"],
+  world: ["both", "round", "globe"],
 } as const;
 export type Tried = keyof typeof choices;
 const tried: Record<Tried, number> = { ring: 2, radial: 2, names: 1, world: 1 };

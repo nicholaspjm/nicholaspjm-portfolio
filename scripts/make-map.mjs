@@ -134,9 +134,9 @@ function even(N, W, H, pairs, { seed = 1, pull = .16, wide = .62, pad = 12 } = {
  * works pull each other, and lots that share nothing push apart. Nothing evens
  * it out afterwards; names are only kept from touching.
  */
-function network(seed) {
-  const W = 1180, H = 800; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * 700, y: (rnd() - .5) * 460, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
+function network(seed, W = 1180, H = 800) {
+  const tall = H > W; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * (tall ? 260 : 700), y: (rnd() - .5) * (tall ? 800 : 460), vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
   for (const [a, b] of mapJoins) { by[a].near.push(by[b]); by[b].near.push(by[a]); }
   const own = mapJoins.filter(j => !j.includes(HUB)), count = n => n.near.filter(o => o !== hub).length;
   const apart = (p, g = 1) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = (a.rx + b.rx + 14) * g - Math.abs(a.x - b.x), oy = (a.ry + b.ry + 9) * g - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; if (ox < oy * 1.6) { const d = Math.sign(b.x - a.x || 1) * ox / 2; a.x -= d; b.x += d; } else { const d = Math.sign(b.y - a.y || 1) * oy / 2; a.y -= d; b.y += d; } } } };
@@ -148,7 +148,7 @@ function network(seed) {
     for (const [p, q] of own) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy * 1.5) || 1, k = (l - 46) / l * al * .62 / Math.min(count(a), count(b)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
     // nearly everything is made in TouchDesigner, so it belongs to no lot and stays in the thick of them
     for (const n of hub.near) { hub.vx += (n.x - hub.x) * .02 * al; hub.vy += (n.y - hub.y) * .02 * al; }
-    for (const n of N) { n.vx = (n.vx - n.x * .010 * al) * .6; n.vy = (n.vy - n.y * .022 * al) * .6; n.x += n.vx; n.y += n.vy; }
+    for (const n of N) { n.vx = (n.vx - n.x * (tall ? .05 : .010) * al) * .6; n.vy = (n.vy - n.y * (tall ? .006 : .022) * al) * .6; n.x += n.vx; n.y += n.vy; }
     apart(1, .4 + .6 * (1 - al));
   }
   // to the size of the sheet, the same amount each way
@@ -178,5 +178,8 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
 }
 const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
 console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
+const small = Array.from({ length: 60 }, (_, i) => network(101 + i * 977, 390, 1120)).sort((a, b) => a.score - b.score)[0];
+console.log("network, tall", small.score.toFixed(2), "crossings", small.cross, "overlaps", small.over, "uneven", small.uneven.toFixed(2));
+plans.netTall = { W: small.W, H: small.H, at: small.at, routes: {} };
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");

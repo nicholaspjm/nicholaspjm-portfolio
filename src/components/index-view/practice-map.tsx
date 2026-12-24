@@ -28,7 +28,7 @@ const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by 
 /**
  * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
- * pressing it says what it is. A phone has the slime mould and the world.
+ * pressing it says what it is. A phone has all but the ring.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
@@ -47,7 +47,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     const begin = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
       const all = Object.keys(LOOKS) as Look[];
-      if (matchMedia("(max-width: 699px)").matches) setLook(q === "world" ? "world" : "mould");
+      if (matchMedia("(max-width: 699px)").matches) setLook(q === "world" || q === "network" ? q : "mould");
       else {
         if (q && q in VIEWS) openWith(q as View, "choice");
         const { look: l, by: b } = opening ?? openWith(all[Math.floor(Math.random() * all.length)], "chance");
