@@ -49,7 +49,7 @@ export function PhoneMap({ nodes, joins, held, pick }: { nodes: MapNode[]; joins
 
   const lit = held ?? (turn >= 0 ? words[turn].id : null), kin = (id: string) => id === lit || wires.some(([a, b]) => (a === lit && b === id) || (b === lit && a === id));
   const name = (n: MapNode) => (
-    <button type="button" key={n.id} data-id={n.id} className={lit && kin(n.id) ? "on" : undefined} aria-pressed={n.id === held} onClick={() => pick(n.id === held ? null : n.id)}><span>{WORDS[n.id] ?? CALLED[n.id] ?? n.short ?? n.label}</span></button>
+    <button type="button" key={n.id} data-id={n.id} data-name={n.label} className={lit && kin(n.id) ? "on" : undefined} aria-pressed={n.id === held} onClick={() => pick(n.id === held ? null : n.id)}><span>{WORDS[n.id] ?? CALLED[n.id] ?? n.short ?? n.label}</span></button>
   );
   return (
     <div className={`web-map map-lines${lit ? " lit" : ""}`} ref={root} role="group" aria-label="Map of the practice: works joined to kinds of work">

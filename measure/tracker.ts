@@ -66,7 +66,7 @@
     if (!t?.closest) return "";
     const up = (s: string) => t.closest<HTMLElement>(s);
     let e: HTMLElement | null;
-    if ((e = up("svg .n"))) return "n:" + e.dataset.id + (up(".ringed") ? "@ring" : "");
+    if ((e = up("svg .n,.map-lines button"))) return "n:" + e.dataset.id + (up(".ringed") ? "@ring" : "");
     if ((e = up("svg .pic"))) return `n:${e.dataset.id}@pic`;
     if ((e = up(".web-list button"))) return "row:" + slug(e.textContent); // the list has names only
     if ((e = up("[data-jump]"))) return "jump:" + slug(e.dataset.jump);
@@ -77,7 +77,7 @@
     if ((e = up(".looks button"))) return "look:" + slug(e.textContent);
     if ((e = up(".about-this button"))) {
       if (e.matches(".shut")) return "panel:close";
-      const n = [...d.querySelectorAll<HTMLElement>("svg .n")].find((x) => x.getAttribute("aria-label") === e!.textContent);
+      const n = [...d.querySelectorAll<HTMLElement>("svg .n,.map-lines button")].find((x) => (x.dataset.name ?? x.getAttribute("aria-label")) === e!.textContent);
       return n ? "panel:" + n.dataset.id : "panel";
     }
     if (up(".grown")) return "grown";
@@ -95,7 +95,7 @@
     if ((e = up(".tool-rows li"))) return "tool:" + slug(e.querySelector("b")?.textContent);
     if ((e = up("button"))) return `b:${slug(e.className) || "button"}@${zone(e)}`;
     if (up("[data-stack]")) return "stack";
-    if (up(".web svg")) return "map";
+    if (up(".web svg,.map-lines")) return "map";
     if (up(".ringed")) return "ring";
     if ((e = up("input"))) return "field@" + zone(e);
     if ((e = up(".cap,.credits,.filed,.fig,.sheet,.info section"))) return "bare:" + (slug(e.className) || "info");
@@ -109,7 +109,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.land,.net .card,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.land,.net .card,.web svg[role],.map-lines,.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {
@@ -186,7 +186,7 @@
     if (++ticks % 4 === 1) watch();
     if (mx >= 0 && Date.now() - moved < 10_000 && (path === "/" || path === "/map/")) { const c = Math.floor((my + scrollY) / 40) * 50 + Math.min(49, Math.floor((mx / innerWidth) * 50)); heat.set(c, (heat.get(c) ?? 0) + 1); }
     // a word held on the index, or a name gathered on the map
-    const h = d.querySelector<HTMLElement>(".fig .k.held, .web svg .n[aria-pressed='true']")?.dataset.id ?? "";
+    const h = d.querySelector<HTMLElement>(".fig .k.held, .web svg .n[aria-pressed='true'], .map-lines [aria-pressed='true']")?.dataset.id ?? "";
     // which way of drawing the map they were given, or asked for
     const web = d.querySelector<HTMLElement>(".web[data-by]")?.dataset, a = web ? `${web.look}/${web.by}` : "";
     if (a !== arm) { if (a) put("arm", "map", web!.look!, web!.by!); arm = a; }
