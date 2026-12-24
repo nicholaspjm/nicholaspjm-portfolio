@@ -9,28 +9,27 @@ import type { PhoneWord, PhoneWork } from "./phone-index";
 import { WorkLink } from "./work-link";
 
 /** What is on the first screen, in hundredths of it each way. */
-interface Place { x: number; y: number; /** what it is joined to besides the name */ to?: string[]; /** a work, by name alone */ plain?: true; /** too long for one line here */ two?: true }
+interface Place { x: number; y: number; /** what it is joined to besides the name */ to?: string[]; /** a work, by name alone */ plain?: true }
 const PLACES: Record<string, Place> = {
-  "recent-gigs": { x: 31, y: 17 }, tours: { x: 78, y: 22, to: ["recent-gigs"] }, "recent-visuals": { x: 69, y: 36, to: ["tours", "recent-gigs"] }, festivals: { x: 24, y: 35, to: ["recent-gigs"] },
-  installations: { x: 71, y: 63.5, to: ["recent-visuals"] }, "music-videos": { x: 25, y: 64, two: true, to: ["festivals"] }, software: { x: 74, y: 81, to: ["installations"] }, "live-sets": { x: 23, y: 82, two: true, to: ["music-videos", "software"] },
+  "live-sets": { x: 31, y: 17 }, "visual-design": { x: 74, y: 22, to: ["live-sets"] }, "music-videos": { x: 72, y: 36, to: ["visual-design"] }, installations: { x: 25, y: 35.5, to: ["live-sets"] },
+  "generative-art": { x: 71, y: 63.5, to: ["music-videos"] }, lighting: { x: 26, y: 64, to: ["installations"] }, teaching: { x: 73, y: 81, to: ["generative-art"] }, software: { x: 25, y: 81, to: ["lighting", "teaching"] },
   // names most people will know, beside what they are
-  a7x: { x: 69, y: 11.5, plain: true, to: ["tours", "recent-gigs"] }, xx: { x: 90, y: 29, plain: true, to: ["tours"] }, meredith: { x: 21, y: 26, plain: true, to: ["festivals", "recent-gigs"] }, a326: { x: 16, y: 44, plain: true, to: ["festivals"] },
-  nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, hybrid: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 92, plain: true, to: ["live-sets"] },
+  a7x: { x: 69, y: 11.5, plain: true, to: ["visual-design", "live-sets"] }, xx: { x: 90, y: 29, plain: true, to: ["visual-design"] }, meredith: { x: 21, y: 26, plain: true, to: ["live-sets"] }, hybrid: { x: 17, y: 44, plain: true, to: ["installations"] },
+  nike: { x: 86, y: 44, plain: true, to: ["music-videos"] }, organica: { x: 73, y: 72, plain: true, to: ["generative-art"] }, ftc26: { x: 27, y: 73, plain: true, to: ["lighting"] }, touchco: { x: 73, y: 91, plain: true, to: ["teaching"] }, cuecue: { x: 25, y: 91, plain: true, to: ["software"] },
 };
 const JOINS = Object.entries(PLACES).flatMap(([id, p]) => (p.to ?? []).map((o) => [id, o])) as [string, string][];
 
 /** Names for the first screen, where the maps' own would say too little. */
-const CALLED: Record<string, string> = { a326: "a3 festival", hybrid: "hybrid 1.0", pitchffg: "pitch music & arts" };
+const CALLED: Record<string, string> = { hybrid: "hybrid 1.0" };
 
 /** What it grows on into, further down: the selected works, then every other work once, under what it is best known as. Those without a picture yet are names. */
 const PARTS: [word: string, works: string][] = [
   ["selected", "xx a7x nin nike hybrid a326 organica woven"],
-  ["tours", "murph threadtour nabii"],
-  ["festivals", "meredith pitch26 ftc26 ravyn a3 topia ftc25"],
+  ["visual-design", "nabii murph threadtour ravyn a3 topia pitch26 ftc26 ftc25 cheahdx"],
+  ["live-sets", "meredith ryozenji syserror nu handclap cat live thread pitchffg"],
   ["music-videos", "odetari smoke"],
   ["installations", "mach1 chadstone forgotten atmos"],
-  ["live-sets", "ryozenji syserror nu handclap cat live thread pitchffg"],
-  ["generative-art", "cheahdx autumn"],
+  ["generative-art", "autumn"],
   ["software", "cuecue dream patchplot gobo nts"],
   ["teaching", "gum touchco"],
 ];
@@ -107,14 +106,14 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
                 <button type="button" onClick={() => see(open.word)}>all {open.word.works.length}</button>
               </p>
             </div>
-            {few.map((w, i) => <Shown key={w.id} w={w} what={`${w.what}, ${open.word.id === "recent-gigs" ? w.month : w.year}`} style={spots[i]} />)}
+            {few.map((w, i) => <Shown key={w.id} w={w} what={`${w.what}, ${w.year}`} style={spots[i]} />)}
           </>
         ) : (
           <>
             <p className="me-name" data-spot="name" data-from="">{site.name.split(" ").map((n) => <span key={n}>{n}</span>)}</p>
             {Object.entries(PLACES).map(([id, p]) => {
               const style = { left: `${p.x}%`, top: `${p.y}%` }, word = words.find((w) => w.id === id);
-              return word ? <button type="button" key={id} className={p.two ? "word two" : "word"} data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
+              return word ? <button type="button" key={id} className="word" data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
             })}
           </>
         )}

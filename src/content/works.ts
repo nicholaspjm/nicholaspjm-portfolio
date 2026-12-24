@@ -57,9 +57,9 @@ const all: Work[] = [
   { id: "live", slug: "live-coding", name: "Live Audiovisual Performances", role: "Audiovisual performance", text: "A series of live audiovisual performances at dshut, Six12 and Oddany Gallery, 2024 to 2025, with sound and visuals composed in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, Audiovisual Performance", role: "Live coding, audiovisual performance", text: "Live-coded audiovisual performance with Steve Pan, curated by Chloé at Oddany Gallery, Naarm / Melbourne.", clip: "cat-among-animals/together.mp4" },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts 2025, Visual Performance", role: "Visual design, live performance", text: "A three-hour improvised audiovisual performance with Far from God, Close to Heaven at Pitch Music & Arts, Grampian Plains, Victoria.", still: "thumbs/pitch-far-from-god/01.jpg" },
-  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, Music Video Visuals", role: "Music video visual design", text: "Visual design for Nine Inch Nails' official music video “As Alive As You Need Me To Be”, developed in TouchDesigner.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", yt: { id: "SnMyroAH0rg", start: 40 } },
+  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, Music Video VFX", role: "Music video VFX", text: "Visual design for Nine Inch Nails' official music video “As Alive As You Need Me To Be”, developed in TouchDesigner.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", yt: { id: "SnMyroAH0rg", start: 40 } },
   { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, Music Video VFX", role: "Visual effects", text: "Visual effects for Odetari's official music video “DON'T DIE”, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg", yt: { id: "h3FZlwFDwy4", start: 30 } },
-  { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016 “2016LYFE”, Music Video Visuals", role: "Music video visual design", text: "Visual design for the official music video, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.", wide: "frames/hd/smoke.jpg", clip: "smokedope2016-2016lyfe/04.mp4" },
+  { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016 “2016LYFE”, Music Video VFX", role: "Music video VFX", text: "Visual design for the official music video, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.", wide: "frames/hd/smoke.jpg", clip: "smokedope2016-2016lyfe/04.mp4" },
   { id: "nike", slug: "nike-air-liquid-max", name: "Nike Air Liquid Max, Commercial VFX", role: "Visual effects, visual design", text: "Visual effects for Nike's Air Liquid Max launch commercial, built with Gaussian splats.", still: "thumbs/nike-air-liquid-max/IMG_0125.JPEG" },
   { id: "cheahdx", slug: "cheahdx-purespace", name: "cheahdx / Purespace, Album Artwork", role: "Album artwork, visual identity", text: "Album artwork and visual identity for releases by cheahdx and the Purespace label.", still: "thumbs/cheahdx-purespace/IMG_0010.JPEG" },
   { id: "chadstone", slug: "through-the-looking-glass-chadstone", name: "Through the Looking Glass, Light Installation", role: "Concept, visual design", text: "A large-scale reactive light environment, Naarm / Melbourne.", wide: "frames/hd/chadstone.jpg", clip: "through-the-looking-glass-chadstone/columns.mp4", start: 0.7 },
@@ -95,14 +95,13 @@ const entries: EntryGroup[] = [
   // What someone would book, commission or come to see. No two should be ways of
   // saying the same thing, and a personal piece is filed by what it is.
   { title: "Visual design", kind: "kind", words: [
-    { name: "Tour visuals", works: "xx a7x murph nabii threadtour" },
-    { name: "Festival stage visuals", works: "xx a7x ravyn a3 a326 topia meredith nu ftc26 ftc25 pitch26" },
+    { name: "Tour and festival visuals", works: "xx a7x murph nabii threadtour ravyn a3 a326 topia meredith nu ftc26 ftc25 pitch26" },
     { name: "Stage lighting design", works: "ftc26 ftc25 threadtour patchplot gobo" },
-    { name: "Music video visuals and VFX", id: "music-videos-and-vfx", works: "nin odetari smoke nike" },
+    { name: "VFX", id: "music-videos-and-vfx", works: "nin odetari smoke nike" },
     { name: "Commercial and brand work", works: "nike chadstone" },
     { name: "Album artwork", works: "cheahdx" },
   ] },
-  { title: "Art and performance", kind: "kind", words: [
+  { title: "Performance and installation", kind: "kind", words: [
     { name: "Live audiovisual performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
     { name: "Installations", works: "chadstone hybrid mach1 dream" },
     { name: "Interactive art", works: "forgotten chadstone dream woven" },
@@ -129,7 +128,7 @@ const entries: EntryGroup[] = [
   { title: "Selected clients", kind: "place", words: [
     { name: "Avenged Sevenfold", note: "world tour visual design, 2026", works: "a7x" },
     { name: "The xx", note: "Coachella and festival tour visuals, 2026", works: "xx" },
-    { name: "Nine Inch Nails", note: "music video visual design, 2025", works: "nin" },
+    { name: "Nine Inch Nails", note: "music video VFX, 2025", works: "nin" },
     { name: "Nike", note: "Air Liquid Max commercial VFX, 2026", works: "nike" },
     { name: "Ravyn Lenae", note: "festival stage visual design, 2026", works: "ravyn" },
     { name: "Odetari ft. SOYEON", note: "music video VFX, 2026", works: "odetari" },
@@ -154,7 +153,7 @@ const entries: EntryGroup[] = [
  *  of each group is the large one, and `kinds` are the words beside them.
  *  Installations come first, then performances, the newest first. */
 const shelves = [
-  { title: "Visual design", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour visuals", "Festival stage visuals", "Music video visuals and VFX", "Commercial and brand work", "Album artwork"] },
+  { title: "Visual design", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "VFX", "Commercial and brand work", "Album artwork"] },
   { title: "Installation & performance", short: "Installation", list: "hybrid mach1 chadstone meredith a326 ryozenji syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", wall: "hybrid mach1 chadstone meredith a326 ryozenji syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Stage lighting design"] },
   { title: "Generative & interactive", short: "Generative", list: "organica autumn woven", wall: "organica autumn woven", kinds: ["Generative art", "Interactive art"] },
   { title: "Software", short: "Software", list: "cuecue dream patchplot gobo nts", wall: "cuecue dream patchplot gobo nts", kinds: ["App development", "Web development", "Software for artists"] },

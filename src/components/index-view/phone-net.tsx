@@ -10,7 +10,7 @@ export const NETS = ["trunk", "swipe", "opens", "follows"] as const;
 type Net = (typeof NETS)[number];
 
 /** What someone would come for, in two rows across the top. */
-const SECTIONS: [id: string, name: string][] = [["tours", "Tour visuals"], ["festivals", "Festival visuals"], ["music-videos", "Music video visuals"], ["installations", "Installations"], ["live-sets", "Audiovisual performance"], ["generative-art", "Generative art"], ["software", "Software"]];
+const SECTIONS: [id: string, name: string][] = [["visual-design", "Visual design"], ["live-sets", "Performance"], ["music-videos", "VFX"], ["installations", "Installations"], ["generative-art", "Generative art"], ["software", "Software"]];
 /** Shown until a section is asked for. */
 const SELECTED = "xx nin a326 hybrid a7x organica ryozenji nike chadstone cuecue murph meredith odetari patchplot".split(" ");
 

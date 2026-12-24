@@ -9,10 +9,10 @@ type Col = "year" | "title" | "detail" | "place";
 
 /** `name` heads the rows, `tab` is the same thing short enough for a tab. */
 const SECTIONS: Record<Section, { name: string; tab: string }> = {
-  tour: { name: "Tour and concert visuals", tab: "Tour and concert visuals" },
-  video: { name: "Music video, commercial and album visuals", tab: "Video and commercial" },
+  tour: { name: "Visual design", tab: "Visual design" },
+  video: { name: "VFX, commercial work and album artwork", tab: "VFX and commercial" },
   installation: { name: "Installations and artworks", tab: "Installations" },
-  performance: { name: "Festival visuals and performance", tab: "Festivals and performance" },
+  performance: { name: "Performance", tab: "Performance" },
   software: { name: "Software and tools", tab: "Software and tools" },
   teaching: { name: "Talks and workshops", tab: "Talks and workshops" },
   award: { name: "Awards", tab: "Awards" },

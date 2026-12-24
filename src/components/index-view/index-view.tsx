@@ -4,7 +4,6 @@ import { groups, halves, shelvesOf, words, works, type Group } from "@/content/w
 import { byId, figureData, hrefOf, strip, urlOf, yearOf } from "./data";
 import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
-import { getProjectBySlug } from "@/lib/projects";
 import { Figure } from "./figure";
 import { PhoneIndex, type PhoneWord } from "./phone-index";
 import { PracticeMap } from "./practice-map";
@@ -138,36 +137,26 @@ function Wall() {
 
 const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
 
-/** When a work was, from its project page: "November 2026, Lardner Park" is 2026.11, and 0 where there is no month. */
-const MONTHS = "January February March April May June July August September October November December".split(" ");
-const when = (id: string) => { const d = (byId[id].slug && getProjectBySlug(byId[id].slug!)?.date) || "", m = MONTHS.findIndex((n) => d.includes(n)) + 1; return m ? Number(d.match(/\d{4}/)![0]) * 100 + m : 0; };
 /** The same works for a phone, which has its own front page. */
 const label = Object.fromEntries(mapNodes.map((n) => [n.id, n.short ?? n.label]));
 const onPhone = shelvesOf.flatMap((s) => s.wall.map((id, i) => ({ w: byId[id], first: i === 0 }))).map(({ w, first }) => ({
-  id: w.id, name: halves(w.name)[0], what: halves(w.name)[1] || w.role, month: when(w.id) ? `${MONTHS[(when(w.id) % 100) - 1]} ${yearOf(w)}` : String(yearOf(w)), short: label[w.id], role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5, first,
+  id: w.id, name: halves(w.name)[0], what: halves(w.name)[1] || w.role, short: label[w.id], role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5, first,
   pic: w.still ? strip(w.id, 720) : null, tiny: w.still ? strip(w.id, "strip") : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
 }));
 
 const under = (...ids: string[]) => { const has = new Set(words.filter((w) => ids.includes(w.id)).flatMap((w) => w.works)); return onPhone.filter((w) => has.has(w.id)).map((w) => w.id); };
-/** The largest of the recent shows, then the rest that have a date to them, newest first: a dozen in all. */
-const dated = under("tour-visuals", "festival-stage-visuals", "live-audiovisual-performance").filter(when).sort((a, b) => when(b) - when(a));
-const gigs = [...new Set(["meredith", "a326", "a7x", "xx", ...dated])].slice(0, 12);
-
 /** What a phone calls things: plain words anyone would know. */
 const phoneWords: PhoneWord[] = [
-  { id: "recent-gigs", name: "recent live work", works: gigs },
-  // made for someone else's stage, screen or record, or for its own sake
-  { id: "recent-visuals", name: "visual design", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" ") },
+  // the two halves of the practice: what is designed for a stage or a record, and what is played live
+  { id: "visual-design", name: "visual design", works: under("tour-and-festival-visuals", "commercial-and-brand-work", "album-artwork").filter((id) => id !== "chadstone") },
+  { id: "live-sets", name: "performance", works: under("live-audiovisual-performance") },
   // the best known of each kind, which the page opens with
   { id: "selected", name: "selected works", works: "xx a7x nin nike hybrid a326 organica woven".split(" ") },
-  { id: "tours", name: "tour visuals", works: under("tour-visuals") },
-  { id: "festivals", name: "festival visuals", works: under("festival-stage-visuals") },
-  { id: "music-videos", name: "music video visuals", works: under("music-videos-and-vfx") },
+  { id: "music-videos", name: "vfx", works: under("music-videos-and-vfx") },
   { id: "installations", name: "installations", works: under("installations") },
   { id: "interactive-art", name: "interactive art", works: under("interactive-art") },
   { id: "generative-art", name: "generative art", works: under("generative-art") },
   { id: "lighting", name: "lighting design", works: under("stage-lighting-design") },
-  { id: "live-sets", name: "audiovisual performance", works: under("live-audiovisual-performance") },
   { id: "software", name: "software design", works: under("app-development", "web-development", "software-for-artists") },
   { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];

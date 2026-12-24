@@ -63,6 +63,17 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "tour",
     "year": "2026",
+    "title": "SYS_ERROR",
+    "detail": "Led the visual and spatial design of an audiovisual event by Platform Presents, with Jessica Dang on set and lighting.",
+    "place": "The Industrique, Naarm / Melbourne, 17 July",
+    "link": {
+      "href": "/work/system-error/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "tour",
+    "year": "2026",
     "title": "Nū, opening for Saul Williams",
     "detail": "Visual design for Nū's opening performance at “Saul Williams meets Carlos Niño & Friends”.",
     "place": "RISING, Melbourne Recital Centre, 5 June",
@@ -79,6 +90,17 @@ export const cvEntries: CVEntry[] = [
     "place": "Coachella main stage, April, and other festivals",
     "link": {
       "href": "/work/the-xx-festival-tour/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "tour",
+    "year": "2026",
+    "title": "For The Cause 2026",
+    "detail": "Lighting design and operation, and main-stage visuals.",
+    "place": "Boonwurrung Country, Victoria, March",
+    "link": {
+      "href": "/work/for-the-cause-2026/",
       "label": "project"
     }
   },
@@ -112,6 +134,17 @@ export const cvEntries: CVEntry[] = [
     "place": "Nicholas Building, Naarm / Melbourne, 22 May",
     "link": {
       "href": "/work/handclap-album-launch/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "tour",
+    "year": "2025",
+    "title": "For The Cause 2025, main stage",
+    "detail": "Visual design across the whole festival.",
+    "place": "Boonwurrung Country, Victoria, March",
+    "link": {
+      "href": "/work/for-the-cause-25/",
       "label": "project"
     }
   },
@@ -286,28 +319,6 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "performance",
     "year": "2026",
-    "title": "SYS_ERROR",
-    "detail": "Led the visual and spatial design of an audiovisual event by Platform Presents, with Jessica Dang on set and lighting.",
-    "place": "The Industrique, Naarm / Melbourne, 17 July",
-    "link": {
-      "href": "/work/system-error/",
-      "label": "project"
-    }
-  },
-  {
-    "section": "performance",
-    "year": "2026",
-    "title": "For The Cause 2026",
-    "detail": "Lighting design and operation, and main-stage visuals.",
-    "place": "Boonwurrung Country, Victoria, March",
-    "link": {
-      "href": "/work/for-the-cause-2026/",
-      "label": "project"
-    }
-  },
-  {
-    "section": "performance",
-    "year": "2026",
     "title": "Pitch Music & Arts 2026",
     "detail": "Visual design and live performance, solo.",
     "place": "Grampian Plains, Victoria, March",
@@ -335,17 +346,6 @@ export const cvEntries: CVEntry[] = [
     "place": "Abbotsford Convent, Naarm / Melbourne, 26 September",
     "link": {
       "href": "/work/topia-festival/",
-      "label": "project"
-    }
-  },
-  {
-    "section": "performance",
-    "year": "2025",
-    "title": "For The Cause 2025, main stage",
-    "detail": "Visual design across the whole festival.",
-    "place": "Boonwurrung Country, Victoria, March",
-    "link": {
-      "href": "/work/for-the-cause-25/",
       "label": "project"
     }
   },

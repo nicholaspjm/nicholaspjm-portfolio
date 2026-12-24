@@ -12,8 +12,6 @@ export interface PhoneWork {
   short: string;
   /** what it was: the rest of its name */
   what: string;
-  /** the month as well as the year, where that is known */
-  month: string;
   role: string; year: string; text: string; url: string;
   pic: string | null; set: string;
   /** the picture pressed small, for while the real one is on its way */

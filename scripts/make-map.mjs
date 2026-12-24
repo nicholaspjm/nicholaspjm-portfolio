@@ -2,19 +2,21 @@
 // (by hand, then kept apart) and for a phone, with the routes between its names,
 // and the network. Run after changing src/content/works.ts or map.ts:
 //   npm run make-map
+// or, when only a word was renamed, added or merged, with every other name left where it is:
+//   npm run make-map -- --keep
 // Writes src/content/map.json, which is committed.
 //
 // Where there is no arrangement by hand, several are tried and the most even
 // one is kept; the network is the other way about, in lots. Routes follow the slime-mould rule: a path that is already used
 // is cheaper to use again.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // the content files name each other without an ending
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
 const { mapNodes, mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
 const E = mouldJoins;
 /** Set by hand, in a space of 1300 by 840. Anything new starts beside what it is joined to. */
-const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-visuals": [150, 165], "festival-stage-visuals": [345, 150] };
+const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-and-festival-visuals": [248, 158] };
 
 function arrange(W, H, seed, names = mouldNodes, E = mouldJoins, type) {
 const tall = H > W;
@@ -171,6 +173,23 @@ function network(seed) {
 }
 
 const plans = {};
+if (process.argv.includes("--keep")) {
+  const old = JSON.parse(readFileSync("src/content/map.json", "utf8"));
+  // a new name starts where the ones that went were, and only what it touches makes way
+  const settle = (N, { W, H, at }, gap) => {
+    const gone = Object.keys(at).filter(o => !N.some(n => n.o === o)).map(o => at[o]), from = gone.length ? [0, 1].map(k => gone.reduce((t, p) => t + p[k], 0) / gone.length) : [W / 2, H / 2];
+    N.forEach(n => { [n.x, n.y] = at[n.o] ?? from; });
+    for (let r = 0; r < 400; r++) for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j], ox = (a.w + b.w) / 2 + gap - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + gap - Math.abs(a.y - b.y); if (ox <= 0.01 || oy <= 0.01) continue;
+      if (ox < oy) { const d = Math.sign(a.x - b.x || 1) * ox / 2; a.x += d; b.x -= d; } else { const d = Math.sign(a.y - b.y || 1) * oy / 2; a.y += d; b.y -= d; }
+      for (const n of [a, b]) { n.x = Math.max(n.w / 2 + 6, Math.min(W - n.w / 2 - 6, n.x)); n.y = Math.max(n.h / 2 + 6, Math.min(H - n.h / 2 - 6, n.y)); }
+    }
+    const moved = N.filter(n => at[n.o] && Math.hypot(n.x - at[n.o][0], n.y - at[n.o][1]) > 3).map(n => n.o); console.log("moved", moved.length, moved.join(" "));
+  };
+  for (const name of ["wide", "tall"]) { const best = arrange(old[name].W, old[name].H, 77); settle(best.N, old[name], name === "tall" ? 3 : 6); plans[name] = grow(best); }
+  const N = mapNodes.map(m => ({ o: m.id, w: m.label.length * (m.id === HUB ? 8.6 : 5.8) + (m.type === "w" ? 8 : 16), h: m.id === HUB ? 28 : 20 })); settle(N, old.net, 4);
+  plans.net = { ...old.net, at: Object.fromEntries(N.map(n => [n.o, [Math.round(n.x), Math.round(n.y)]])) };
+} else {
 for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8]]) {
   const best = Array.from({ length: tries }, (_, i) => arrange(W, H, 77 + i * 131)).sort((a, b) => a.score - b.score)[0];
   plans[name] = grow(best);
@@ -179,4 +198,5 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
 const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
 console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
+}
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");
