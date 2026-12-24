@@ -151,7 +151,7 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .cap { margin: 9px 0 0; min-height: 64px; max-width: 78ch; font-size: calc(15px * var(--z)); }
 .cap span { color: var(--soft); white-space: pre-wrap; }
 .cap button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.list, .try-bar.on-phone { display: none; }
+.list { display: none; }
 .views p { margin: 3px 0 0; }
 .views { position: absolute; bottom: 0; left: 0; text-align: right; line-height: calc(18px * var(--z)); }
 .views a { margin-left: 12px; }
@@ -678,24 +678,41 @@ body:has(.web) .foot-nav { display: none; }
   /* the front page (phone-index.tsx): pictures first */
   .first-screen, .wall, .ringed { display: none; }
   .list { display: block; }
-  .list { --u: calc(100vw / 390); }
   .list a { -webkit-touch-callout: none; }
-  /* one thing to play with. The first of the work shows under it */
-  .piece { height: calc(100svh - 72px - 124px); min-height: 220px; margin: 0 -14px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .piece canvas { display: block; width: 100%; height: 100%; color: var(--link); background: var(--bg); image-rendering: pixelated; }
-  .list .said { margin: 7px 0 0; font-size: 15px; line-height: 20px; }
+  /* the menu stays while the pile is held under it */
+  body:has(.pile) .topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .pile { height: calc(100svh - 69px + 7 * 46svh); }
+  .stage { position: sticky; top: 69px; height: calc(100svh - 69px); }
+  .leaves { position: absolute; left: 0; right: 0; top: 8px; bottom: 74px; overflow: hidden; }
+  .leaf { position: absolute; left: 0; top: 0; width: 100%; height: 12.5%; overflow: hidden; background: var(--fill) 0 0 / 100% 100%; will-change: transform; }
+  .leaf img, .leaf video { position: absolute; left: 0; top: 50%; width: 100%; height: var(--open, 100%); transform: translateY(-50%); object-fit: cover; opacity: var(--a, 0); }
+  .stage .said { position: absolute; left: 0; right: 0; bottom: 14px; height: 48px; text-decoration: none; }
+  .stage .said b { position: absolute; left: 0; top: 0; max-width: calc(100% - 26px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: 400; line-height: 26px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .stage .said i { position: absolute; left: 0; top: 26px; font-style: normal; font-size: 15px; line-height: 20px; color: var(--soft); }
+  .stage .skip { position: absolute; right: 0; bottom: 6px; padding: 8px 0 8px 14px; font-size: 15px; line-height: 20px; }
+  .stage svg { position: absolute; left: 0; top: 0; width: calc(100% + 9px); height: 100%; overflow: visible; pointer-events: none; }
+  .stage path { fill: none; stroke: var(--ink); stroke-width: 0.9; }
 
-  /* and all of it, one after another */
-  .works { padding-top: 26px; }
-  .works section { padding-bottom: 22px; }
-  .works h2 { margin: 0 0 9px; font-size: 16px; line-height: 20px; }
-  .works .row { display: block; margin: 0 0 26px; text-decoration: none; }
-  .works .bare { margin-bottom: 14px; }
-  .works .pic { position: relative; display: block; margin: 0 -14px 7px; overflow: hidden; background: var(--fill); }
+  @media (max-width: 350px) { .stage .said b { font-size: 16px; } }
+  /* held sideways there is no room under the pile, so the name goes beside it */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .leaves { right: 42%; bottom: 10px; }
+    .stage .said { left: 60%; top: 2px; }
+    .stage .said b { white-space: normal; position: static; display: block; max-width: none; }
+    .stage .said i { position: static; display: block; }
+    .stage svg { display: none; }
+  }
+
+  /* and all of it: one large, the rest in pairs */
+  .works { padding-top: 30px; scroll-margin-top: 60px; }
+  .works section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; padding-bottom: 46px; }
+  .works h2 { grid-column: 1 / -1; margin: 0 0 -14px; font-size: 16px; line-height: 20px; }
+  .works .row { display: block; text-decoration: none; }
+  .works .wide { grid-column: 1 / -1; }
+  .works .pic { position: relative; display: block; aspect-ratio: 1.5; margin: 0 0 6px; overflow: hidden; background: var(--fill); }
   .works .pic img, .works .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .works b { display: block; font-size: 17px; font-weight: 400; line-height: 21px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-  .works i { display: block; font-style: normal; font-size: 14px; line-height: 19px; color: var(--soft); }
-  .try-bar.on-phone { display: block; right: 10px; bottom: 10px; }
+  .works b { font-size: 16px; font-weight: 400; line-height: 20px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .works i { display: block; font-style: normal; font-size: 14px; line-height: 18px; color: var(--soft); }
 
   .info { display: block; }
   .project { display: block; }
@@ -714,7 +731,6 @@ body:has(.web) .foot-nav { display: none; }
 }
 @media (max-width: 374px) {
   .topnav .go > * { margin-right: 11px; font-size: 15px; }
-  .try-bar.on-phone button { margin-left: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

@@ -2,10 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef } from "react";
-import { PhoneFilm } from "./phone-film";
-import { PhoneMould } from "./phone-mould";
-import { PhoneStrings } from "./phone-strings";
-import { TryBar, useTried } from "./try-bar";
+import { PhonePile } from "./phone-pile";
 import { WorkLink } from "./work-link";
 
 export interface PhoneWork {
@@ -20,50 +17,37 @@ export interface PhoneWork {
 }
 export interface PhoneShelf { short: string; title: string; works: PhoneWork[] }
 
-/** The front page on a phone: one thing to play with, and under it all of the work, one after another. */
+/** The front page on a phone: the pile, and under it all of the work. */
 export function PhoneIndex({ shelves }: { shelves: PhoneShelf[] }) {
-  const way = useTried("phone"), Piece = [PhoneFilm, PhoneMould, PhoneStrings][way - 1], root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => films(root.current!), []);
   return (
-    <div className="list" data-list>
-      <Piece works={shelves.flatMap((s) => s.works)} />
-      <div className="works" ref={root}>
-        {shelves.map((s, n) => (
-          <section key={s.short}>
-            <h2>{s.title}</h2>
-            {s.works.map((w, i) => (
-              <WorkLink key={w.id} href={w.url} data-id={w.id} className={w.pic ? "row" : "row bare"}>
-                {w.pic && <span className="pic" data-clip={w.clip ?? undefined} style={{ aspectRatio: Math.max(1.33, w.shape) }}><img src={w.pic} srcSet={w.set} sizes="100vw" alt="" loading={n || i ? "lazy" : undefined} decoding="async" /></span>}
-                <b>{w.name}</b><i>{w.about}</i>
-              </WorkLink>
-            ))}
-          </section>
-        ))}
+    <div className="list" data-list ref={root}>
+      <PhonePile works={shelves.flatMap((s) => s.works)} />
+      <div className="works" id="all">
+        {shelves.map((s) => {
+          const pics = s.works.filter((w) => w.pic).length;
+          // one large and the rest in pairs; when one is left over it is large too
+          const wide = (i: number) => i === 0 || i >= pics || (pics % 2 === 0 && i === pics - 1);
+          return (
+            <section key={s.short}>
+              <h2>{s.title}</h2>
+              {s.works.map((w, i) => (
+                <WorkLink key={w.id} href={w.url} data-id={w.id} className={`row${wide(i) ? " wide" : ""}${w.pic ? "" : " bare"}`}>
+                  {w.pic && <span className="pic" data-clip={w.clip ?? undefined} style={wide(i) ? { aspectRatio: Math.max(1.33, w.shape) } : undefined}><img src={w.pic} srcSet={w.set} sizes={wide(i) ? "100vw" : "48vw"} alt="" loading="lazy" decoding="async" /></span>}
+                  <b>{w.name}</b><i>{w.about}</i>
+                </WorkLink>
+              ))}
+            </section>
+          );
+        })}
       </div>
-      <TryBar what="phone" />
     </div>
   );
 }
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-/** The grain everything here is dithered with, from 0 to 1. */
-export const grain = (x: number, y: number) => (52.9829189 * ((0.06711056 * x + 0.00583715 * y) % 1)) % 1;
-export const inks = (e: Element) => { const s = getComputedStyle(e), rgb = (c: string) => c.match(/[\d.]+/g)!.slice(0, 3).map(Number); return { ink: rgb(s.color), paper: rgb(s.backgroundColor) }; };
-
-/** Runs `frame` while the piece is on the screen, and says where the finger is. The page still scrolls under it. */
-export function play(e: HTMLElement, frame: (dt: number, now: number) => void, touch: (x: number, y: number, first: boolean) => void, lift?: () => void) {
-  let raf = 0, last = 0, seen = false;
-  const tick = (now: number) => { raf = 0; if (!seen || document.hidden) return; frame(Math.min(0.05, (now - last) / 1000), now); last = now; raf = requestAnimationFrame(tick); };
-  const go = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const watch = new IntersectionObserver(([x]) => { seen = x.isIntersecting; go(); }); watch.observe(e);
-  const at = (x: number, y: number, first: boolean) => { const b = e.getBoundingClientRect(); touch(x - b.left, y - b.top, first); };
-  const start = (v: TouchEvent) => at(v.touches[0].clientX, v.touches[0].clientY, true), move = (v: TouchEvent) => at(v.touches[0].clientX, v.touches[0].clientY, false), end = () => lift?.();
-  // a narrow window on a computer has a mouse
-  const over = (v: PointerEvent) => { if (v.pointerType === "mouse") at(v.clientX, v.clientY, v.type === "pointerenter"); };
-  const on = { passive: true } as const; e.addEventListener("touchstart", start, on); e.addEventListener("touchmove", move, on); e.addEventListener("touchend", end); e.addEventListener("touchcancel", end); e.addEventListener("pointerenter", over); e.addEventListener("pointermove", over); e.addEventListener("pointerleave", end); document.addEventListener("visibilitychange", go);
-  return () => { watch.disconnect(); cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", go); e.removeEventListener("touchstart", start); e.removeEventListener("touchmove", move); e.removeEventListener("touchend", end); e.removeEventListener("touchcancel", end); e.removeEventListener("pointerenter", over); e.removeEventListener("pointermove", over); e.removeEventListener("pointerleave", end); };
-}
+const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** The film nearest the middle of the screen plays, once things have stopped moving. */
 function films(root: HTMLElement) {
