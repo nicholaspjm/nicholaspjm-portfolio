@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PhoneLines, type Graph } from "./phone-lines";
 import { PhoneMould } from "./phone-mould";
-import { PhoneReel } from "./phone-reel";
 import { WorkLink } from "./work-link";
 
 export interface PhoneWork {
@@ -28,8 +27,8 @@ export interface PhoneWork {
 /** A word anyone would know, and the works under it. */
 export interface PhoneWord { id: string; name: string; works: string[] }
 
-/** Three front pages, to compare on a phone before one is chosen. */
-const WAYS = ["mould", "reel", "lines"], KEEP = "npjm-phone";
+/** Two front pages, to compare on a phone before one is chosen. */
+const WAYS = ["mould", "lines"], KEEP = "npjm-phone";
 const trying = () => /^(localhost|127\.0\.0\.1)$|^nicholaspjm-test\./.test(location.hostname);
 
 export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words: PhoneWord[]; graph: Graph }) {
@@ -37,11 +36,10 @@ export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words:
   const [way, setWay] = useState(0), [tries, setTries] = useState(false), [only, setOnly] = useState<PhoneWord | null>(null);
   useEffect(() => {
     if (!trying()) return;
-    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n === 2 || n === 3) setWay(n - 1); });
+    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n === 2) setWay(1); });
     return () => clearTimeout(t);
   }, []);
-  // on the reel, the film is the one at the top
-  useEffect(() => films(root.current!, way ? 0.3 : 0.5), [way]);
+  useEffect(() => films(root.current!), [way]);
   useEffect(() => { dispatchEvent(new Event("scroll")); }, [only]);
   const see = useCallback((w: PhoneWord | null) => { setOnly(w); list.current!.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); }, []);
   const go = (n: number) => { sessionStorage.setItem(KEEP, String(n + 1)); setOnly(null); scrollTo(0, 0); setWay(n); };
@@ -58,14 +56,14 @@ export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words:
             </p>
             {(only ? only.works.map((id) => works.find((w) => w.id === id)!) : works).map((w) => (
               <WorkLink key={w.id} href={w.url} data-id={w.id} className="row">
-                {w.pic && <span className="shot" data-clip={w.clip ?? undefined} style={{ aspectRatio: Math.max(1.33, w.shape) }}><img src={w.pic} srcSet={w.set} sizes="100vw" alt="" loading="lazy" decoding="async" /></span>}
-                <b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span>
+                {w.pic && <img src={w.pic} alt="" loading="lazy" decoding="async" />}
+                <span><b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span></span>
               </WorkLink>
             ))}
           </div>
         </>
-      ) : way === 1 ? <PhoneReel works={works} /> : <PhoneLines works={works} graph={graph} />}
-      {tries && <p className="ways">{WAYS.map((w, i) => <button type="button" key={w} aria-pressed={i === way} onClick={() => go(i)}>{"ABC"[i]} {w}</button>)}</p>}
+      ) : <PhoneLines works={works} graph={graph} />}
+      {tries && <p className="ways">{WAYS.map((w, i) => <button type="button" key={w} aria-pressed={i === way} onClick={() => go(i)}>{"AC"[i]} {w}</button>)}</p>}
     </div>
   );
 }
@@ -80,21 +78,20 @@ export function whenSmall(begin: () => (() => void) | void) {
 }
 const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-/** The film nearest `at` of the way down the screen plays, once things have stopped moving. */
-function films(root: HTMLElement, at: number) {
+/** The film nearest the middle of the screen plays, once things have stopped moving. */
+function films(root: HTMLElement) {
   if (saving() || calm()) return;
   let on: HTMLElement | null = null, v: HTMLVideoElement | null = null, t: ReturnType<typeof setTimeout> | undefined;
   const stop = () => { if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } v = on = null; };
   const look = () => {
     if (!root.offsetParent || document.hidden) return stop();
-    const mid = innerHeight * at;
+    const mid = innerHeight * 0.5;
     const far = (e: HTMLElement) => { const b = e.getBoundingClientRect(); return b.top > -b.height * 0.3 && b.bottom < innerHeight + b.height * 0.3 ? Math.abs((b.top + b.bottom) / 2 - mid) : Infinity; };
     const best = [...root.querySelectorAll<HTMLElement>("[data-clip]")].map((e) => ({ e, d: far(e) })).filter((x) => x.d < Infinity).sort((a, b) => a.d - b.d)[0]?.e ?? null;
     if (best === on && v?.isConnected) return; stop(); if (!best) return;
     on = best; const film = (v = document.createElement("video")); film.muted = film.loop = film.playsInline = true; film.style.opacity = "0"; film.onplaying = () => { film.style.opacity = ""; }; film.src = on.dataset.clip!; on.append(film); film.play().catch(() => {});
   };
   const soon = () => { clearTimeout(t); t = setTimeout(look, 400); };
-  // caught on the way down, so that the reel's own scrolling counts too
-  addEventListener("scroll", soon, { passive: true, capture: true }); document.addEventListener("visibilitychange", soon); soon();
-  return () => { removeEventListener("scroll", soon, { capture: true }); document.removeEventListener("visibilitychange", soon); clearTimeout(t); stop(); };
+  addEventListener("scroll", soon, { passive: true }); document.addEventListener("visibilitychange", soon); soon();
+  return () => { removeEventListener("scroll", soon); document.removeEventListener("visibilitychange", soon); clearTimeout(t); stop(); };
 }

@@ -685,11 +685,15 @@ body:has(.web) .foot-nav { display: none; }
   /* A: the whole first screen is the mould, so the menu is on it and not above it (phone-mould.tsx) */
   html:has([data-way="mould"]) .topnav { display: none; }
   html:has([data-way="mould"]) .page-frame { padding-top: 0; }
-  .land { --screen: max(100svh, 480px); --u: min(1vw, 5.6px); height: calc(var(--screen) + var(--u) * 158); margin: 0 -14px; overflow: hidden; }
-  .land.one { height: var(--screen); }
-  .land .screen { position: absolute; width: 0; height: var(--screen); }
-  .land > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
-  .land > svg { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .land { --screen: max(100svh, 480px); --u: min(1vw, 5.6px); position: relative; margin: 0 -14px; }
+  .land .screen { position: absolute; left: 0; right: 0; height: var(--screen); pointer-events: none; visibility: hidden; }
+  .patch { position: relative; overflow: hidden; }
+  .patch.top { height: var(--screen); }
+  /* each stretch laps over the last by what the mould keeps clear of its edges */
+  .patch + .patch, .top + div > .patch:first-child { margin-top: -8px; }
+  .patch > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
+  .patch > svg { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .near { position: absolute; inset: 0; }
   .land nav { position: absolute; left: 14px; right: 14px; top: 7px; z-index: 2; display: flex; justify-content: space-between; }
   .land nav a { padding: 7px 3px; font: 15px/20px var(--font-data); }
   .near b { font-weight: 400; }
@@ -706,74 +710,54 @@ body:has(.web) .foot-nav { display: none; }
   .under button { padding: 9px 9px 10px; font-size: 15px; line-height: 18px; white-space: nowrap; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .look { color: var(--ink); text-decoration: none; font-size: 14px; line-height: 17px; height: calc(var(--h) + 54px); }
   .look .shot { aspect-ratio: auto; height: var(--h); margin-bottom: 3px; }
-  .look.on { transform: translateX(-50%); }
-  .look b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .look b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .look i { font-style: normal; font-size: 13px; line-height: 16px; color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-  /* C: the figure from the desktop, stood on end: the stack, what is open in it, then words and works joined by lines (phone-lines.tsx) */
-  .lines { position: relative; display: flex; flex-direction: column; padding: 2px 0 12px; overflow: hidden; }
+  /* C: the figure from the desktop, stood on end: the stack, what is open in it, then works, words and works in even rows, joined by lines (phone-lines.tsx) */
+  .topnav:has(~ .page-frame .lines) { padding-left: 22px; padding-right: 22px; }
+  .lines { position: relative; display: flex; flex-direction: column; padding: 4px 0 10px; overflow: hidden; }
   .lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .lines path { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.2; }
-  .lines path.on { stroke-width: 1.1; opacity: 1; }
-  html[data-theme="dark"] .lines path:not(.on) { opacity: 0.42; }
-  .lines .pile { position: relative; flex: 1; min-height: 0; margin: 0 16px; overflow: hidden; touch-action: none; cursor: pointer; }
+  .lines path { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.22; transition: opacity 0.15s; }
+  .lines path.on { stroke-width: 1.2; opacity: 1; }
+  html[data-theme="dark"] .lines path:not(.on) { opacity: 0.4; }
+  .lines .pile { position: relative; flex: 1; min-height: 0; margin: 0 22px; overflow: hidden; touch-action: none; cursor: pointer; }
   .lines .pile .b.plate span { left: 10px; top: 4px; font-size: 17px; line-height: 20px; }
-  .lines .tell { flex: none; height: 70px; margin: 7px 16px 0; overflow: hidden; font-size: 14.5px; line-height: 18px; }
-  .lines .tell p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .lines .tell .top { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; line-height: 20px; color: var(--soft); }
-  .lines .tell .top b { font-weight: 400; color: var(--ink); margin-right: 7px; }
-  .lines .tell .top a { margin-right: 7px; }
-  .lines .graph { flex: none; height: min(380px, 50%); display: flex; justify-content: space-between; margin: 0 16px; touch-action: none; user-select: none; -webkit-user-select: none; font-size: clamp(10.5px, calc((100dvh - 60px) * 0.0195), 14px); line-height: 1; }
-  .graph > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
-  .list:has(.ways) .lines { padding-bottom: 32px; }
-  .graph .mid { text-align: center; align-items: center; }
-  .graph .out { text-align: right; align-items: flex-end; }
-  .graph a, .graph button { display: block; white-space: nowrap; pointer-events: none; -webkit-touch-callout: none; }
-  .graph a { text-underline-offset: 1px; }
-  .graph .soft { color: var(--soft); }
-  .graph .gap { flex: 0 1 5px; }
-  .graph .on.on { color: var(--bg); background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); text-decoration: none; }
-  .graph .kin.kin { color: var(--ink); text-decoration-color: var(--ink); }
-  .graph.busy :is(a, button):not(.on, .kin) { color: var(--off); }
-  .graph.busy a:not(.on, .kin) { color: var(--link-off); }
-  .lines .tag { position: absolute; z-index: 4; transform: translate(-50%, -100%); padding: 6px 10px 7px; background: var(--ink); color: var(--bg); font-size: 20px; line-height: 21px; white-space: nowrap; pointer-events: none; }
+  .lines .tell { flex: none; height: 62px; margin: 10px 22px 12px; overflow: hidden; font-size: 15px; line-height: 19px; }
+  .lines .tell p { margin: 2px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .lines .tell .top { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; line-height: 22px; color: var(--soft); }
+  .lines .tell .top :is(b, a) { margin-right: 9px; font-size: 19px; font-weight: 400; }
+  .lines .tell .top b { color: var(--ink); }
+  .lines .tell p a { text-decoration: none; }
+  .lines .graph { flex: none; height: clamp(230px, 46%, 400px); display: grid; grid-template-columns: 1fr auto 1fr; grid-auto-flow: column; align-items: center; margin: 0 22px; touch-action: none; user-select: none; -webkit-user-select: none; font-size: clamp(11px, min(3.65vw, 2.2dvh), 17px); line-height: 1.15; }
+  .graph a, .graph button { white-space: nowrap; pointer-events: none; -webkit-touch-callout: none; text-decoration: none; transition: color 0.15s; }
+  .graph button { justify-self: center; text-align: center; }
+  .graph a { justify-self: start; }
+  .graph a.out { justify-self: end; }
+  .graph .on.on { color: var(--bg); background: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .graph .kin.kin { color: var(--ink); }
+  .lines .more { flex: none; margin: 9px 22px 0; font-size: 14px; line-height: 18px; color: var(--soft); }
+  .lines .more a { margin-left: 11px; }
 
-  /* B: names down the left, pictures on a reel beside them, and nothing else to scroll (phone-reel.tsx) */
+  /* it never scrolls */
   html:has(.still) { overflow: hidden; }
   body:has(.still) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
   body:has(.still) .foot-nav { display: none; }
   body:has(.still) .page-frame { flex: 1; min-height: 0; padding: 0; }
   body:has(.still) .iv, .list:has(.still), .still { height: 100%; }
-  .reel { display: flex; container-type: size; }
-  .reel ol { flex: none; display: flex; flex-direction: column; margin: 0; padding: 0 10px 12px 14px; list-style: none; touch-action: none; user-select: none; -webkit-user-select: none; cursor: ns-resize; }
-  .reel li { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; }
-  .reel li.gap { margin-top: 7px; }
-  .reel li button { pointer-events: none; padding: 0 4px; margin-left: -4px; white-space: nowrap; font-size: clamp(11px, 2.05cqh, 15px); line-height: 1; padding-bottom: 1px; }
-  .reel li.on button { background: var(--link); color: var(--bg); }
-  .reel li.lifted { z-index: 3; }
-  /* large enough to read past the finger, without moving anything */
-  .reel li.lifted::after { content: attr(data-name); position: absolute; left: -4px; top: 50%; transform: translateY(-50%); padding: 6px 10px 7px; background: var(--link); color: var(--bg); font-size: 21px; line-height: 21px; white-space: nowrap; pointer-events: none; }
-  .reel .pics { position: relative; flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; scroll-padding-top: 3px; scrollbar-width: none; padding: 3px 0 calc(100cqh - 130px); }
-  .reel .pics::-webkit-scrollbar { display: none; }
-  .reel .pics.run { scroll-snap-type: none; }
-  .reel .row { display: block; scroll-snap-align: start; margin-bottom: 22px; padding-right: 14px; color: var(--ink); text-decoration: none; }
-  .reel .shot { margin: 0 -14px 6px 0; background-size: 100% 100%; }
-  .reel .row b { font-weight: 400; font-size: 19px; line-height: 22px; color: var(--link); margin-right: 8px; }
-  .reel .row i { font-style: normal; font-size: 14px; color: var(--soft); }
-  .reel .says { display: block; margin-top: 2px; font-size: 15px; line-height: 19px; }
 
   /* and under it all of the work */
   .works { padding-top: 26px; }
-  .sorts { margin: 0 0 24px; font-size: 23px; line-height: 31px; }
-  .sorts button { color: var(--link); margin-right: 15px; white-space: nowrap; }
+  .sorts { margin: 0 0 22px; font-size: 19px; line-height: 28px; }
+  .sorts button { color: var(--link); margin-right: 14px; white-space: nowrap; }
   .sorts button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .works .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding-bottom: 34px; text-decoration: none; color: var(--ink); }
-  .works .shot { grid-column: 1 / -1; position: relative; display: block; margin: 0 -14px 10px; overflow: hidden; background: var(--fill); }
-  .works .shot img, .works .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .works b { font-size: 23px; font-weight: 400; line-height: 27px; color: var(--link); }
-  .works i { font-style: normal; font-size: 16px; line-height: 27px; color: var(--soft); }
-  .works .says { grid-column: 1 / -1; margin-top: 3px; max-width: 34em; font-size: 16px; line-height: 21px; }
+  .works .row { display: flex; gap: 12px; min-height: 96px; margin-bottom: 14px; text-decoration: none; color: var(--ink); }
+  .works .row > img { flex: none; width: 118px; height: 96px; object-fit: cover; background: var(--fill); }
+  .works .row > span { flex: 1; min-width: 0; margin-top: -4px; }
+  .works .row > span:first-child { margin-left: 130px; }
+  .works b { font-size: 19px; font-weight: 400; line-height: 23px; color: var(--link); margin-right: 8px; }
+  .works i { font-style: normal; font-size: 14px; color: var(--soft); }
+  .works .says { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 1px; font-size: 14.5px; line-height: 18px; }
 
   .info { display: block; }
   .project { display: block; }

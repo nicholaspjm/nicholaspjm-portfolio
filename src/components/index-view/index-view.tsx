@@ -163,19 +163,23 @@ const phoneWords: PhoneWord[] = [
   { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx") },
   { id: "installations", name: "installations", works: under("installations") },
   { id: "interactive-art", name: "interactive art", works: under("interactive-art") },
+  { id: "generative-art", name: "generative art", works: under("generative-art") },
   { id: "lighting", name: "lighting", works: under("stage-lighting-design") },
   { id: "live-sets", name: "live sets", works: under("live-audiovisual-performance") },
   { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists") },
   { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];
 
-/** The figure for a phone (phone-lines.tsx): works down both sides, and the words between them. Names are as short as they can be and still be names. */
-const titles: Record<string, string> = {
-  cheahdx: "cheahdx", threadtour: "Thread, Asia", chadstone: "The Looking Glass", forgotten: "Forgotten", nu: "Nū, Saul Williams", meredith: "Nū at Meredith", pitchffg: "Far from God", pitch26: "Pitch 2026", thread: "Thread & Congee", live: "Live AV sets", gum: "Biomimicry talk", ryozenji: "Ryozenji Temple", autumn: "Autumn studies", odetari: "Odetari", nike: "Nike",
-};
+/** The figure for a phone (phone-lines.tsx): fourteen rows of a work, a word and a work. Names are as short as they can be and still be names. */
+const titles: Record<string, string> = { threadtour: "Thread", chadstone: "Looking Glass", nu: "Nū", meredith: "Nū at Meredith", pitchffg: "Far from God", pitch26: "Pitch 2026", ftc26: "For The Cause", topia: "TOPIA", a326: "A3 Festival", ryozenji: "Ryozenji Temple", nike: "Nike", odetari: "Odetari", cheahdx: "cheahdx", mach1: "Mach1 Festival", organica: "Organica", autumn: "Autumn Studies", live: "Live AV performances", gum: "Biomimicry talk" };
+const title = (id: string) => ({ id, name: titles[id] ?? byId[id].name.split(", ")[0] });
 const graph: Graph = {
-  sides: [["Visual design", "Software", "Teaching"], ["Installation & performance", "Generative & interactive"]].map((side) => side.map((t) => shelvesOf.find((s) => s.title === t)!.works.map((id) => ({ id, name: titles[id] ?? byId[id].name.split(", ")[0] })))),
-  words: groups.filter((g) => g.kind !== "place").map((g) => g.words.map((w) => ({ id: w.id, name: w.name, short: ({ "Festival stage visuals": "Festival visuals", "Stage lighting design": "Stage lighting", "Music videos and VFX": "Music videos", "Commercial and brand work": "Brand work", "Live audiovisual performance": "Live performance", "Software for artists": "Artists' software", "Workshops and talks": "Workshops, talks", "3D scans and splats": "3D scans", "Audio-reactive visuals": "Audio-reactive" } as Record<string, string>)[w.name] ?? w.name, works: w.works, soft: g.kind === "technique" }))),
+  // in the order of the words they are joined to, so that few lines cross
+  left: "a7x xx threadtour murph nin smoke odetari nike cheahdx cuecue dream patchplot gobo touchco".split(" ").map(title),
+  right: "a326 meredith topia ftc26 nu pitch26 pitchffg ryozenji hybrid chadstone autumn mach1 organica woven".split(" ").map(title),
+  names: Object.fromEntries(works.map((w) => [w.id, title(w.id).name])),
+  words: Object.entries({ "tour-visuals": "Tours", "festival-stage-visuals": "Festivals", "stage-lighting-design": "Lighting", "music-videos-and-vfx": "Music videos", "commercial-and-brand-work": "Brands", "album-artwork": "Artwork", "live-audiovisual-performance": "Live sets", installations: "Installations", "interactive-art": "Interactive", "generative-art": "Generative", "app-development": "Apps", "web-development": "Web", "software-for-artists": "Artists’ tools", "workshops-and-talks": "Teaching" })
+    .map(([id, short]) => { const w = words.find((o) => o.id === id)!; return { id, short, name: w.name, works: w.works }; }),
 };
 
 export function IndexView() {

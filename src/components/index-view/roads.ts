@@ -45,10 +45,10 @@ export function roads(W: number, H: number, at: Record<string, Spot>, joins: [st
 }
 
 /** Loose points in the open ground between boxes, for the mould to find on its way. */
-export function crumbs(W: number, H: number, at: Record<string, Spot>, apart: number): [number, number][] {
+export function crumbs(W: number, H: number, at: Record<string, Spot>, apart: number, top: number): [number, number][] {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out: [number, number][] = [], boxes = Object.values(at);
   for (let go = 0; go < 1400; go++) {
-    const x = 16 + rnd() * (W - 32), y = 48 + rnd() * (H - 64);
+    const x = 16 + rnd() * (W - 32), y = top + rnd() * (H - top - 16);
     if (boxes.some((b) => Math.abs(b.x - x) < b.w / 2 + 16 && Math.abs(b.y - y) < b.h / 2 + 16) || out.some(([a, b]) => Math.hypot(a - x, b - y) < apart)) continue; out.push([x, y]);
   }
   return out;

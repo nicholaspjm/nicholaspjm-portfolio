@@ -26,7 +26,9 @@ export interface Plan { W: number; H: number; at: Record<string, number[]>; rout
 export type Plans = Record<"wide" | "tall" | "net", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void;
   /** The ring: what stays lit while nothing is pointed at. */
-  rest(ids: string[]): void }
+  rest(ids: string[]): void;
+  /** Slime mould: burst again, from this point. */
+  grow?(x: number, y: number): void }
 export interface MapInput {
   nodes: MapNode[]; joins: [string, string][]; look: Look; plans?: Plans | null; links?: Record<string, MapLink>;
   /** Part of another page: nothing below it to keep clear, and not in the tab order. */
@@ -100,11 +102,11 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     if (ring) for (let i = gw; i < S - gw; i++) { if (clear[i] > 3 && clear[i] < 5.4) { food[i] = Math.max(food[i], 0.75); veins.push(i); } else if (clear[i] <= 3) food[i] = 0; }
     // once it has settled, a walker this far from any vein is lost
     const land = new Uint8Array(S); for (const q of veins) for (let y = -4; y < 5; y++) for (let x = -4; x < 5; x++) { const i = q + y * gw + x; if (i >= 0 && i < S) land[i] = 1; }
-    const M = own ? 5200 : phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = input.alone ? 90 : 210, STAY = input.alone ? 620 : 150, pace = Math.max(W, end) / 170;
+    const M = own ? Math.round(clamp((W * H) / 57, 3500, 8500)) : phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = input.alone ? 90 : 210, STAY = input.alone ? 620 : 150, pace = Math.max(W, end) / 170;
     let first = true, reach = 0, age = 0, far = 0, order: string[] = [];
     // the walkers gather in one place and run outwards; what grew before is eaten ahead of them
-    function burst(id: string) {
-      const o = by[id]; far = 0; reach = 0; age = 0;
+    function burst(o: { x: number; y: number }) {
+      far = 0; reach = 0; age = 0;
       for (let i = 0; i < S; i++) { const x = (i % gw) * s, y = ((i / gw) | 0) * s; dist[i] = Math.hypot(x - o.x, y - o.y) * (1 + 0.16 * Math.sin(x * 0.02 + y * 0.013) + 0.12 * Math.sin(y * 0.037 - x * 0.017)); if (food[i] && dist[i] > far) far = dist[i]; }
       for (let i = 0; i < M; i++) { if (!first && i % 5 === 0) continue; const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 7; px[i] = o.x / s + Math.cos(a) * r; py[i] = o.y / s + Math.sin(a) * r; pa[i] = a; }
     }
@@ -119,7 +121,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       }
       for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) { const i = y * gw + x, on = fed(i); U[i] = (T[i] * 0.7 + (T[i - 1] + T[i + 1] + T[i - gw] + T[i + gw] + T[i - gw - 1] + T[i - gw + 1] + T[i + gw - 1] + T[i + gw + 1]) * 0.0375) * (on || first ? 0.86 : 0.72); if (food[i] && on) U[i] += food[i]; }
       [T, U] = [U, T];
-      if (reach > far + 60 && age > far / pace + STAY && !held && !over) { if (!order.length) order = nodes.filter((n) => n.type === "d").map((n) => n.id).sort(() => rnd() - 0.5); first = false; burst(order.pop()!); }
+      if (reach > far + 60 && age > far / pace + STAY && !held && !over) { if (!order.length) order = nodes.filter((n) => n.type === "d").map((n) => n.id).sort(() => rnd() - 0.5); first = false; burst(by[order.pop()!]); }
     }
     // drawn small, in one colour, with an even grain for a threshold
     canvas!.width = gw; canvas!.height = gh; canvas!.style.width = gw * s + "px"; canvas!.style.height = gh * s + "px";
@@ -127,7 +129,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     for (let i = 0; i < S; i++) grain[i] = clear[i] < (ring ? 2.4 : 0.5) ? 99 : 0.62 + 0.85 * (0.06 + 0.94 * ((52.9829189 * ((0.06711056 * (i % gw) + 0.00583715 * ((i / gw) | 0)) % 1)) % 1));
     const ink = () => { const [r, g, b] = getComputedStyle(svg).color.match(/\d+/g)!.map(Number); for (let i = 0; i < S; i++) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; } }, show = () => { for (let i = 0; i < S; i++) d[i * 4 + 3] = T[i] > grain[i] ? 255 : 0; c.putImageData(img, 0, 0); };
     recolour = () => { ink(); show(); };
-    burst(input.alone?.from ?? HUB);
+    burst(by[input.alone?.from ?? HUB]); regrow = (x, y) => { if (calm) return; first = false; burst({ x, y }); };
     if (calm) for (let n = far / pace + 130; n > 0; n--) step();
     else for (const n of nodes) n.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: ((dist[Math.min(gh - 1, (n.y / s) | 0) * gw + ((n.x / s) | 0)] || 0) / pace) * 17 + 120, fill: "backwards" });
     recolour(); if (calm) return;
@@ -135,7 +137,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     const tick = (t: number) => { raf = requestAnimationFrame(tick); if (document.hidden || unseen || t - last < 15) return; last = t; if (reach > far + 300 && ++odd % 3) return; step(); show(); };
     raf = requestAnimationFrame(tick);
   }
-  let recolour: (() => void) | null = null;
+  let recolour: (() => void) | null = null, regrow: ((x: number, y: number) => void) | null = null;
 
   /* ---------- network ---------- */
   const clash = (a: Box, b: Box, pad: number) => Math.max(0, a.rx + b.rx + pad - Math.abs(a.tx - b.tx)) * Math.max(0, a.ry + b.ry + pad - Math.abs(a.ty - b.ty));
@@ -333,10 +335,10 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   on("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }); on("focusout", () => soon(null));
 
   /* ---------- fitting the window ---------- */
-  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
+  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = regrow = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.alone?.plan ?? input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
-    frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
+    if (!input.alone) frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
     const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
     if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
@@ -353,8 +355,9 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     // from outside, so nobody has to be told
     point: (id) => { const n = id ? (by[id] ?? null) : null; if (!inside) return soon(n); clearTimeout(wait); line = null; over = n; light(); },
     rest,
+    grow: (x, y) => regrow?.(x, y),
     closer: (by) => zoom(by),
     whole: () => glide([0, 0, W, H]),
-    stop() { off.abort(); seen.disconnect(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); clear(); svg.classList.remove("ready"); frame.classList.remove("busy"); frame.style.height = ""; },
+    stop() { off.abort(); seen.disconnect(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); clear(); svg.classList.remove("ready"); frame.classList.remove("busy"); if (!input.alone) frame.style.height = ""; },
   };
 }
