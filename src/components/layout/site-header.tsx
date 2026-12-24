@@ -10,7 +10,7 @@ const items: { href: string; label: string; last?: boolean }[] = [
   { href: "/", label: "index" },
   { href: "/map/", label: "map", last: true },
   { href: "/cv/", label: "cv" },
-  { href: "/info/", label: "info / contact" },
+  { href: "/info/", label: "about / contact" },
   { href: "/tools/", label: "my tools" },
 ];
 
@@ -18,7 +18,7 @@ const items: { href: string; label: string; last?: boolean }[] = [
  * The site header, identical on every page. The entry for the page you are on
  * is plain text, so the row never changes shape and nothing links to itself.
  * The links line up with the works on the front page (--p). What the practice
- * is, in a sentence, is on the info page.
+ * is, in a sentence, is on the about page.
  */
 export function SiteHeader() {
   const pathname = usePathname();

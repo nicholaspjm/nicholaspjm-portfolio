@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 /**
- * A picture of the work, grown by slime mould. Walkers burst out from one point
+ * A portrait, grown by slime mould. Walkers burst out from one point
  * and the picture develops wherever they have been, over the one before it. The
  * pointer is food: it opens a hole, veins run to it, and the picture closes over
  * when it leaves. A press grows the next picture from that spot, and one left
  * alone grows the next by itself.
  */
-export function GrownPicture({ pictures }: { pictures: { src: string; name: string; href: string }[] }) {
-  const canvas = useRef<HTMLCanvasElement>(null), [now, setNow] = useState(0);
+export function GrownPicture({ pictures, of }: { pictures: string[]; of: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = canvas.current!, c = cv.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new AbortController(), signal = off.signal;
     const PX = 2, w = Math.round(cv.clientWidth / PX), h = Math.round(cv.clientHeight / PX), S = w * h; if (w < 20 || h < 20) return;
@@ -23,14 +22,14 @@ export function GrownPicture({ pictures }: { pictures: { src: string; name: stri
     for (let i = 0; i < S; i++) grain[i] = 0.02 + 0.96 * ((52.9829189 * ((0.06711056 * (i % w) + 0.00583715 * ((i / w) | 0)) % 1)) % 1);
     let raf = 0, at = 0, age = 0, near = false, mx = -99, my = -99, last = 0, dead = false, rest: ReturnType<typeof setTimeout> | undefined, inView = true;
 
-    /** How light each part is. Most of these were taken in the dark, so each part is
-     *  mostly given its place among all the others, and the picture uses every tone. */
+    /** How light each part is, pulled a little towards using every tone evenly, so
+     *  that a face keeps its shape in one colour. */
     async function load(n: number) {
-      const im = new Image(); im.src = pictures[n].src; await im.decode();
+      const im = new Image(); im.src = pictures[n]; await im.decode();
       const o = document.createElement("canvas"); o.width = w; o.height = h; const x = o.getContext("2d", { willReadFrequently: true })!, k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
       x.drawImage(im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
       const q = x.getImageData(0, 0, w, h).data, l = new Float32Array(S); for (let i = 0; i < S; i++) l[i] = q[i * 4] * 0.4 + q[i * 4 + 1] * 0.45 + q[i * 4 + 2] * 0.15;
-      const order = l.slice().sort(), lo = order[(S * 0.03) | 0], hi = order[(S * 0.985) | 0]; for (let i = 0; i < S; i++) { let a = 0, b = S; while (a < b) { const m = (a + b) >> 1; if (order[m] < l[i]) a = m + 1; else b = m; } l[i] = 0.3 * Math.max(0, Math.min(1, (l[i] - lo) / (hi - lo || 1))) + 0.7 * (a / S) ** 1.15; }
+      const order = l.slice().sort(), lo = order[(S * 0.03) | 0], hi = order[(S * 0.985) | 0]; for (let i = 0; i < S; i++) { let a = 0, b = S; while (a < b) { const m = (a + b) >> 1; if (order[m] < l[i]) a = m + 1; else b = m; } l[i] = 0.8 * Math.max(0, Math.min(1, (l[i] - lo) / (hi - lo || 1))) + 0.2 * (a / S); }
       return l;
     }
     function burst(x: number, y: number) { age = 0; seen.fill(0); T.fill(0); for (let i = 0; i < M; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 5; px[i] = x + Math.cos(a) * r; py[i] = y + Math.sin(a) * r; pa[i] = a; } }
@@ -56,7 +55,7 @@ export function GrownPicture({ pictures }: { pictures: { src: string; name: stri
     const colour = () => { dark = document.documentElement.dataset.theme === "dark"; ink = getComputedStyle(cv).color.match(/\d+/g)!.map(Number); for (let i = 0; i < S; i++) { d[i * 4] = ink[0]; d[i * 4 + 1] = ink[1]; d[i * 4 + 2] = ink[2]; } };
     // the walkers show as veins until the picture has come up through them
     function show() { for (let i = 0; i < S; i++) { const s = seen[i], v = (dark ? light[i] : 1 - light[i]) * s + (1 - s) * Math.max(T[i] * 0.6, first ? 0 : (dark ? before[i] : 1 - before[i]) * (1 - Math.min(1, T[i]))); d[i * 4 + 3] = v > grain[i] ? 255 : 0; } c.putImageData(img, 0, 0); }
-    async function next(n: number, x: number, y: number) { const l = await load(n).catch(() => null); if (!l || dead) return; clearTimeout(rest); for (let i = 0; i < S; i++) before[i] = seen[i] > 0.5 ? light[i] : dark ? 0 : 1; if (seen.some((s) => s > 0.5)) first = false; light = l; at = n; setNow(n); colour(); if (calm) { seen.fill(1); show(); return; } burst(x, y); if (!raf) raf = requestAnimationFrame(tick); }
+    async function next(n: number, x: number, y: number) { const l = await load(n).catch(() => null); if (!l || dead) return; clearTimeout(rest); for (let i = 0; i < S; i++) before[i] = seen[i] > 0.5 ? light[i] : dark ? 0 : 1; if (seen.some((s) => s > 0.5)) first = false; light = l; at = n; colour(); if (calm) { seen.fill(1); show(); return; } burst(x, y); if (!raf) raf = requestAnimationFrame(tick); }
     function tick(t: number) {
       raf = requestAnimationFrame(tick); if (document.hidden || t - last < 15) return; last = t;
       // grown and left alone, it rests
@@ -74,8 +73,7 @@ export function GrownPicture({ pictures }: { pictures: { src: string; name: stri
   }, [pictures]);
   return (
     <figure className="grown">
-      <button type="button" aria-label="Show another picture"><canvas ref={canvas} aria-hidden /></button>
-      <figcaption><Link href={pictures[now].href}>{pictures[now].name}</Link></figcaption>
+      <button type="button" aria-label={`${of}. Show another picture`}><canvas ref={canvas} aria-hidden /></button>
     </figure>
   );
 }

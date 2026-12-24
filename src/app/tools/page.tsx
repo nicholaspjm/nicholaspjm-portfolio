@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { asset } from "@/lib/asset";
 import { tools, type Tool } from "@/content/tools";
-import { ToolBench } from "@/components/ui/tool-bench";
+import { ToolDesk } from "@/components/ui/tool-desk";
 
 export const metadata: Metadata = pageMeta({
   title: "TouchDesigner tools & software to download",
@@ -47,10 +47,7 @@ export default function ToolsPage() {
         <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a>
         <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
-      <ToolBench
-        clip={asset("/videos/projects/its-murph-weightless-tour/hd-20abstract-7-mov.mp4")}
-        tools={list.map((t) => ({ name: t.name, trick: t.trick, group: td.includes(t) ? "TouchDesigner" : "Software", row: <Row t={t} /> }))}
-      />
+      <ToolDesk tools={list.map((t) => ({ name: t.name, picture: t.picture ? asset(`/images/${t.picture.src}`) : null, shape: t.picture?.shape ?? 1.5, group: td.includes(t) ? "TouchDesigner" : "Software", row: <Row t={t} /> }))} />
     </>
   );
 }

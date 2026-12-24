@@ -5,7 +5,7 @@
 // Writes src/content/map.json, which is committed.
 //
 // Where there is no arrangement by hand, several are tried and the most even
-// one is kept. Routes follow the slime-mould rule: a path that is already used
+// one is kept; the network is the other way about, in lots. Routes follow the slime-mould rule: a path that is already used
 // is cheaper to use again.
 import { writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -128,30 +128,42 @@ function even(N, W, H, pairs, { seed = 1, pull = .16, wide = .62, pad = 12 } = {
 }
 
 /* ---------- network ---------- */
+/**
+ * Things that belong together lie together, with open space between one lot and
+ * the next. Every kind of work pulls its own works in close, words that share
+ * works pull each other, and lots that share nothing push apart. Nothing evens
+ * it out afterwards; names are only kept from touching.
+ */
 function network(seed) {
   const W = 1180, H = 800; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: rnd() - .5, y: rnd() - .5, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n]));
+  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * 700, y: (rnd() - .5) * 460, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
   for (const [a, b] of mapJoins) { by[a].near.push(by[b]); by[b].near.push(by[a]); }
-  N.forEach(n => { n.x *= 900; n.y *= 600; }); const hub = by[HUB];
-  for (let al = 1; al > .004; al *= .982) {
-    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.25, q = al / Math.max(60, dx * dx + dy * dy) * (150 + a.rx + b.rx) * .7; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q; }
-    for (const [p, q] of mapJoins) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, k = (l - 90) / l * al * (b === hub ? .012 : .5 / Math.min(a.near.length, b.near.length)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
-    for (const n of N) { n.vx = (n.vx - n.x * .02 * al) * .58; n.vy = (n.vy - n.y * .03 * al) * .58; n.x += n.vx; n.y += n.vy; if (n === hub) n.x = n.y = 0; }
+  const own = mapJoins.filter(j => !j.includes(HUB)), count = n => n.near.filter(o => o !== hub).length;
+  const apart = (p, g = 1) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = (a.rx + b.rx + 14) * g - Math.abs(a.x - b.x), oy = (a.ry + b.ry + 9) * g - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; if (ox < oy * 1.6) { const d = Math.sign(b.x - a.x || 1) * ox / 2; a.x -= d; b.x += d; } else { const d = Math.sign(b.y - a.y || 1) * oy / 2; a.y -= d; b.y += d; } } } };
+  for (let al = 1; al > .004; al *= .988) {
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      // two words push hard, which is what opens the space between the lots
+      const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.3, q = al * (a.w && b.w ? 34 : a.w || b.w || a === hub || b === hub ? 60 : 210) / Math.max(400, dx * dx + dy * dy) * 6; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q;
+    }
+    for (const [p, q] of own) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy * 1.5) || 1, k = (l - 46) / l * al * .62 / Math.min(count(a), count(b)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
+    // nearly everything is made in TouchDesigner, so it belongs to no lot and stays in the thick of them
+    for (const n of hub.near) { hub.vx += (n.x - hub.x) * .02 * al; hub.vy += (n.y - hub.y) * .02 * al; }
+    for (const n of N) { n.vx = (n.vx - n.x * .010 * al) * .6; n.vy = (n.vy - n.y * .022 * al) * .6; n.x += n.vx; n.y += n.vy; }
+    apart(1, .4 + .6 * (1 - al));
   }
-  // spread evenly over the window, with the middle kept in the middle
-  for (const [k, size] of [["x", W], ["y", H]]) {
-    const o = [...N].sort((a, b) => a[k] - b[k]), c = o.indexOf(hub), m = Math.max(...N.map(n => Math.abs(n[k])));
-    const even = o.map((n, i) => (i < c ? (i - c) / c : (i - c) / (o.length - 1 - c)) * .5 * .72 + n[k] / m * .5 * .28);
-    o.forEach((n, i) => { n[k] = size / 2 + even[i] * (size - 2 * (k === "x" ? 70 : 14)); });
-  }
-  const apart = (p) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = a.rx + b.rx + 16 - Math.abs(a.x - b.x), oy = a.ry + b.ry + 14 - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; const ka = a === hub ? 0 : b === hub ? 1 : .5; if (ox < oy) { const d = Math.sign(b.x - a.x || 1) * ox; a.x -= d * ka; b.x += d * (1 - ka); } else { const d = Math.sign(b.y - a.y || 1) * oy; a.y -= d * ka; b.y += d * (1 - ka); } } for (const n of N) { n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, n.x)); n.y = Math.max(n.ry + 4, Math.min(H - n.ry - 4, n.y)); } } };
-  const cost = n => n.near.reduce((s, o) => s + (o === hub ? .1 : n === hub ? 0 : 1) * Math.hypot(n.x - o.x, n.y - o.y), 0), swap = (a, b) => { [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; };
-  for (let go = 0; go < 3; go++) { for (let more = true, k = 0; more && k < 20; k++) { more = false; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j]; if (a === hub || b === hub || a.w !== b.w) continue; const was = cost(a) + cost(b); swap(a, b); if (cost(a) + cost(b) < was - 1) more = true; else swap(a, b); } } apart(120); }
-  N.forEach(n => { n.stay = n === hub ? 0 : 500; });
-  even(N, W, H, mapJoins.map(([a, b]) => [by[a], by[b], b === HUB ? .1 : 1 / Math.sqrt(Math.min(by[a].near.length, by[b].near.length))]), { seed }); apart(120);
-  const c = new Float32Array(24); N.forEach(n => { for (let u = -.8; u < 1; u += .4) c[Math.min(3, n.y / H * 4 | 0) * 6 + Math.max(0, Math.min(5, (n.x + n.rx * u) / W * 6 | 0))] += n.rx * n.ry / 5; });
-  const a = c.reduce((s, v) => s + v, 0) / 24, own = mapJoins.filter(j => j[1] !== HUB), far = own.reduce((s, [p, q]) => s + Math.hypot(by[p].x - by[q].x, by[p].y - by[q].y), 0) / own.length / W;
-  return { score: Math.sqrt(c.reduce((s, v) => s + (v - a) ** 2, 0) / 24) / a + far * 5, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
+  // to the size of the sheet, the same amount each way
+  for (const [k, r, size] of [["x", "rx", W], ["y", "ry", H]]) { const lo = Math.min(...N.map(n => n[k] - n[r])), hi = Math.max(...N.map(n => n[k] + n[r])), z = (size - 16) / (hi - lo); N.forEach(n => { n[k] = 8 + (n[k] - lo) * z; }); }
+  const keep = () => N.forEach(n => { n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, n.x)); n.y = Math.max(n.ry + 4, Math.min(H - n.ry - 4, n.y)); });
+  for (let i = 0; i < 160; i++) { apart(1); keep(); }
+  // short joins, few of them crossing, and room left over
+  let cross = 0; const L = own.map(([p, q]) => [by[p], by[q]]), side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [a, b] = L[i], [c, d] = L[j]; if (a === c || a === d || b === c || b === d) continue; if (side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b)) cross++; }
+  const far = L.reduce((s, [a, b]) => s + Math.hypot(a.x - b.x, a.y - b.y), 0) / L.length, free = (() => { let e = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { const cx = (x + .5) * W / 9, cy = (y + .5) * H / 8; if (!N.some(n => Math.abs(n.x - cx) < n.rx + W / 18 && Math.abs(n.y - cy) < n.ry + H / 16)) e++; } return e; })();
+  const over = N.reduce((s, a, i) => s + N.slice(i + 1).filter(b => Math.abs(a.x - b.x) < a.rx + b.rx && Math.abs(a.y - b.y) < a.ry + b.ry).length, 0);
+  const mid = N.reduce((p, n) => [p[0] + n.x * n.rx, p[1] + n.y * n.rx, p[2] + n.rx], [0, 0, 0]), off = Math.hypot(mid[0] / mid[2] - W / 2, mid[1] / mid[2] - H / 2);
+  // kinds with no work in common should not look as if they had
+  const D = N.filter(n => !n.w && n !== hub); let odd = 0; for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) if (!D[i].near.includes(D[j]) && !D[i].near.some(o => o !== hub && D[j].near.includes(o))) odd += Math.max(0, 1 - Math.hypot(D[i].x - D[j].x, (D[i].y - D[j].y) * 1.4) / 190);
+  return { odd, score: odd * 1.6 + cross / 20 + far / 40 + off / 40 + over * 5, cross, far, free, over, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
 }
 
 const plans = {};
@@ -160,7 +172,7 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
-const net = Array.from({ length: 16 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
-console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2));
+const net = Array.from({ length: 40 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
+console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "empty", net[0].free, "of 72, overlaps", net[0].over);
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");

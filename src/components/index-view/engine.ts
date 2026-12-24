@@ -28,12 +28,6 @@ interface Stack { el: HTMLElement; box: Record<string, Box>; mid: Record<string,
 /** The word being held survives moving between the front page and the map. */
 export const kept: { word: string | null } = { word: null };
 
-/** How the front page is arranged on a wide screen, from left to right.
- *  a: words, works, picture, performances. b: works (where the map has them),
- *  picture, words, performances. c: picture, works, words, performances. */
-export type Arrangement = "a" | "b" | "c";
-export const arranged: { now: Arrangement } = { now: "a" };
-
 const n1 = (v: number) => v.toFixed(1);
 /** Between two groups of works, in lines. */
 const GAP = 0.6;
@@ -135,7 +129,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     of[w].forEach((o) => { if (places.includes(o)) wires.push({ a: o, b: w, kind: 2, p: line(svg) }); else wires.push({ a: o, b: w, kind: 0, p: line(svg) }); });
     wires.push({ a: w, b: w, kind: 1, p: line(svg) });
   });
-  let geo = { ph: false, how: "a" as Arrangement, W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
+  let geo = { ph: false, W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
   const at: Record<string, [number, number]> = {};
 
   function build() {
@@ -143,7 +137,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     if (ph && main.el.parentNode !== top) top.prepend(main.el, cap); else if (!ph && main.el.parentNode !== fig) { fig.append(main.el); fig.after(cap); }
     const W = root.clientWidth; if (W < 50) return;
     fig.classList.add("ready");
-    const how = ph ? "a" : arranged.now, css = getComputedStyle(document.documentElement), z = parseFloat(css.getPropertyValue("--z")) || 1;
+    const css = getComputedStyle(document.documentElement), z = parseFloat(css.getPropertyValue("--z")) || 1;
     const most = (list: string[]) => Math.ceil(Math.max(...list.map((i) => node[i].offsetWidth))), wide = innerWidth >= 1260, side = wide ? most(places) + 4 : 0;
     const heads = Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2, named = most(ids.filter((w) => node[w])) + 10;
     // One line height for the whole figure. The list of works and the picture
@@ -155,43 +149,37 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     fig.style.marginTop = ph ? "" : Math.round(Math.max(18, Math.min(60, (spare - H) * 0.3))) + "px";
     // What the text does not need is shared between the picture and the air
     // beside it, so a wide window does not stretch the picture into a band.
-    const gap = wide ? 64 : 44, text = heads + named + side, menu = 252 * z, first = how === "a" ? Math.max(menu - heads, 44) : 0;
-    const free = W - text - (how === "a" ? first + gap * (side ? 2 : 1) : gap * (side ? 3 : 2)), pic = ph ? W : Math.min(free, H * 1.36), air = gap + (free - pic) / (how === "a" ? (side ? 2 : 1) : side ? 3 : 2);
-    let xL = 0, xP = 0, xA = 0; const xN = side ? W - side : W;
-    if (ph) { xL = Math.round(W * 0.37); xP = xL + W * 0.08; }
-    else if (how === "a") { xL = heads; xP = heads + first; xA = xP + named + air; }
-    else if (how === "b") { xA = named + air; xL = xA + pic + air; }
-    else { xP = pic + air; xL = xP + named + air; }
+    const gap = wide ? 64 : 44, text = heads + named + side, menu = 252 * z, first = Math.max(menu - heads, 44);
+    const free = W - text - first - gap * (side ? 2 : 1), pic = ph ? W : Math.min(free, H * 1.36), air = gap + (free - pic) / (side ? 2 : 1);
+    const xL = ph ? Math.round(W * 0.37) : heads, xP = ph ? xL + W * 0.08 : heads + first, xA = ph ? 0 : xP + named + air, xN = side ? W - side : W;
     const xE = xP + named, xB = xA + pic;
-    geo = { ph, how, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = ph ? "" : xA + "px";
+    geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = ph ? "" : xA + "px";
     if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(pic, H); }
     const column = (gs: (typeof columns)[number], x: number, step: number, gap: number, right = false) => {
       let y = r * 0.3;
       const put = (e: HTMLElement, by: number) => { e.style.top = n1(y) + "px"; e.style.right = right ? W - x + "px" : ""; e.style.left = right ? "" : x + "px"; if (e.dataset.id) at[e.dataset.id] = [right ? x : x + e.offsetWidth, y]; y += r * by; };
       gs.forEach((g) => { if (g.head) put(g.head, Math.min(step, 1.5)); g.list.forEach((e) => put(e, step)); y += r * gap; });
     };
-    column(columns[0], xL, 1.4, 1, how === "a"); column(columns[1], xP, 1, GAP);
+    column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
     if (!ph) { column(columns[2], xN, Math.max(2.4, 34 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
     // the other ways to see it all, and the line about the artist, stand in the corners, level with the foot of the pictures
-    const views = q("[data-views]"); views.style.left = how === "a" ? "0" : xL + "px"; views.style.width = how === "a" ? xL + "px" : ""; views.style.textAlign = how === "a" ? "right" : "left"; views.style.visibility = ph ? "hidden" : "";
+    const views = q("[data-views]"); views.style.width = xL + "px"; views.style.visibility = ph ? "hidden" : "";
     const me = q("[data-me]"); me.style.left = xN + "px"; me.style.visibility = ph || !side ? "hidden" : "";
     settle(); aim(true);
   }
   // where the words and the works are side by side the lines between them are drawn once
   const settle = () => {
-    const { ph, how, xL, xP, xE } = geo; if (ph) return;
+    const { ph, xL, xP } = geo; if (ph) return;
     wires.forEach(({ a, b, kind, p }) => {
-      p.removeAttribute("d"); if (kind) return;
-      if (how === "a") p.setAttribute("d", curve(xL + 8, at[a][1], xP - 8, at[b][1]));
-      if (how === "c") p.setAttribute("d", `M${n1(at[b][0] + 8)},${n1(at[b][1])}H${n1(xE)}` + onward(xE, at[b][1], xL - 8, at[a][1]));
+      if (kind) p.removeAttribute("d"); else p.setAttribute("d", curve(xL + 8, at[a][1], xP - 8, at[b][1]));
     });
   };
   main.after = () => {
-    const { ph, how, W, xL, xP, xA, xB, xN, xE } = geo, mid = main.mid; if (!W || ph) return;
+    const { ph, W, xA, xB, xN, xE } = geo, mid = main.mid; if (!W || ph) return;
     wires.forEach(({ a, b, kind, p }) => {
-      if (kind === 1) p.setAttribute("d", how === "c" ? curve(xB + 5, mid[a], xP - 8, at[a][1]) : `M${n1(at[a][0] + 8)},${n1(at[a][1])}H${n1(xE)}` + onward(xE, at[a][1], xA - 5, mid[a]));
-      else if (kind === 0 ? how === "b" : how === "a" && xN < W && at[a]) { if (main.box[b]?.style.visibility === "") p.setAttribute("d", curve(xB + 5, mid[b], (kind ? xN : xL) - 8, at[a][1])); else p.removeAttribute("d"); }
+      if (kind === 1) p.setAttribute("d", `M${n1(at[a][0] + 8)},${n1(at[a][1])}H${n1(xE)}` + onward(xE, at[a][1], xA - 5, mid[a]));
+      else if (kind === 2 && xN < W && at[a]) { if (main.box[b]?.style.visibility === "") p.setAttribute("d", curve(xB + 5, mid[b], xN - 8, at[a][1])); else p.removeAttribute("d"); }
     });
   };
 
@@ -268,7 +256,6 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
   held = fromHash() ?? kept.word; kept.word = held;
   let rz: ReturnType<typeof setTimeout> | undefined, rw = innerWidth;
   on(window, "resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (small.matches && innerWidth === rw) return; rw = innerWidth; view(); }, 140); });
-  on(window, "arrange", view);
   on(window, "hashchange", () => { held = kept.word = fromHash(); view(); });
   view();
 

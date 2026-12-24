@@ -1,34 +1,68 @@
 /**
- * Where the work has been shown: the world view of the map. Every place comes
- * from a row of the CV (content/cv.csv) or a project's own page. `works` are
- * ids from works.ts; `also` is anything shown there without a page of its own.
+ * Where the work has been shown: the world view of the map. A place comes from
+ * a row of the CV (content/cv.csv), from a project's own page, or from the dates
+ * of a tour the visuals were made for. `works` are ids from works.ts; `also` is
+ * anything that happened there without a page of its own.
  */
 export interface Place {
   id: string;
   name: string;
+  /** what it is listed under */
+  area: "Australia" | "Aotearoa New Zealand" | "Asia" | "Europe" | "The Americas";
   /** longitude and latitude */
   at: [number, number];
-  /** which side of the place its name stands on, and how far it is nudged */
-  side: "l" | "r";
-  dy?: number;
   works: string[];
   also?: string[];
 }
 
-/** Everything sets out from the first one. */
+/** The world is seen from the first one. */
 export const places: Place[] = [
-  { id: "melbourne", name: "naarm / melbourne", at: [144.96, -37.81], side: "r", dy: 17, works: ["nabii", "nu", "chadstone", "hybrid", "syserror", "topia", "handclap", "thread", "forgotten", "atmos", "live", "cat", "touchco"] },
-  { id: "victoria", name: "victoria, festivals", at: [142.9, -37.2], side: "l", dy: 4, works: ["meredith", "a326", "a3", "pitch26", "pitchffg", "ftc26", "ftc25", "mach1"] },
-  { id: "sydney", name: "sydney", at: [151.21, -33.87], side: "r", works: [], also: ["TouchDesigner workshop with Platform Presents, 2026"] },
-  { id: "tokyo", name: "tokyo", at: [139.69, 35.69], side: "r", dy: -5, works: ["nabii"], also: ["Phantasy Break, Forest Limit, 2026"] },
-  { id: "shizuoka", name: "shizuoka", at: [138.38, 34.98], side: "r", dy: 11, works: ["ryozenji"] },
-  { id: "chengdu", name: "chengdu", at: [104.07, 30.57], side: "l", works: ["threadtour"] },
-  { id: "foshan", name: "foshan", at: [113.12, 23.02], side: "l", dy: 4, works: ["gum"] },
-  { id: "coachella", name: "coachella, california", at: [-116.24, 33.68], side: "l", works: ["xx"] },
-  { id: "austin", name: "austin, texas", at: [-97.74, 30.27], side: "r", dy: 6, works: ["ravyn"] },
-  { id: "north-america", name: "north america, tour", at: [-99, 42], side: "r", dy: -4, works: ["murph"] },
-  { id: "rio", name: "rio de janeiro", at: [-43.2, -22.91], side: "l", works: ["a7x"] },
+  { id: "melbourne", name: "Naarm / Melbourne", area: "Australia", at: [144.96, -37.81], works: ["nabii", "nu", "chadstone", "hybrid", "syserror", "topia", "handclap", "thread", "forgotten", "atmos", "live", "cat", "touchco", "a7x"] },
+  { id: "victoria", name: "Victoria, festivals", area: "Australia", at: [142.7, -37.2], works: ["a326", "meredith", "a3", "pitch26", "pitchffg", "ftc26", "ftc25", "mach1"] },
+  { id: "sydney", name: "Sydney", area: "Australia", at: [151.21, -33.87], works: ["a7x"], also: ["TouchDesigner workshop with Platform Presents, 2026"] },
+  { id: "brisbane", name: "Brisbane", area: "Australia", at: [153.03, -27.47], works: ["a7x"] },
+  { id: "aotearoa", name: "Born here, 1999", area: "Aotearoa New Zealand", at: [172.6, -42.2], works: [], also: ["Aotearoa New Zealand"] },
+  { id: "auckland", name: "Auckland", area: "Aotearoa New Zealand", at: [174.76, -36.85], works: ["a7x"] },
+  { id: "tokyo", name: "Tokyo", area: "Asia", at: [139.69, 35.69], works: ["nabii", "a7x"], also: ["Phantasy Break, Forest Limit, 2026"] },
+  { id: "shizuoka", name: "Shizuoka", area: "Asia", at: [138.38, 34.98], works: ["ryozenji"] },
+  { id: "niigata", name: "Niigata", area: "Asia", at: [138.76, 36.79], works: ["xx"] },
+  { id: "incheon", name: "Incheon", area: "Asia", at: [126.7, 37.46], works: ["xx"] },
+  { id: "chengdu", name: "Chengdu", area: "Asia", at: [104.07, 30.57], works: ["threadtour"] },
+  { id: "foshan", name: "Foshan", area: "Asia", at: [113.12, 23.02], works: ["gum"] },
+  { id: "bangkok", name: "Bangkok", area: "Asia", at: [100.5, 13.75], works: ["a7x"] },
+  { id: "kuala-lumpur", name: "Kuala Lumpur", area: "Asia", at: [101.69, 3.14], works: ["a7x"] },
+  { id: "singapore", name: "Singapore", area: "Asia", at: [103.87, 1.3], works: ["a7x"] },
+  { id: "jakarta", name: "Jakarta", area: "Asia", at: [106.85, -6.2], works: ["a7x"] },
+  { id: "barcelona", name: "Barcelona", area: "Europe", at: [2.17, 41.39], works: ["xx"] },
+  { id: "paris", name: "Paris", area: "Europe", at: [2.35, 48.86], works: ["xx"] },
+  { id: "porto", name: "Porto", area: "Europe", at: [-8.61, 41.15], works: ["xx"] },
+  { id: "brussels", name: "Brussels", area: "Europe", at: [4.35, 50.85], works: ["nin"], also: ["The video was produced here"] },
+  { id: "werchter", name: "Werchter", area: "Europe", at: [4.7, 50.97], works: ["xx"] },
+  { id: "copenhagen", name: "Copenhagen", area: "Europe", at: [12.57, 55.68], works: ["xx"] },
+  { id: "gothenburg", name: "Gothenburg", area: "Europe", at: [11.97, 57.71], works: ["xx"] },
+  { id: "gdynia", name: "Gdynia", area: "Europe", at: [18.53, 54.52], works: ["xx"] },
+  { id: "coachella", name: "Coachella, California", area: "The Americas", at: [-116.24, 33.68], works: ["xx"] },
+  { id: "san-francisco", name: "San Francisco", area: "The Americas", at: [-122.42, 37.77], works: ["xx"] },
+  { id: "salt-lake-city", name: "Salt Lake City", area: "The Americas", at: [-111.89, 40.76], works: ["xx"] },
+  { id: "chicago", name: "Chicago", area: "The Americas", at: [-87.62, 41.88], works: ["xx"] },
+  { id: "austin", name: "Austin, Texas", area: "The Americas", at: [-97.74, 30.27], works: ["ravyn", "xx"] },
+  { id: "vancouver", name: "Vancouver", area: "The Americas", at: [-123.12, 49.28], works: ["murph"] },
+  { id: "raleigh", name: "Raleigh", area: "The Americas", at: [-78.64, 35.78], works: ["murph"] },
+  { id: "charlotte", name: "Charlotte", area: "The Americas", at: [-80.84, 35.23], works: ["murph"] },
+  { id: "st-petersburg", name: "St. Petersburg, Florida", area: "The Americas", at: [-82.64, 27.77], works: ["murph"] },
+  { id: "mexico-city", name: "Mexico City", area: "The Americas", at: [-99.13, 19.43], works: ["xx"] },
+  { id: "sao-paulo", name: "São Paulo", area: "The Americas", at: [-46.63, -23.55], works: ["xx"] },
+  { id: "rio", name: "Rio de Janeiro", area: "The Americas", at: [-43.2, -22.91], works: ["a7x"] },
 ];
+
+/** The order a tour went in, where it is known. */
+export const tours: Record<string, string[]> = {
+  xx: ["mexico-city", "coachella", "salt-lake-city", "sao-paulo", "barcelona", "paris", "porto", "gdynia", "werchter", "niigata", "incheon", "chicago", "san-francisco", "copenhagen", "gothenburg", "austin", "mexico-city"],
+  a7x: ["rio", "kuala-lumpur", "tokyo", "bangkok", "jakarta", "singapore", "sydney", "brisbane", "melbourne", "auckland"],
+  murph: ["raleigh", "vancouver", "charlotte", "st-petersburg"],
+  nabii: ["melbourne", "tokyo"],
+};
+for (const [t, stops] of Object.entries(tours)) for (const id of stops) if (!places.find((p) => p.id === id)?.works.includes(t)) throw new Error(`world.ts: "${t}" is not at "${id}"`);
 
 /** The land, drawn by hand as outlines of longitude and latitude. It is only
  *  ever seen as a coarse grain, so it is no more exact than that needs. */

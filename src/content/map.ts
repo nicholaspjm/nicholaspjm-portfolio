@@ -12,7 +12,7 @@ import { groups, shelvesOf, works } from "./works";
 
 /** a work, a kind of work, a technique */
 export type NodeType = "w" | "d" | "k";
-export interface MapNode { id: string; type: NodeType; label: string; /** the same word on the front page */ word?: string; /** neighbours on the ring share one */ part: number }
+export interface MapNode { id: string; type: NodeType; label: string; /** where there is little room: on the ring */ short?: string; /** the same word on the front page */ word?: string; /** neighbours on the ring share one */ part: number }
 
 /** Every work, named so that it makes sense on its own. */
 const labels: Record<string, string> = {
@@ -25,14 +25,20 @@ const labels: Record<string, string> = {
   cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", nts: "nts desktop", touchco: "touch collective",
 };
 
+/** The ring has room for the name alone. */
+const short: Record<string, string> = {
+  "festival-stage-visuals": "festival visuals", "stage-lighting-design": "stage lighting", "music-videos-and-vfx": "music videos", "commercial-and-brand-work": "brand work", "live-audiovisual-performance": "live performance", "3d-scans-and-splats": "3d scans", "audio-reactive-visuals": "audio-reactive",
+  a7x: "avenged sevenfold", xx: "the xx", murph: "its murph", nu: "nū, saul williams", nabii: "nabii", threadtour: "thread, asia", ryozenji: "ryozenji temple", handclap: "hand clap", pitchffg: "far from god", pitch26: "pitch 2026", nin: "nine inch nails", odetari: "odetari", smoke: "smokedope2016", nike: "nike", cheahdx: "cheahdx", chadstone: "the looking glass", forgotten: "forgotten", atmos: "atmos",
+};
+
 /** Joins between the words themselves. */
 const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "software-for-artists"], ["app-development", "web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
 export const HUB = "touchdesigner";
 
 const wordGroups = groups.filter((g) => g.kind !== "place");
 export const mapNodes: MapNode[] = [
-  ...wordGroups.flatMap((g, part) => g.words.map((w) => ({ id: w.id, type: g.kind === "technique" ? ("k" as const) : ("d" as const), label: w.name.toLowerCase(), word: w.id, part }))),
-  ...shelvesOf.flatMap((s, part) => s.works.map((id) => ({ id, type: "w" as const, label: labels[id], part: 100 + part }))),
+  ...wordGroups.flatMap((g, part) => g.words.map((w) => ({ id: w.id, type: g.kind === "technique" ? ("k" as const) : ("d" as const), label: w.name.toLowerCase(), short: short[w.id], word: w.id, part }))),
+  ...shelvesOf.flatMap((s, part) => s.works.map((id) => ({ id, type: "w" as const, label: labels[id], short: short[id], part: 100 + part }))),
 ];
 export const mapJoins: [string, string][] = [...wordGroups.flatMap((g) => g.words).flatMap((w) => w.works.map((id) => [id, w.id] as [string, string])), ...between];
 

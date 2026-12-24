@@ -4,9 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { MapNode } from "@/content/map";
-import { places } from "@/content/world";
+import { places, tours } from "@/content/world";
 import { kept } from "./engine";
 import { LOOKS, mountMap, type Look, type MapHandle, type Plans } from "./practice-engine";
+import { TryBar, useTried } from "./try-bar";
 import { WorkLink } from "./work-link";
 import { WorldMap } from "./world-map";
 
@@ -27,13 +28,13 @@ const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by 
  * Pointing at a name, on the map or in the list, lights what it is joined to;
  * pressing it says what it is. A phone has the slime mould and the world.
  */
-export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
+export function PracticeMap({ nodes, joins, works, scenes }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[]; /** a picture for every place in the world */ scenes: Record<string, string | null> }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
   const [held, setHeld] = useState<string | null>(null);
   const [look, setLook] = useState<View | null>(null);
   const [by, setBy] = useState<"chance" | "choice" | undefined>();
   const [over, setOver] = useState<string | null>(null);
-  const [plan, setPlan] = useState<Plans | null>(null);
+  const [plan, setPlan] = useState<Plans | null>(null), shape = useTried("ring"), sheet = useTried("world");
 
   const pick = useCallback((id: string | null) => {
     setHeld(id); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
@@ -65,9 +66,9 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   }, [look]);
   useEffect(() => {
     if (!look || look === "world" || !drawn) return;
-    const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, pick, over: setOver }));
+    const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, shape, pick, over: setOver }));
     return () => { h.stop(); handle.current = null; };
-  }, [nodes, joins, look, drawn, plan, links, pick]);
+  }, [nodes, joins, look, drawn, plan, links, pick, shape]);
 
   useEffect(() => { handle.current?.hold(held); }, [held, look, drawn]);
 
@@ -76,7 +77,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     const b = box.current, map = b?.parentElement?.querySelector<HTMLElement>(".web-map"); if (!b || !map) return;
-    b.style.left = b.style.top = b.style.right = ""; if (look === "network" || map.clientWidth < 700) return;
+    b.style.left = b.style.top = b.style.right = ""; if (look === "network" || look === "world" || map.clientWidth < 700) return;
     const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
     for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
@@ -97,21 +98,29 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const nearWorks = near.filter((n) => n.type === "w"), nearRest = near.filter((n) => n.type !== "w");
 
   const years = [...new Set(works.map((w) => w.year.slice(0, 4)))].sort().reverse(), lit = over ?? held;
-  // a place in the world lights every work shown there
-  const there = world ? places.find((p) => p.id === lit)?.works : undefined;
-  const been = work ? places.filter((p) => p.works.includes(work.id)) : [];
+  const said = useMemo(() => Object.fromEntries(places.map((p) => [p.id, [...p.works.map((id) => nodes.find((n) => n.id === id)?.label ?? ""), ...(p.also ?? [])].join("  ")])), [nodes]);
+  // what is lit in the world: a place, or everywhere a work has been
+  const shown = lit && works.some((w) => w.id === lit) ? lit : null, areas = [...new Set(places.map((p) => p.area))];
+  const lights = shown ? places.filter((p) => p.works.includes(shown)).map((p) => p.id) : lit ? [lit] : [];
   const point = (id: string | null) => { if (world) setOver(id); else handle.current?.point(id); };
 
   const choose = (l: View) => { if (l === look) return; if (world || (l === "world" && !work)) pick(null); setOver(null); openWith(l, "choice"); setBy("choice"); setLook(l); history.replaceState(null, "", `?look=${l}`); };
 
   return (
-    <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by}>
+    <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by} data-sheet={world && sheet !== 2 ? "" : undefined}>
       <div className="web-list">
-        {years.map((y) => (
+        {world ? areas.map((a) => (
+          <div key={a}>
+            <h2>{a}</h2>
+            {places.filter((p) => p.area === a).map((p) => (
+              <button type="button" key={p.id} className={lights.includes(p.id) ? "on" : undefined} aria-pressed={p.id === held} onClick={() => pick(p.id === held ? null : p.id)} onPointerEnter={() => setOver(p.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(p.id)} onBlur={() => setOver(null)}>{p.name}</button>
+            ))}
+          </div>
+        )) : years.map((y) => (
           <div key={y}>
             <h2>{y}</h2>
             {works.filter((w) => w.year.startsWith(y)).map((w) => (
-              <button type="button" key={w.id} className={w.id === lit || there?.includes(w.id) ? "on" : undefined} aria-pressed={w.id === held} onClick={() => pick(w.id === held ? null : w.id)} onPointerEnter={() => point(w.id)} onPointerLeave={() => point(null)}>{w.name}</button>
+              <button type="button" key={w.id} className={w.id === lit ? "on" : undefined} aria-pressed={w.id === held} onClick={() => pick(w.id === held ? null : w.id)} onPointerEnter={() => point(w.id)} onPointerLeave={() => point(null)}>{w.name}</button>
             ))}
           </div>
         ))}
@@ -120,13 +129,14 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       <div className="looks" role="group" aria-label="Ways of drawing the map">
         {(Object.keys(VIEWS) as View[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
       </div>
-      {world ? <WorldMap on={lit && works.some((w) => w.id === lit) ? [lit] : []} held={over ? places.find((p) => p.id === over)?.id ?? null : place?.id ?? null} pick={pick} over={setOver} /> : <div className={`web-map map-${look}`}>
+      {world ? <><WorldMap words={said} pictures={scenes} lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" of={3} /></> : <div className={`web-map map-${look}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
           <g data-names />
           <g data-pics />
         </svg>
+        {look === "ring" && <TryBar what="ring" of={3} />}
         {look === "network" && <p className="zoom">
           <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
           <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>
@@ -151,7 +161,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         <aside ref={box} className="about-this" aria-live="polite">
           <button type="button" className="shut" onClick={() => pick(null)}>close</button>
           <h2>{place.name}</h2>
-          {place.works.map((id) => works.find((w) => w.id === id)!).map((w) => <p key={w.id}><WorkLink href={w.url}>{w.name}</WorkLink>, {w.year}</p>)}
+          {place.works.map((id) => works.find((w) => w.id === id)!).map((w) => <p key={w.id} onPointerEnter={() => setOver(w.id)} onPointerLeave={() => setOver(null)}><WorkLink href={w.url}>{w.name}</WorkLink>, {w.year}{tours[w.id] && <>. <button type="button" onClick={() => pick(w.id)}>Everywhere it went</button></>}</p>)}
           {place.also?.map((t) => <p key={t}>{t}</p>)}
         </aside>
       )}
@@ -161,11 +171,10 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           {work ? (
             <>
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
-              {work.still && look !== "network" && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
+              {work.still && look !== "network" && !world && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
               <p>{work.text}</p>
               {!world && nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}
-              {world && been.length > 0 && <p>Shown in {been.map((p, i) => <span key={p.id}>{i > 0 && ", "}<button type="button" onClick={() => pick(p.id)}>{p.name}</button></span>)}</p>}
               <p><WorkLink href={work.url}>{work.url.startsWith("/") ? "Open the project" : "Visit the site"}</WorkLink></p>
             </>
           ) : (

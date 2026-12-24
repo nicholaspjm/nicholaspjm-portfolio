@@ -2,12 +2,13 @@
 import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { site } from "@/content/site";
+import { asset } from "@/lib/asset";
+import { places } from "@/content/world";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
-import { TryBar } from "./try-bar";
 import { WorkCell } from "./work-cell";
 import { WorkLink } from "./work-link";
 
@@ -165,24 +166,35 @@ function List() {
   );
 }
 
+const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
+
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <p className="me-line">{site.about}</p>
-      <TryBar />
       <Plate />
-      <PracticeRing nodes={mapNodes} joins={mapJoins} urls={Object.fromEntries(works.map((w) => [w.id, urlOf(w)]))} />
       <List />
-      <Wall />
+      <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
+        <Wall />
+      </PracticeRing>
     </Figure>
   );
 }
+
+/** A picture for every place in the world; the tours with more than one take turns. */
+const more: Record<string, string[]> = { xx: ["the-xx-festival-tour/IMG_0336.JPG", "the-xx-festival-tour/IMG_0377.JPEG"], murph: ["its-murph-weightless-tour/IMG_0448.JPEG"], threadtour: ["thread-asia-tour/01.jpg"] };
+const turns: Record<string, number> = {};
+const scenes = Object.fromEntries(places.map((p) => {
+  const id = p.works.find((w) => byId[w].still && w !== "a7x") ?? p.works.find((w) => byId[w].still); if (!id) return [p.id, null];
+  const all = [strip(id, 720), ...(more[id] ?? []).map((f) => asset(`/images/thumbs/${f}`))], n = (turns[id] = (turns[id] ?? -1) + 1); return [p.id, all[n % all.length]];
+}));
 
 export function MapView() {
   return (
     <PracticeMap
       nodes={mapNodes}
       joins={mapJoins}
+      scenes={scenes}
       works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, small: w.still ? strip(w.id, 720) : null }))}
     />
   );

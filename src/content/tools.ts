@@ -4,28 +4,25 @@
  * tools without a public repo follow, oldest-known last).
  */
 
-import type { Trick } from "@/components/ui/tool-bench";
-
 export interface Tool {
   name: string;
   summary: string;
   stack: string;
-  /** What it does to the picture on the tools page (tool-bench.tsx). */
-  trick: Trick;
+  /** A picture of it under public/images, and its width over its height. */
+  picture?: { src: string; shape: number };
   links: { href: string; label: string }[];
 }
 
 export const tools: Tool[] = [
   {
     name: "DLSS upscaling",
-    trick: "upscale",
     summary: "Upscales a picture to 4K inside TouchDesigner with NVIDIA DLSS.",
     stack: "TouchDesigner",
     links: [{ href: "https://www.patreon.com/PJCreations/posts/tox-td-dlss-4k-3-178414167", label: "patreon" }],
   },
   {
     name: "CueCue",
-    trick: "decks",
+    picture: { src: "dev/cuecue/01.jpg", shape: 1.5 },
     summary: "Plays and organises the music on DJ USB drives, on iPhone and Android.",
     stack: "iPhone · Android",
     links: [
@@ -35,7 +32,7 @@ export const tools: Tool[] = [
   },
   {
     name: "patchplot",
-    trick: "plan",
+    picture: { src: "dev/patchplot/01.jpg", shape: 1.6 },
     summary: "Lighting plans for clubs and small venues.",
     stack: "Web",
     links: [{ href: "https://nicholaspjm.github.io/patchplot/", label: "open" }],
@@ -44,7 +41,7 @@ export const tools: Tool[] = [
     // gobo-dmx-live-code, August 2026. Formerly lumen-dmx-live-code; the old
     // URL only still works because GitHub redirects a renamed repo.
     name: "gobo",
-    trick: "beams",
+    picture: { src: "dev/gobo/01.jpg", shape: 1.6 },
     summary:
       "Live coding for DMX stage lighting, with Art-Net, sACN and OSC output, a fixture simulator and a 512-channel monitor.",
     stack: "TypeScript · Art-Net · sACN · OSC",
@@ -66,7 +63,6 @@ export const tools: Tool[] = [
   {
     // nts-desktop, August 2026
     name: "nts desktop",
-    trick: "radio",
     summary:
       "Unofficial desktop player for NTS Radio, for Mac and Windows: live channels, Infinite Mixtapes and archive search. A fork of romeovs/nts-desktop.",
     stack: "TypeScript · React · Electron",
@@ -81,7 +77,7 @@ export const tools: Tool[] = [
   {
     // weaving-type-touchdesigner, July 2026
     name: "Woven Touch",
-    trick: "weave",
+    picture: { src: "frames/woven.jpg", shape: 0.8 },
     summary:
       "Weaves text, images and 3D geometry into thread in real time, with gravity and click-and-drag interaction.",
     stack: "TouchDesigner · GLSL",
@@ -95,7 +91,7 @@ export const tools: Tool[] = [
   {
     // blobtracker, January 2026
     name: "blob tracker",
-    trick: "blobs",
+    picture: { src: "tutorials/-9d4BOzNb3c.webp", shape: 1.78 },
     summary:
       "Blob tracking for webcam or video, with motion smoothing, trails and connecting lines. Python application.",
     stack: "Python · OpenCV",
@@ -106,7 +102,7 @@ export const tools: Tool[] = [
   {
     // web-blob-tracker, January 2026
     name: "web blob tracker",
-    trick: "cutouts",
+    picture: { src: "tutorials/6-PqFQmPHR8.webp", shape: 1.78 },
     summary:
       "Blob tracking in the browser.",
     stack: "JavaScript · Web",
@@ -123,7 +119,6 @@ export const tools: Tool[] = [
   },
   {
     name: "wiki visualiser",
-    trick: "web",
     summary:
       "Real-time visual maps of Wikipedia, from articles, link graphs and live edits. With Steven Croker.",
     stack: "TypeScript · WebGL",
@@ -133,7 +128,7 @@ export const tools: Tool[] = [
   },
   {
     name: "datamosh",
-    trick: "datamosh",
+    picture: { src: "tutorials/tVXFea6HQ30.webp", shape: 1.78 },
     summary:
       "Real-time datamoshing with performable controls.",
     stack: "TouchDesigner · GLSL",
@@ -146,7 +141,6 @@ export const tools: Tool[] = [
   },
   {
     name: "palette chooser",
-    trick: "palette",
     summary:
       "Colour palettes from any image or live feed, by k-means analysis.",
     stack: "TouchDesigner · Python",
@@ -159,7 +153,6 @@ export const tools: Tool[] = [
   },
   {
     name: "TD-Notes-Tools",
-    trick: "notes",
     summary:
       "A notebook and a sticky canvas for project notes, linked to nodes in the network.",
     stack: "TouchDesigner · Python",
