@@ -78,7 +78,7 @@ export const tools: Tool[] = [
     year: "2026",
     uses: ["music", "apps"],
     summary:
-      "Unofficial desktop player for NTS Radio, for Mac and Windows: live channels, Infinite Mixtapes and archive search. A fork of romeovs/nts-desktop.",
+      "Unofficial desktop player for NTS Radio, for Mac and Windows. Plays the live channels, Infinite Mixtapes and archive, follows shows and saves episodes. A fork of romeovs/nts-desktop, not made or endorsed by NTS.",
     stack: "TypeScript · React · Electron",
     links: [
       { href: "https://github.com/nicholaspjm/nts-desktop", label: "github" },
