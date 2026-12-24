@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
-import { byId, figureData, hrefOf, phoneShelves, picture, urlOf, yearOf } from "./data";
+import { byId, figureData, hrefOf, phoneShelves, picture, strip, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
+import { PracticeRing } from "./practice-ring";
 import { WorkCell } from "./work-cell";
 import { WorkLink } from "./work-link";
 
@@ -59,7 +60,7 @@ function Plate() {
         <div className="stack" data-stack>
           {works.filter((w) => w.still).map((w) => (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden>
-              <img src={picture(w.still)!} alt="" />
+              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`} sizes="(max-width: 899px) 100vw, 40vw" alt="" />
             </WorkLink>
           ))}
         </div>
@@ -151,6 +152,7 @@ export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
+      <PracticeRing nodes={mapNodes} joins={mapJoins} urls={Object.fromEntries(works.map((w) => [w.id, urlOf(w)]))} />
       <List />
       <Wall />
     </Figure>
@@ -162,7 +164,7 @@ export function MapView() {
     <PracticeMap
       nodes={mapNodes}
       joins={mapJoins}
-      works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still) }))}
+      works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still), small: w.still ? strip(w.id, 720) : null }))}
     />
   );
 }

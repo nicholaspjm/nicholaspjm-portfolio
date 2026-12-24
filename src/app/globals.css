@@ -27,16 +27,17 @@
   --hl-b-fg: #000;
   color-scheme: light;
 }
+/* the other mode is the first one turned over: white on the blue of the links */
 html[data-theme="dark"] {
-  /* not black: most of the pictures are, and would lose their edges */
-  --bg: #1b1b1b;
-  --ink: #f4f4f4;
-  --soft: #a9a9a9;
-  --link: #a3bcff;
-  --off: #626262;
-  --link-off: #56648c;
-  --hair: #434343;
-  --fill: #2a2a2a;
+  --bg: #1d2ad8;
+  --ink: #ffffff;
+  --soft: #cdd2ff;
+  --link: #ffffff;
+  --off: #7d86ee;
+  --link-off: #7d86ee;
+  --hair: #5a65e8;
+  --fill: #2f3be0;
+  --hl-a-fg: #1d2ad8;
   color-scheme: dark;
 }
 @theme inline {
@@ -94,13 +95,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    The front page: figure, stack and captions (src/components/index-view)
    ------------------------------------------------------------------------ */
 .iv { font-size: 14px; line-height: 1.4; }
-.iv svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.iv path { fill: none; stroke: var(--ink); stroke-width: 0.5; opacity: 0.2; }
-.iv path.on { stroke-width: 0.9; opacity: 1; }
-.iv .busy path:not(.on) { opacity: 0.07; }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fig path { fill: none; stroke: var(--ink); stroke-width: 0.5; opacity: 0.2; }
+.fig path.on { stroke-width: 0.9; opacity: 1; }
+.fig.busy path:not(.on) { opacity: 0.07; }
 /* pale hairlines on a dark page read much fainter than dark ones on white */
-html[data-theme="dark"] .iv path:not(.on) { opacity: 0.42; }
-html[data-theme="dark"] .iv .busy path:not(.on) { opacity: 0.14; }
+html[data-theme="dark"] .fig path:not(.on) { opacity: 0.42; }
+html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .iv .q { color: var(--soft); }
 .iv .on.q { color: var(--ink); }
 .fig { position: relative; margin-top: 20px; min-height: 620px; }
@@ -125,7 +126,7 @@ html[data-theme="dark"] .iv .busy path:not(.on) { opacity: 0.14; }
 .busy .p:not(.on) { color: var(--link-off); }
 .iv .held { background: var(--ink) !important; color: var(--bg) !important; box-shadow: -4px 0 var(--ink), 4px 0 var(--ink); }
 .stack { position: absolute; top: 0; cursor: pointer; overflow: hidden; }
-.b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; }
+.b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; background: var(--fill); }
 .b img, .f img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
 .iv video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .cap { margin: 9px 0 0 var(--x); min-height: 64px; max-width: 78ch; font-size: 15px; }
@@ -134,7 +135,7 @@ html[data-theme="dark"] .iv .busy path:not(.on) { opacity: 0.14; }
 .top, .list { display: none; }
 
 /* ---- the wall of pictures; project pages end with a row of it ---- */
-.wall { margin: 104px 0 30px; }
+.wall { margin: 40px 0 30px; }
 .bar { margin: 0; border-top: 1px solid; padding: 7px 0 8px; font-size: 15px; line-height: 19px; }
 .bar b { display: inline-block; min-width: var(--p); padding-right: 14px; }
 .bar button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; margin-right: 18px; }
@@ -163,79 +164,83 @@ html[data-theme="dark"] .iv .busy path:not(.on) { opacity: 0.14; }
 .cut .large .shot { aspect-ratio: 3 / 2; flex: none; min-height: 0; }
 .cut .large b { font-size: 16px; line-height: 21px; }
 
-/* ---- the map (src/components/index-view/practice-map.tsx) ---- */
-html:has(.web), html[data-theme="dark"]:has(.web) {
-  --bg: #1d2ad8;
-  --ink: #fff;
-  --soft: #cdd2ff;
-  --link: #fff;
-  --hair: #6f79ee;
-  --fill: #2f3be0;
-}
-/* one colour in light and dark, and the map has the whole window */
-body:has(.web) .dark-toggle { visibility: hidden; }
+/* ---- the maps (practice-engine.ts): names in one plain face, blue on white,
+   and the other way round in the other mode ---- */
+.web-map, .ringed { position: relative; color: var(--ink); font-family: var(--font-data); }
+.ringed, html:has(.web) { --ink: #1d2ad8; --link: #1d2ad8; --soft: #5a63de; --hair: #b9bdf3; }
+html[data-theme="dark"] .ringed, html[data-theme="dark"]:has(.web) { --ink: #ffffff; --link: #ffffff; --soft: #cdd2ff; --hair: #5a65e8; }
+.web-map > svg, .ringed > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.web-map > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; transition: opacity 0.3s; }
+.web-map:not(.map-mould) > canvas { display: none; }
+.web-map > svg:not(.ready) { visibility: hidden; }
+.n { cursor: pointer; outline: none; transition: opacity 0.3s; }
+.n text, .pic text { fill: var(--ink); dominant-baseline: central; pointer-events: none; }
+.n text { text-anchor: middle; }
+.hit { fill: transparent; }
+.e { fill: none; stroke: var(--ink); stroke-width: 0.8; opacity: 0.5; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.3s; }
+.n.sel text, .n:hover text, .n:focus-visible text { text-decoration: underline; text-underline-offset: 3px; }
+.busy .n:not(.on) { opacity: 0.2; }
+.busy .e { opacity: 0.06; }
+.busy .e.on { opacity: 1; stroke-width: 1.4; }
+/* slime mould: its lines are the routes, shown only when asked for */
+.map-mould .n text { paint-order: stroke; stroke: var(--bg); stroke-width: 7px; stroke-linejoin: round; }
+.map-mould .e { opacity: 0; }
+.map-mould.busy .e.on { opacity: 1; stroke-width: 3; }
+.map-mould.busy > canvas { opacity: 0.24; }
+/* network: kinds of work are solid, techniques outlined, works plain */
+.map-network > svg { cursor: grab; touch-action: none; }
+.map-network > svg.drag, .map-network > svg.drag .n { cursor: grabbing; }
+.map-network .hit { fill: var(--bg); }
+.map-network .d .hit, .map-network .hub .hit { fill: var(--ink); }
+.map-network .k:not(.hub) .hit { stroke: var(--ink); stroke-width: 1; }
+.map-network .d text, .map-network .hub text { fill: var(--bg); }
+.map-network .e.many { opacity: 0.22; }
+.map-network.busy .e:not(.on) { opacity: 0.09; }
+.map-network.busy .e.on { opacity: 1; }
+.map-network .away.away { opacity: 0 !important; pointer-events: none; }
+.pic { cursor: pointer; }
+.pic rect { fill: var(--bg); }
+.pic text { font-size: 12px; }
+/* ring */
+.map-ring .e { opacity: 0.3; stroke-width: 0.7; transition: opacity 0.5s, stroke-width 0.5s; }
+.map-ring .n { transition: opacity 0.5s; }
+.map-ring .turn.e { opacity: 1; stroke-width: 1.3; }
+.map-ring .turning .n:not(.turn) { opacity: 0.55; }
+.map-ring.busy .e { opacity: 0.06; }
+.map-ring.busy .e.on { opacity: 1; }
+.map-ring.busy .n.n:not(.on) { opacity: 0.2; }
+.map-ring.busy .n.on { opacity: 1; }
+.ringed { height: clamp(600px, calc(100vh - 60px), 780px); margin-top: 34px; border-top: 1px solid var(--hair); }
+/* the map has the whole window */
 body:has(.web) .foot-nav { display: none; }
 .page-frame:has(.web) { padding: 0; min-height: 0; max-width: none; }
 .web { position: relative; display: flex; height: max(420px, calc(100dvh - 47px)); overflow: hidden; font-size: 15px; line-height: 19px; }
 /* every work by year; as many lines as the window needs to hold them all */
-.web-list { flex: none; width: 252px; padding: 12px 6px 12px 20px; overflow-y: auto; font-size: 14px; line-height: clamp(14.5px, calc((100dvh - 96px) / 44), 19px); }
+.web-list { flex: none; width: 252px; padding: 12px 6px 12px 20px; overflow-y: auto; font: 12.5px/1 var(--font-data); line-height: clamp(14.5px, calc((100dvh - 96px) / 44), 19px); }
 .web-list h2 { font-size: inherit; line-height: inherit; margin: 0; }
 .web-list div + div h2 { margin-top: 0.5em; }
 .web .web-list button { display: block; width: 100%; padding: 0 4px; margin-left: -4px; text-align: left; text-decoration: none; white-space: nowrap; }
 .web .web-list .on { background: var(--ink); color: var(--bg); }
-.web-map { position: relative; flex: 1; min-width: 0; }
-.web-map > svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.web-map > svg.drag, .web-map > svg.drag .n { cursor: grabbing; }
-.web-map > svg:not(.ready) { visibility: hidden; }
-.web .n { cursor: pointer; outline: none; transition: opacity 0.3s; }
-/* a line that passes behind a word does not run through it */
-.web .hit { fill: var(--bg); }
-.web .o { fill: none; stroke: var(--ink); stroke-width: 0.8; stroke-linecap: round; }
-.web .w .o { stroke-width: 1.5; }
-.web .d .o { stroke-dasharray: 0.2 3.2; stroke-width: 1.4; }
-.web .edge { fill: none; stroke: var(--ink); stroke-width: 0.8; }
-.web .n:hover .edge, .web .sel .edge, .web .n:focus-visible .edge { stroke-width: 3; }
-.web .n text { fill: var(--ink); font-size: 14.5px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.web .w text { font-weight: 700; font-size: 15px; }
-.web-pictures .w image ~ text, .web-slime .w image ~ text { font-weight: normal; font-size: 13.5px; }
-.web .e { fill: none; stroke: var(--ink); stroke-width: 0.7; opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
-/* nearly every work is made in it, so these lines stay quiet until asked for */
-.web .e.many { opacity: 0.16; }
-.web .n:focus-visible text, .web .sel text, .web .n:hover text { text-decoration: underline; text-underline-offset: 3px; }
-.web a { text-decoration: none; }
+.web-map { flex: 1; min-width: 0; }
 .web p a, .web h2 a { text-decoration: underline; }
-.web .away.away { opacity: 0 !important; pointer-events: none; }
-.web .busy .n:not(.on) { opacity: 0.26; }
-.web .busy .e { opacity: 0; }
-.web .busy .e.on { opacity: 1; stroke-width: 1.1; }
-.web .tubes path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-.web .tubes { transition: opacity 0.3s; }
-.web .busy .tubes { opacity: 0.2; }
-.web-slime .e.e { opacity: 0; stroke-linecap: round; stroke-linejoin: round; }
-.web-slime .busy .e.on { opacity: 1; stroke-width: 2.6; }
-.web .pic { cursor: pointer; animation: arrive 0.28s ease-out both; }
-.web .pic rect { fill: var(--bg); }
-.web .pic text { fill: var(--ink); font-size: 13.5px; }
-@keyframes arrive { from { opacity: 0; } }
 .web p { margin: 0; }
 .web button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.looks, .zoom { position: absolute; bottom: 9px; padding: 3px 6px; background: var(--bg); }
+.looks, .zoom { font-size: 13px; position: absolute; bottom: 9px; padding: 3px 6px; background: var(--bg); }
 .looks { left: 8px; color: var(--soft); }
 .zoom { right: 14px; }
 .looks button, .zoom button { margin-left: 10px; }
 .looks button[aria-pressed="true"] { color: var(--ink); text-decoration: none; font-weight: 700; }
-/* a sheet of the rest of the site, laid on the map */
-.about-this { --bg: #fff; --ink: #000; --link: #1d2ad8; --soft: #555; position: absolute; right: 20px; top: 14px; width: 270px; max-height: calc(100% - 62px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
-.about-this h2 { font-size: 18px; line-height: 22px; margin: 0 0 8px; }
-.about-this img { display: block; width: 100%; max-height: 190px; object-fit: cover; margin-bottom: 8px; }
+/* laid on the map */
+.about-this { border: 1px solid; font-family: var(--font-data); font-size: 13px; line-height: 17px; position: absolute; right: 20px; top: 14px; width: 270px; max-height: calc(100% - 62px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
+.about-this h2 { font-size: 16px; line-height: 20px; margin: 0 0 8px; }
+.about-this img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 8px; }
 .about-this p { margin: 0 0 8px; }
 .about-this .shut { float: right; margin-left: 10px; }
 .soft { color: var(--soft); }
 @media (max-width: 699px) {
   .web.web { height: auto; padding-bottom: 20px; }
   .web-list, .looks, .zoom { display: none; }
-  .web-map > svg { touch-action: pan-y; cursor: default; }
-  .web .busy .n:not(.on) { opacity: 0.05; }
+  .web-map { flex: none; width: 100%; }
   .about-this { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 42dvh; }
   .about-this img { float: left; width: 112px; height: 84px; margin: 2px 12px 6px 0; }
 }
@@ -561,7 +566,7 @@ body:has(.web) .foot-nav { display: none; }
   .row b { display: block; font-weight: normal; font-size: 18px; line-height: 23px; text-decoration: underline; text-decoration-thickness: 1px; }
   .row span { display: block; font-size: 14px; line-height: 18px; color: var(--soft); }
   .row.on b { color: var(--ink); }
-  .iv .fig, .wall { display: none; }
+  .iv .fig, .wall, .ringed { display: none; }
   .fig .h { font-size: 11.5px; }
   .fig .k, .fig .p { padding: 2px 0; }
 

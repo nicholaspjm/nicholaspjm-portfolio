@@ -1,287 +1,287 @@
 /**
- * Draws the map (practice-map.tsx), in one of three ways.
+ * Draws the map (practice-map.tsx) in one of three ways, and the ring on the
+ * front page (practice-ring.tsx).
  *
- * Network: names only. They find their own places once: they push apart,
- * joined ones pull together, and the result is fitted to the window. Pointing
- * at one lights what it is joined to and opens pictures there; everything else
- * steps aside for the pictures and steps back afterwards.
+ * Slime mould: grown there and then. Thousands of walkers burst out of
+ * TouchDesigner, follow each other's trail between the names and settle into
+ * veins; then they burst again from another kind of work, for as long as the
+ * page is open. A phone has this one, in a tall arrangement of its own.
  *
- * With pictures, and slime mould: every work is its picture, in a place worked
- * out ahead of time (map.json), joined by curves or by the mould's own routes.
+ * Network: names push apart, joined ones pull together, and they spread out
+ * from the middle to where they belong. Pointing at one opens pictures beside
+ * it; everything else steps aside for them, lines and all, and steps back.
  *
- * Pressing a name moves in on it and all it is joined to.
+ * Ring: every name round the edge, every join across the middle, and a slow
+ * turn from one name to the next.
  */
-import { lines, PIC, type MapNode } from "@/content/map";
+import type { MapNode } from "@/content/map";
 
-export const LOOKS = { slime: "slime mould", network: "network", pictures: "with pictures" } as const;
+export const LOOKS = { mould: "slime mould", network: "network", ring: "ring" } as const;
 export type Look = keyof typeof LOOKS;
-export interface MapLink { url: string; still: string | null; note: string }
-/** scripts/make-map.mjs: where things sit in a W by H space, the route of every join, and all routes laid over each other by thickness */
-export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string>; tubes: [number, string][] }
+export interface MapLink { still: string | null; note: string }
+/** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
+export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string> }
+export type Plans = Record<"wide" | "tall", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void }
+export interface MapInput {
+  nodes: MapNode[]; joins: [string, string][]; look: Look; plans?: Plans | null; links?: Record<string, MapLink>;
+  /** Part of another page: nothing below it to keep clear, and not in the tab order. */
+  inside?: boolean;
+  pick(id: string | null): void; over?(id: string | null): void;
+}
 interface Box { tx: number; ty: number; rx: number; ry: number }
-interface N extends MapNode, Box {
-  /** free layout, then the place in this window; tx, ty is where it is asked to be, x, y where it is */
-  fx: number; fy: number; hx: number; hy: number; x: number; y: number; vx: number; vy: number;
-  deg: number; near: Set<N>; el: SVGElement; shot: boolean;
-}
-interface E { s: N; t: N; el: SVGPathElement; bend: number; many: boolean }
-const HUB = "touchdesigner";
+/** hx, hy is a name's own place; tx, ty where it is asked to be; x, y where it is */
+interface N extends MapNode, Box { hx: number; hy: number; x: number; y: number; vx: number; vy: number; near: Set<N>; el: SVGElement }
+interface E { s: N; t: N; el: SVGPathElement; bend: number }
 
-const NS = "http://www.w3.org/2000/svg";
-const FONT = '"Times New Roman", Times, serif';
-/** Room kept clear at the bottom of the window, and for the panel on the right. */
-const EDGE = 16, FOOT = 40, PANEL = 290;
-
-/* the same picture every time: randomness comes from each name itself */
-const seeded = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const HUB = "touchdesigner", NS = "http://www.w3.org/2000/svg", FACE = "Arial, Helvetica, sans-serif";
+/** Kept clear for the row of controls, and for the panel on the right. */
+const FOOT = 40, PANEL = 300;
+const f = (v: number) => Math.round(v * 10) / 10;
 const clamp = (v: number, a: number, b: number) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+/* the same picture every time */
+const seeded = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const wrap = (l: string, most: number) => l.split(" ").reduce<string[]>((o, w) => { const p = o[o.length - 1]; if (p && (p + " " + w).length <= most) o[o.length - 1] = p + " " + w; else o.push(w); return o; }, []);
 
-/** One pen stroke that goes round a little more than once and misses its start. */
-function pen(rx: number, ry: number, r: () => number) {
-  const n = 40, start = r() * 6.283, total = 6.6 + r() * 0.42, a1 = r() * 6.283, a2 = r() * 6.283, amp = 0.7 + r() * 0.8, spiral = (r() < 0.5 ? -1 : 1) * (1.3 + r() * 1.4);
-  return "M" + Array.from({ length: n + 1 }, (_, i) => { const t = i / n, th = start + t * total, off = amp * (Math.sin(th * 2 + a1) * 0.6 + Math.sin(th * 3 + a2) * 0.4) + t * spiral; return `${(Math.cos(th) * (rx + off)).toFixed(1)},${(Math.sin(th) * (ry + off * 0.6)).toFixed(1)}`; }).join("L");
-}
-
-export function mountMap(svg: SVGSVGElement, list: MapNode[], joins: [string, string][], look: Look, links: Record<string, MapLink>, plan: Plan | null, on: { pick(id: string | null): void; over(id: string | null): void; open(url: string): void }): MapHandle {
-  const gE = svg.querySelector("[data-lines]")!, gN = svg.querySelector("[data-names]")!, gP = svg.querySelector("[data-pics]")!;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new AbortController(), signal = off.signal;
-  const ctx = document.createElement("canvas").getContext("2d")!;
+export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, input: MapInput): MapHandle {
+  const { look, joins, links = {}, inside } = input, gE = svg.querySelector("[data-lines]")!, gN = svg.querySelector("[data-names]")!, gP = svg.querySelector("[data-pics]")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new AbortController(), signal = off.signal, frame = svg.parentElement!;
+  const pen = document.createElement("canvas").getContext("2d")!;
+  const wide = (t: string, size: number) => { pen.font = `${size}px ${FACE}`; return pen.measureText(t).width; };
   const make = (tag: string, attrs: Record<string, string | number>, to: Element) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); to.append(e); return e; };
 
-  /* ---------- names and joins ---------- */
-  const nodes: N[] = list.map((m) => {
-    const r = seeded(hash(m.id)), work = m.type === "w";
-    ctx.font = `${work ? "bold 15px" : "14.5px"} ${FONT}`;
-    const w = ctx.measureText(m.label).width / 2, url = links[m.id]?.url, el = make(url ? "a" : "g", { class: "n " + m.type, "data-id": m.id, "aria-label": m.label, ...(url ? { href: url, ...(/^https?:/.test(url) ? { target: "_blank", rel: "noopener noreferrer" } : {}) } : { tabindex: 0, role: "button" }) }, gN) as SVGElement;
-    const shot = !!plan && !!links[m.id]?.still, under = shot ? lines(m.label) : [];
-    const rx = shot ? PIC.w / 2 : w * 1.06 + 11, ry = shot ? (PIC.h + 4 + under.length * 14) / 2 : 13;
-    if (shot) {
-      const wide = Math.max(...under.map((l) => ctx.measureText(l).width)) * 0.92 + 6;
-      make("rect", { class: "hit", x: -wide / 2, y: PIC.h - ry, width: wide, height: ry * 2 - PIC.h }, el);
-      make("image", { href: links[m.id].still!, x: -rx, y: -ry, width: PIC.w, height: PIC.h, preserveAspectRatio: "xMidYMid slice" }, el);
-      make("rect", { class: "edge", x: -rx, y: -ry, width: PIC.w, height: PIC.h }, el);
-      under.forEach((l, i) => { make("text", { y: PIC.h - ry + 12 + i * 14 }, el).textContent = l; });
-    } else {
-      make("ellipse", { class: "hit", rx, ry }, el); make("path", { class: "o", d: pen(rx, ry, r) }, el);
-      make("text", { y: 0.5 }, el).textContent = m.label;
-    }
-    return { ...m, fx: 0, fy: 0, hx: 0, hy: 0, tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, rx, ry, deg: 0, near: new Set<N>(), el, shot };
-  });
-  const by = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const mould = look === "slime" && !!plan, gT = mould ? make("g", { class: "tubes" }, gE) : null;
-  if (gT) plan!.tubes.forEach(([width, d]) => make("path", { d, "stroke-width": width }, gT));
-  const edges: E[] = joins.map(([a, b]) => {
-    const s = by[a], t = by[b], many = b === HUB; s.near.add(t); t.near.add(s); if (!many) { s.deg++; t.deg++; }
-    return { s, t, many, el: make("path", { class: many ? "e many" : "e", ...(mould ? { d: plan!.routes[`${a}>${b}`] } : {}) }, gE) as SVGPathElement, bend: (0.18 + (hash(b + a) % 100) / 550) * (hash(a + b) & 1 ? 1 : -1) };
-  });
+  let W = 0, H = 0, K = 1, foot = FOOT, nodes: N[] = [], edges: E[] = [], by: Record<string, N> = {}, over: N | null = null, held: string | null = null, seen = !inside;
+  let raf = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
 
-  /* ---------- keeping names off each other ---------- */
-  /** `firm` ones stay; what they meet moves instead. Returns how many still touch. */
-  function part<T extends { rx: number; ry: number }>(all: T[], X: keyof T, Y: keyof T, padX: number, padY: number, firm?: (n: T) => boolean) {
-    let hits = 0; const v = (n: T, k: keyof T) => n[k] as number, add = (n: T, k: keyof T, d: number) => { (n[k] as number) += d; };
-    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
-      const a = all[i], b = all[j], dx = v(b, X) - v(a, X), dy = v(b, Y) - v(a, Y), ox = a.rx + b.rx + padX - Math.abs(dx), oy = a.ry + b.ry + padY - Math.abs(dy); if (ox <= 0 || oy <= 0) continue;
-      const fa = firm?.(a), fb = firm?.(b); if (fa && fb) continue;
-      if (Math.min(ox, oy) > 0.6) hits++;
-      const wa = fa ? 0 : fb ? 1 : 0.5;
-      if (oy <= ox) { const p = (dy < 0 ? -1 : 1) * oy; add(a, Y, -p * wa); add(b, Y, p * (1 - wa)); } else { const p = (dx < 0 ? -1 : 1) * ox; add(a, X, -p * wa); add(b, X, p * (1 - wa)); }
-    }
-    return hits;
+  const node = (m: MapNode): N => { const el = make("g", { class: `n ${m.type}${m.id === HUB ? " hub" : ""}`, "data-id": m.id, ...(inside ? {} : { tabindex: 0, role: "button", "aria-label": m.label }) }, gN) as SVGElement; return { ...m, tx: 0, ty: 0, rx: 0, ry: 0, hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, near: new Set(), el }; };
+  function gather(list: MapNode[], pairs: [string, string][]) {
+    nodes = list.map(node); by = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    edges = pairs.map(([a, b]) => { const s = by[a], t = by[b]; s.near.add(t); t.near.add(s); return { s, t, el: make("path", { class: b === HUB ? "e many" : "e" }, gE) as SVGPathElement, bend: (hash(a + b) & 1 ? 1 : -1) * (0.16 + (hash(b + a) % 100) / 420) }; });
   }
+  /** lines draw themselves in, in the order given */
+  const drawIn = (list: E[], ms: number, each: number) => { if (!calm) list.forEach(({ el }, i) => { const L = el.getTotalLength(); el.animate([{ strokeDasharray: `0 ${L}` }, { strokeDasharray: `${L} 0` }], { duration: each, delay: (i / list.length) * ms, easing: "ease-out", fill: "backwards" }); }); };
 
-  /* ---------- finding places, once ---------- */
-  if (!plan) (function arrange() {
-    const r = seeded(11); nodes.forEach((n, i) => { const a = i * 2.4, d = 26 * Math.sqrt(i + 1); n.fx = Math.cos(a) * d * 1.4 + r(); n.fy = Math.sin(a) * d + r(); });
-    for (let al = 1; al > 0.003; al *= 0.985) {
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j], dx = b.fx - a.fx, dy = (b.fy - a.fy) * 1.3, s = (al * 420) / Math.max(30, dx * dx + dy * dy); a.vx -= dx * s; a.vy -= dy * s; b.vx += dx * s; b.vy += dy * s;
+  /* ---------- slime mould ---------- */
+  function mould(plan: Plan, phone: boolean) {
+    const rnd = seeded(7), s = 2, end = phone ? H : H - foot + 14, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, small = phone ? 11.5 : 12, large = phone ? 14 : 16;
+    gather(input.nodes.filter((n) => plan.at[n.id]), Object.keys(plan.routes).map((k) => k.split(">") as [string, string]));
+    const points = (d: string) => d.slice(1).split("L").map((p) => p.split(",").map(Number));
+    for (const n of nodes) {
+      const size = n.type === "w" ? small : large, hw = wide(n.label, size) / 2; n.rx = hw + 4; n.ry = size * 0.75;
+      n.x = clamp(plan.at[n.id][0] * kx, hw + 8, W - hw - 8); n.y = Math.max(14, plan.at[n.id][1] * ky);
+    }
+    // a small window brings names together that the plan kept apart
+    for (let go = 0, hits = 1; hits && go < 200; go++) {
+      hits = 0;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], ox = a.rx + b.rx + 2 - Math.abs(a.x - b.x), oy = a.ry + b.ry + 1 - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; hits++; if (ox < oy) { const p = ((a.x < b.x ? -1 : 1) * ox) / 2; a.x += p; b.x -= p; } else { const p = ((a.y < b.y ? -1 : 1) * oy) / 2; a.y += p; b.y -= p; } }
+      for (const n of nodes) { n.x = clamp(n.x, n.rx + 4, W - n.rx - 4); n.y = clamp(n.y, n.ry + 3, end - n.ry - 6); }
+    }
+    for (const n of nodes) {
+      const size = n.type === "w" ? small : large;
+      make("rect", { class: "hit", x: f(n.x - n.rx), y: f(n.y - n.ry), width: f(n.rx * 2), height: f(n.ry * 2) }, n.el); make("text", { x: f(n.x), y: f(n.y), "font-size": size }, n.el).textContent = n.label;
+    }
+    for (const e of edges) e.el.setAttribute("d", "M" + points(plan.routes[`${e.s.id}>${e.t.id}`]).map(([x, y]) => `${f(x * kx)},${f(y * ky)}`).join("L"));
+
+    let T = new Float32Array(S), U = new Float32Array(S); const food = new Float32Array(S), uses = new Float32Array(S), dist = new Float32Array(S), veins: number[] = [];
+    for (const d of Object.values(plan.routes)) { const p = points(d), mine = new Set<number>(); for (let i = 1; i < p.length; i++) for (let t = 0; t < 1; t += 0.06) mine.add((((p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t) * ky) / s | 0) * gw + (((p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t) * kx) / s | 0)); for (const q of mine) if (q < S) uses[q]++; }
+    for (let i = gw; i < S - gw; i++) if (uses[i]) { food[i] = Math.min(1.25, 0.4 + uses[i] * 0.05); veins.push(i); }
+    const M = phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = 210, pace = Math.max(W, end) / 170;
+    let first = true, reach = 0, age = 0, far = 0, order: string[] = [];
+    // the walkers gather in one place and run outwards; what grew before is eaten ahead of them
+    function burst(id: string) {
+      const o = by[id]; far = 0; reach = 0; age = 0;
+      for (let i = 0; i < S; i++) { const x = (i % gw) * s, y = ((i / gw) | 0) * s; dist[i] = Math.hypot(x - o.x, y - o.y) * (1 + 0.16 * Math.sin(x * 0.02 + y * 0.013) + 0.12 * Math.sin(y * 0.037 - x * 0.017)); if (food[i] && dist[i] > far) far = dist[i]; }
+      for (let i = 0; i < M; i++) { if (!first && i % 5 === 0) continue; const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 7; px[i] = o.x / s + Math.cos(a) * r; py[i] = o.y / s + Math.sin(a) * r; pa[i] = a; }
+    }
+    const fed = (i: number) => dist[i] < reach || (!first && dist[i] > reach + GAP), see = (x: number, y: number) => { x |= 0; y |= 0; return x < 1 || y < 1 || x >= gw - 1 || y >= gh - 1 ? -1 : T[y * gw + x]; };
+    function step() {
+      age++; reach += pace; const drop = 0.1 + 0.34 * Math.exp(-age / 55), lost = age < 90 ? 0.001 : 0.008;
+      for (let i = 0; i < M; i++) {
+        let a = pa[i]; const x = px[i], y = py[i], m = see(x + Math.cos(a) * 5, y + Math.sin(a) * 5), l = see(x + Math.cos(a - 0.42) * 5, y + Math.sin(a - 0.42) * 5), r = see(x + Math.cos(a + 0.42) * 5, y + Math.sin(a + 0.42) * 5);
+        if (m < l || m < r) a += l > r ? -0.5 : 0.5; const X = x + Math.cos(a), Y = y + Math.sin(a);
+        if (X < 2 || Y < 2 || X >= gw - 2 || Y >= gh - 2 || rnd() < lost) { const q = veins[(rnd() * veins.length) | 0]; if (fed(q)) { px[i] = (q % gw) + 0.5; py[i] = ((q / gw) | 0) + 0.5; } pa[i] = rnd() * 6.283; continue; }
+        px[i] = X; py[i] = Y; pa[i] = a; const q = (Y | 0) * gw + (X | 0); if (T[q] < 4) T[q] += drop;
       }
-      edges.forEach(({ s, t, many }) => { const dx = t.fx - s.fx, dy = t.fy - s.fy, l = Math.hypot(dx, dy) || 1, k = ((l - 70) / l) * al * (many ? 0.02 : 0.5 / Math.sqrt(Math.min(s.deg, t.deg) || 1)) * 0.5; s.vx += dx * k; s.vy += dy * k; t.vx -= dx * k; t.vy -= dy * k; });
-      nodes.forEach((n) => { const c = al * (n.id === HUB ? 0.12 : n.deg < 2 ? 0.035 : 0.025); n.vx = (n.vx - n.fx * c * 0.7) * 0.6; n.vy = (n.vy - n.fy * c * 1.3) * 0.6; n.fx += n.vx; n.fy += n.vy; });
-      part(nodes, "fx", "fy", 14, 10);
+      for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) { const i = y * gw + x, on = fed(i); U[i] = (T[i] * 0.7 + (T[i - 1] + T[i + 1] + T[i - gw] + T[i + gw] + T[i - gw - 1] + T[i - gw + 1] + T[i + gw - 1] + T[i + gw + 1]) * 0.0375) * (on || first ? 0.86 : 0.72); if (food[i] && on) U[i] += food[i]; }
+      [T, U] = [U, T];
+      if (reach > far + 60 && age > far / pace + 150 && !held && !over) { if (!order.length) order = nodes.filter((n) => n.type === "d").map((n) => n.id).sort(() => rnd() - 0.5); first = false; burst(order.pop()!); }
     }
-    nodes.forEach((n) => { n.vx = n.vy = 0; });
-  })();
-
-  /* ---------- fitting the window: drawn a little smaller only if it must be. On a phone it is turned
-     upright and made as tall as readable type needs, and scrolls with the page ---------- */
-  let W = 0, H = 0, K = 1, dx0 = 0, dy0 = 0, phone = false;
-  function shape() {
-    const w = svg.clientWidth; phone = w < 700; const h = phone ? innerHeight - 72 : svg.clientHeight; if (w < 50 || h < 50) return;
-    if (plan) {
-      K = Math.min(w / plan.W, (h - 38) / plan.H); W = w / K; H = h / K; dx0 = (W - plan.W) / 2; dy0 = Math.max(0, (H - 38 / K - plan.H) / 2);
-      nodes.forEach((n) => { n.hx = plan.at[n.id][0] + dx0; n.hy = plan.at[n.id][1] + dy0; });
-      if (mould) gE.setAttribute("transform", `translate(${dx0.toFixed(1)},${dy0.toFixed(1)})`);
-      return;
-    }
-    // where each came out, half by distance and half by order, so that no corner is left empty
-    const tall = phone || h > w * 1.1, u = (n: N) => (tall ? n.fy : n.fx), v = (n: N) => (tall ? n.fx : n.fy), span = (f: (n: N) => number) => { const all = nodes.map(f), a = Math.min(...all), b = Math.max(...all); const rank = [...all].sort((p, q) => p - q); return (n: N) => (0.35 * (f(n) - a)) / (b - a) * 2 + (0.65 * rank.indexOf(f(n))) / (all.length - 1) * 2 - 1; }, across = span(u), along = span(v);
-    for (let go = 0; go < 24; go++) {
-      K = phone ? 0.9 : Math.pow(0.96, tall ? go : Math.max(0, go - 3)); W = w / K; H = (phone ? h * (1 + go * 0.06) : h) / K; const e = EDGE / 2 + 4, f = FOOT / K;
-      nodes.forEach((n) => { n.hx = W / 2 + across(n) * (W / 2 - e - n.rx); n.hy = e + n.ry + ((along(n) + 1) / 2) * (H - f - e - n.ry * 2); });
-      const airy = tall ? 0 : Math.max(0, 3 - go), px = tall ? 9 : 16 + airy * 9, py = tall ? 5 : 9 + airy * 6; // as much room between names as the window has
-      let i = 0, hits = 1; while (hits && i++ < 320) { hits = part(nodes, "hx", "hy", px, py); nodes.forEach((n) => { n.hx = clamp(n.hx, e + n.rx, W - e - n.rx); n.hy = clamp(n.hy, e + n.ry, H - f - n.ry); }); }
-      if (!hits) break;
-    }
-    svg.style.height = phone ? `${H * K}px` : "";
+    // drawn small, in one colour, with an even grain for a threshold
+    canvas!.width = gw; canvas!.height = gh; canvas!.style.width = gw * s + "px"; canvas!.style.height = gh * s + "px";
+    const c = canvas!.getContext("2d")!, img = c.createImageData(gw, gh), d = img.data, grain = new Float32Array(S);
+    for (let i = 0; i < S; i++) grain[i] = 0.62 + 0.85 * (0.06 + 0.94 * ((52.9829189 * ((0.06711056 * (i % gw) + 0.00583715 * ((i / gw) | 0)) % 1)) % 1));
+    const ink = () => { const [r, g, b] = getComputedStyle(svg).color.match(/\d+/g)!.map(Number); for (let i = 0; i < S; i++) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; } }, show = () => { for (let i = 0; i < S; i++) d[i * 4 + 3] = T[i] > grain[i] ? 255 : 0; c.putImageData(img, 0, 0); };
+    recolour = () => { ink(); show(); };
+    burst(HUB);
+    if (calm) for (let n = far / pace + 130; n > 0; n--) step();
+    else for (const n of nodes) n.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: ((dist[Math.min(gh - 1, (n.y / s) | 0) * gw + ((n.x / s) | 0)] || 0) / pace) * 17 + 120, fill: "backwards" });
+    recolour(); if (calm) return;
+    let last = 0, odd = 0;
+    const tick = (t: number) => { raf = requestAnimationFrame(tick); if (document.hidden || t - last < 15) return; last = t; if (reach > far + 300 && ++odd % 3) return; step(); show(); };
+    raf = requestAnimationFrame(tick);
   }
+  let recolour: (() => void) | null = null;
 
-  /* ---------- the pictures a name opens, and what steps aside for them ---------- */
-  let over: N | null = null, held: N | null = null, opened: Box[] = [];
+  /* ---------- network ---------- */
   const clash = (a: Box, b: Box, pad: number) => Math.max(0, a.rx + b.rx + pad - Math.abs(a.tx - b.tx)) * Math.max(0, a.ry + b.ry + pad - Math.abs(a.ty - b.ty));
+  const rim = (n: Box, ux: number, uy: number) => Math.min(n.rx / Math.max(1e-3, Math.abs(ux)), n.ry / Math.max(1e-3, Math.abs(uy)));
+  let pics: Box[] = [];
+  function network() {
+    gather(input.nodes, joins); const rnd = seeded(7), works = nodes.filter((n) => n.type === "w");
+    for (const n of nodes) { const hub = n.id === HUB, size = hub ? 17 : 12; n.rx = wide(n.label, size) / 2 + (n.type === "w" ? 4 : hub ? 9 : 6); n.ry = hub ? 14 : n.type === "w" ? 9 : 10; make("rect", { class: "hit", x: f(-n.rx), y: 1 - n.ry, width: f(n.rx * 2), height: n.ry * 2 - 2 }, n.el); make("text", { y: 0.5, "font-size": size }, n.el).textContent = n.label; }
+    works.forEach((n, i) => { const a = (i / works.length) * 6.283, q = 300 + rnd() * 130; n.hx = Math.cos(a) * q * 1.4; n.hy = Math.sin(a) * q * 0.9; });
+    for (const n of nodes) if (n.type !== "w") { const m = [...n.near].filter((k) => k.type === "w"); n.hx = (m.reduce((s, k) => s + k.hx, 0) / (m.length || 1)) * 0.8 + (rnd() - 0.5) * 90; n.hy = (m.reduce((s, k) => s + k.hy, 0) / (m.length || 1)) * 0.8 + (rnd() - 0.5) * 90; }
+    const apart = (p: number) => { while (p--) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = b.hy - a.hy, ox = a.rx + b.rx + 10 - Math.abs(dx), oy = a.ry + b.ry + 8 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue; if (ox < oy) { const d = ((dx < 0 ? -1 : 1) * ox) / 2; a.hx -= d; b.hx += d; } else { const d = ((dy < 0 ? -1 : 1) * oy) / 2; a.hy -= d; b.hy += d; } } };
+    for (let al = 1; al > 0.003; al *= 0.9836) {
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = (b.hy - a.hy) * 1.25, q = (al / Math.max(40, dx * dx + dy * dy)) * (150 + a.rx + b.rx) * 0.62; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q; }
+      for (const { s, t } of edges) { const dx = t.hx - s.hx, dy = t.hy - s.hy, l = Math.hypot(dx, dy) || 1, p = s.near.size, q = t.near.size, most = Math.max(p, q), rest = rim(s, dx / l, dy / l) + rim(t, dx / l, dy / l) + 16 + Math.sqrt(most) * 6, k = (((l - rest) / l) * al / Math.min(p, q)) * (most > 15 ? 0.3 : most > 9 ? 0.6 : 1), bi = p / (p + q); t.vx -= dx * k * bi; t.vy -= dy * k * bi; s.vx += dx * k * (1 - bi); s.vy += dy * k * (1 - bi); }
+      for (const n of nodes) { const g = n.near.size < 3 ? 0.014 : 0.026; n.vx = (n.vx - n.hx * g * al * 0.7) * 0.58; n.vy = (n.vy - n.hy * g * al * 1.4) * 0.58; n.hx += n.vx; n.hy += n.vy; } apart(al > 0.3 ? 1 : 2);
+    }
+    const end = H - foot - 6;
+    for (let go = 0; go < 14; go++) { const X0 = Math.min(...nodes.map((n) => n.hx - n.rx)), X1 = Math.max(...nodes.map((n) => n.hx + n.rx)), Y0 = Math.min(...nodes.map((n) => n.hy - n.ry)), Y1 = Math.max(...nodes.map((n) => n.hy + n.ry)); for (const n of nodes) { n.hx = 8 + n.rx + ((n.hx - n.rx - X0) * (W - 24 - 2 * n.rx)) / (X1 - X0 - 2 * n.rx); n.hy = 10 + n.ry + ((n.hy - n.ry - Y0) * (end - 14 - 2 * n.ry)) / (Y1 - Y0 - 2 * n.ry); } apart(go < 13 ? 6 : 12); }
+    // everything starts in the middle and finds its place
+    const hub = by[HUB]; for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.x = calm ? n.hx : hub.hx + (n.hx - hub.hx) * 0.04; n.y = calm ? n.hy : hub.hy + (n.hy - hub.hy) * 0.04; }
+    place(); onLight = scene; if (!calm) { gN.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); ease = 3.4; move(); }
+  }
+  /** pictures open beside the names pointed at, and the rest step aside for them */
   function scene() {
-    nodes.forEach((n) => { n.tx = n.hx; n.ty = n.hy; n.el.classList.remove("away"); }); gP.replaceChildren(); opened = [];
-    const c = over ?? held; if (!c || phone || plan) return;
-    if (c === held && links[c.id]) return; // its picture is in the panel
-    const lit = new Set<N>([c, ...c.near]), own = !!links[c.id], rest = nodes.filter((n) => !lit.has(n));
-    const from = (own ? [c] : [...c.near]).filter((n) => links[n.id]?.still), many = from.length, foot = own ? 20 : 0;
-    // the ones with least room around them choose first
-    const tight = (n: N) => [...lit].filter((m) => Math.hypot(m.hx - n.hx, (m.hy - n.hy) * 2) < 200).length;
-    from.sort((a, b) => tight(b) - tight(a));
-    // a size at which every one finds a place, or else the most that do
-    let set: [N, Box][] = [];
-    for (const w of own ? [252, 200] : many < 5 ? [186, 156, 126] : many < 9 ? [138, 114, 96] : [108, 90, 78]) {
-      for (let go = 0; go < 4 && set.length < many; go++) {
-        const t = place(w); if (t.length > set.length) set = t;
-        const had = new Set(t.map(([n]) => n)); from.sort((a, b) => Number(had.has(a)) - Number(had.has(b))); // whoever missed out goes first
+    for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.el.classList.remove("away"); } gP.replaceChildren(); pics = [];
+    const c = lit(); if (!c) return move();
+    const own = c.type === "w", on = new Set<N>([c, ...c.near]), rest = nodes.filter((n) => !on.has(n)), under = own ? 19 : 0, end = H - foot;
+    const from = (own ? [c] : [...c.near]).filter((n) => links[n.id]?.still), many = from.length, tight = (n: N) => [...on].filter((m) => Math.hypot(m.hx - n.hx, (m.hy - n.hy) * 2) < 200).length;
+    from.sort((a, b) => tight(b) - tight(a)); // the ones with least room round them choose first
+    const attempt = (w: number) => {
+      const h = Math.round(w / 1.5), set: [N, Box][] = [];
+      for (const n of from) {
+        const rx = w / 2, ry = (h + under) / 2, down = n.ry + 3 + ry, side = n.rx + 4 + rx, slip = Math.max(0, rx - n.rx), drop = Math.max(0, ry - n.ry); let best: Box | null = null, least = Infinity;
+        [[0, down], [0, -down], [slip, down], [-slip, down], [slip, -down], [-slip, -down], [side, 0], [-side, 0], [side, drop], [-side, drop], [side, -drop], [-side, -drop], [slip / 2, down], [-slip / 2, down], [slip / 2, -down], [-slip / 2, -down], [side, drop / 2], [-side, drop / 2], [side, -drop / 2], [-side, -drop / 2]].forEach(([dx, dy], i) => {
+          const b = { tx: n.hx + dx, ty: n.hy + dy, rx, ry }; if (b.tx - rx < 8 || b.tx + rx > W - 8 || b.ty - ry < 8 || b.ty + ry > end) return;
+          if (set.some(([, p]) => clash(b, p, 6)) || [...on].some((m) => clash(b, m, 2) > (own ? 400 : 1))) return;
+          const cost = rest.filter((m) => clash(b, m, 4)).length * 2 + i * 0.4; if (cost < least) { least = cost; best = b; }
+        });
+        if (best) set.push([n, best]);
       }
-      if (set.length === many) break;
-    }
-    function place(w: number) {
-    const h = Math.round(w / 1.5), pics: Box[] = [], done: [N, Box][] = [];
-    for (const n of from) {
-      const rx = w / 2, ry = (h + foot) / 2, gap = 4, down = n.ry + gap + ry, side = n.rx + gap + rx, slip = Math.max(0, rx - n.rx), drop = Math.max(0, ry - n.ry);
-      const places = [[0, down], [0, -down], [slip, down], [-slip, down], [slip, -down], [-slip, -down], [side, 0], [-side, 0], [side, drop], [-side, drop], [side, -drop], [-side, -drop]];
-      let best: Box | null = null, least = Infinity;
-      places.forEach(([dx, dy], i) => {
-        const b = { tx: n.tx + dx, ty: n.ty + dy, rx, ry }; if (b.tx - rx < 8 || b.tx + rx > W - 8 || b.ty - ry < 8 || b.ty + ry > H - FOOT / K) return;
-        if (pics.some((p) => clash(b, p, 6)) || [...lit].some((m) => clash(b, m, 2) > (own ? 400 : 1))) return;
-        const cost = rest.filter((m) => clash(b, m, 4)).length * 2 + i * 0.4; if (cost < least) { least = cost; best = b; }
-      });
-      if (best) { pics.push(best); done.push([n, best]); }
-    }
-    return done;
-    }
-    const pics = (opened = set.map(([, b]) => b));
+      return set;
+    };
+    // the largest size at which every one finds a place, or else the most that do
+    let set: [N, Box][] = [];
+    for (const w of own ? [264, 210] : many < 5 ? [190, 158, 132, 112, 96] : many < 9 ? [138, 114, 96, 84] : [108, 90, 76, 66]) { for (let go = 0; go < 4 && set.length < many; go++) { const t = attempt(w), had = new Set(t.map(([n]) => n)); if (t.length > set.length) set = t; from.sort((a, b) => Number(had.has(a)) - Number(had.has(b))); } if (set.length === many) break; }
+    pics = set.map(([, b]) => b);
     for (const [n, b] of set) {
-      const { rx, ry } = b, w = rx * 2, h = ry * 2 - foot, { url, still, note } = links[n.id], g = make("a", { class: "pic", "data-id": n.id, href: url, tabindex: -1, "aria-hidden": "true", transform: `translate(${b.tx.toFixed(1)},${b.ty.toFixed(1)})`, ...(/^https?:/.test(url) ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, gP);
-      make("rect", { x: -rx, y: -ry, width: w, height: h + foot }, g);
-      make("image", { href: still!, x: -rx, y: -ry, width: w, height: h, preserveAspectRatio: "xMidYMid slice" }, g);
-      if (foot) make("text", { x: -rx, y: ry - 8 }, g).textContent = note;
+      const { rx, ry } = b, g = make("g", { class: "pic", "data-id": n.id, transform: `translate(${f(b.tx)},${f(b.ty)})` }, gP), pop = make("g", {}, g) as SVGGElement;
+      make("rect", { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }, pop); make("image", { href: links[n.id].still!, x: -rx, y: -ry, width: rx * 2, height: ry * 2 - under, preserveAspectRatio: "xMidYMid slice" }, pop);
+      if (under) make("text", { x: -rx, y: ry - 7 }, pop).textContent = links[n.id].note;
+      // it opens out of its name
+      if (!calm) pop.animate([{ transform: `translate(${f(n.hx - b.tx)}px,${f(n.hy - b.ty)}px) scale(.12)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.8,.25,1)" });
     }
-    if (!pics.length) return;
-    const all: Box[] = [...nodes, ...pics], fixed = new Set<Box>([...lit, ...pics]);
-    for (let i = 0; i < 160; i++) { const hits = part(all, "tx", "ty", 10, 6, (m) => fixed.has(m)); rest.forEach((n) => { n.tx = clamp(n.tx, n.rx + 6, W - n.rx - 6); n.ty = clamp(n.ty, n.ry + 6, H - FOOT / K - n.ry); }); if (!hits) break; }
+    const all: Box[] = [...nodes, ...pics], firm = new Set<Box>([...on, ...pics]);
+    for (let go = 0; go < 160 && pics.length; go++) {
+      let hits = 0;
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j], dx = b.tx - a.tx, dy = b.ty - a.ty, ox = a.rx + b.rx + 10 - Math.abs(dx), oy = a.ry + b.ry + 6 - Math.abs(dy), fa = firm.has(a), fb = firm.has(b); if (ox <= 0 || oy <= 0 || (fa && fb)) continue; if (Math.min(ox, oy) > 0.6) hits++; const wa = fa ? 0 : fb ? 1 : 0.5; if (oy <= ox) { const p = (dy < 0 ? -1 : 1) * oy; a.ty -= p * wa; b.ty += p * (1 - wa); } else { const p = (dx < 0 ? -1 : 1) * ox; a.tx -= p * wa; b.tx += p * (1 - wa); } }
+      for (const n of rest) { n.tx = clamp(n.tx, n.rx + 6, W - n.rx - 6); n.ty = clamp(n.ty, n.ry + 6, end - n.ry); } if (!hits) break;
+    }
     // no room left for these: they go rather than sit on top of something
-    rest.forEach((n, i) => { if ([...fixed, ...rest.slice(0, i).filter((m) => !m.el.classList.contains("away"))].some((m) => clash(n, m, -3))) n.el.classList.add("away"); });
+    rest.forEach((n, i) => { if ([...firm, ...rest.slice(0, i).filter((m) => !m.el.classList.contains("away"))].some((m) => clash(n, m, -3))) n.el.classList.add("away"); });
+    ease = 11; move();
   }
-
-  function paint() {
-    const c = over ?? held, set = c && new Set<N>([c, ...c.near]); svg.classList.toggle("busy", !!c);
-    nodes.forEach((n) => { n.el.classList.toggle("on", !!set?.has(n)); n.el.classList.toggle("sel", n === held); if (!links[n.id]) n.el.setAttribute("aria-pressed", String(n === held)); });
-    edges.forEach((e) => e.el.classList.toggle("on", !!c && (e.s === c || e.t === c)));
-    on.over(over?.id ?? null);
-  }
-
-  /* ---------- drawing ---------- */
-  const rim = (n: N, ux: number, uy: number) => (n.shot ? Math.min(n.rx / Math.max(1e-6, Math.abs(ux)), n.ry / Math.max(1e-6, Math.abs(uy))) : 1 / Math.hypot(ux / n.rx, uy / n.ry)) + 2;
-  function draw() {
-    for (const n of nodes) n.el.setAttribute("transform", `translate(${n.x.toFixed(2)},${n.y.toFixed(2)})`);
-    if (!mould) for (const { s, t, el, bend } of edges) {
-      const dx = t.x - s.x, dy = t.y - s.y, l = Math.hypot(dx, dy) || 1; let d = "";
-      // straight where the two are so close that a bend would vanish behind them
-      const b = l < s.rx + t.rx + 24 ? 0 : bend, mx = (s.x + t.x) / 2 - dy * b, my = (s.y + t.y) / 2 + dx * b, p = Math.hypot(mx - s.x, my - s.y) || 1, q = Math.hypot(mx - t.x, my - t.y) || 1;
-      const ux = (mx - s.x) / p, uy = (my - s.y) / p, vx = (mx - t.x) / q, vy = (my - t.y) / q, r1 = rim(s, ux, uy), r2 = rim(t, vx, vy);
-      if (r1 + r2 < l) d = `M${(s.x + ux * r1).toFixed(1)},${(s.y + uy * r1).toFixed(1)}Q${mx.toFixed(1)},${my.toFixed(1)} ${(t.x + vx * r2).toFixed(1)},${(t.y + vy * r2).toFixed(1)}`;
-      el.setAttribute("d", d);
+  function place() {
+    for (const n of nodes) n.el.setAttribute("transform", `translate(${f(n.x)},${f(n.y)})`);
+    for (const { s, t, el, bend } of edges) {
+      const dx = t.x - s.x, dy = t.y - s.y, mx = (s.x + t.x) / 2 - dy * bend, my = (s.y + t.y) / 2 + dx * bend, end = (n: N) => { const ux = mx - n.x, uy = my - n.y, m = Math.hypot(ux, uy) || 1, r = Math.min(m, rim(n, ux / m, uy / m) + 2); return `${f(n.x + (ux / m) * r)},${f(n.y + (uy / m) * r)}`; };
+      el.setAttribute("d", `M${end(s)}Q${f(mx)},${f(my)} ${end(t)}`);
     }
   }
-
-  /* ---------- stepping aside, then still again ---------- */
-  let raf = 0, last = 0;
-  function tick(t: number) {
-    const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * 11); last = t; let moving = false;
-    for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; moving = true; } else { n.x = n.tx; n.y = n.ty; } }
-    draw(); raf = moving ? requestAnimationFrame(tick) : 0;
-  }
-  function go(now = calm) {
-    scene(); paint();
-    if (now) { nodes.forEach((n) => { n.x = n.tx; n.y = n.ty; }); draw(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  let ease = 11, last = 0;
+  function move() {
+    if (calm) { for (const n of nodes) { n.x = n.tx; n.y = n.ty; } return place(); }
+    if (raf) return; last = performance.now();
+    const tick = (t: number) => { const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * ease); last = t; let more = false; for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; more = true; } else { n.x = n.tx; n.y = n.ty; } } place(); raf = more ? requestAnimationFrame(tick) : 0; };
+    raf = requestAnimationFrame(tick);
   }
 
-  /* ---------- moving in and around: x, y is the top left corner, k how close ---------- */
-  let v = { x: 0, y: 0, k: 1 }, glide = 0;
-  const show = (n: typeof v) => { v = n; svg.setAttribute("viewBox", `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${(W / v.k).toFixed(2)} ${(H / v.k).toFixed(2)}`); };
-  function move(to: typeof v, now = calm) {
-    cancelAnimationFrame(glide); if (now) return show(to);
-    const a = v, t0 = performance.now(), mid = (n: typeof v) => [n.x + W / n.k / 2, n.y + H / n.k / 2], [ax, ay] = mid(a), [bx, by] = mid(to);
-    const step = (t: number) => { const q = Math.min(1, Math.max(0, t - t0) / 480), e = 1 - Math.pow(1 - q, 3), k = a.k * Math.pow(to.k / a.k, e); show({ k, x: ax + (bx - ax) * e - W / k / 2, y: ay + (by - ay) * e - H / k / 2 }); if (q < 1) glide = requestAnimationFrame(step); };
-    glide = requestAnimationFrame(step);
+  /* ---------- ring ---------- */
+  function ring() {
+    gather(input.nodes, joins); const size = 12.5, lead = 13.5, room = Math.max(...nodes.flatMap((n) => wrap(n.label, 17).map((l) => wide(l, size)))) + 16, end = H - foot, cx = W / 2, cy = end / 2 + 2, ry = end / 2 - room, rx = Math.min(W / 2 - room, ry * 1.62);
+    const slots: (N | null)[] = []; nodes.forEach((n, i) => { if (i && nodes[i - 1].part !== n.part) { slots.push(null); if (nodes[i - 1].type !== "w" && n.type === "w") slots.push(null); } slots.push(n); }); slots.push(null, null);
+    // even steps along the ellipse, words to the left and works to the right
+    const R: number[][] = []; let L = 0; for (let i = 0; i <= 3000; i++) { const t = (i / 3000) * 6.28319, x = Math.cos(t) * rx, y = Math.sin(t) * ry; if (i) L += Math.hypot(x - R[i - 1][0], y - R[i - 1][1]); R.push([x, y, L]); }
+    const words = slots.indexOf(nodes.find((n) => n.type === "w")!), dir = new Map<N, number[]>();
+    slots.forEach((n, i) => {
+      if (!n) return; const u = (((0.5 - (words - 1) / 2 / slots.length + (i + 0.5) / slots.length) % 1) + 1) % 1, q = R.find((r) => r[2] >= u * L)!, ax = q[0] / rx / rx, ay = q[1] / ry / ry, m = Math.hypot(ax, ay), nx = ax / m, ny = ay / m;
+      n.x = cx + q[0]; n.y = cy + q[1]; dir.set(n, [nx, ny]);
+      const deg = (Math.atan2(ny, nx) * 180) / Math.PI, left = Math.abs(deg) > 90, turn = `rotate(${f(left ? deg + 180 : deg)} ${f(n.x + nx * 7)} ${f(n.y + ny * 7)})`, ls = wrap(n.label, 17), w = Math.max(...ls.map((l) => wide(l, size)));
+      make("rect", { class: "hit", x: f(n.x + nx * 7 - (left ? w : 0)), y: f(n.y + ny * 7 - ls.length * 7), width: f(w), height: ls.length * 14, transform: turn }, n.el);
+      const t = make("text", { "font-size": size, style: `text-anchor:${left ? "end" : "start"}`, transform: turn }, n.el); ls.forEach((l, k) => { make("tspan", { x: f(n.x + nx * 7), y: f(n.y + ny * 7 + (k - (ls.length - 1) / 2) * lead) }, t).textContent = l; });
+    });
+    for (const { s, t, el } of edges) { const far = Math.hypot(s.x - t.x, s.y - t.y), c = (n: N) => { const [nx, ny] = dir.get(n)!; return far < 150 ? `${f(n.x - nx * far * 0.5)},${f(n.y - ny * far * 0.5)}` : `${f(n.x + (cx - n.x) * 0.66)},${f(n.y + (cy - n.y) * 0.66)}`; }; el.setAttribute("d", `M${f(s.x)},${f(s.y)}C${c(s)} ${c(t)} ${f(t.x)},${f(t.y)}`); }
+    if (seen) turnRing();
   }
-  const whole = (now?: boolean) => move({ x: 0, y: 0, k: 1 }, now);
-  /** closer or further, keeping the point px, py of the window where it is */
-  function zoom(by: number, px = svg.clientWidth / 2, py = svg.clientHeight / 2, now = true) { const k = Math.max(0.6, Math.min(4, v.k * by)); move({ k, x: v.x + px / K / v.k - px / K / k, y: v.y + py / K / v.k - py / K / k }, now); }
-  /** a name and all it is joined to, brought into the room beside the panel */
-  function frame(n: N) {
-    const set: Box[] = [n, ...n.near, ...opened], x0 = Math.min(...set.map((b) => b.tx - b.rx)), x1 = Math.max(...set.map((b) => b.tx + b.rx)), y0 = Math.min(...set.map((b) => b.ty - b.ry)), y1 = Math.max(...set.map((b) => b.ty + b.ry));
-    const w = svg.clientWidth - PANEL - 24, h = svg.clientHeight - 62, k = Math.min(1.7, w / K / (x1 - x0), h / K / (y1 - y0));
-    move({ k, x: (x0 + x1) / 2 - (12 + w / 2) / K / k, y: (y0 + y1) / 2 - (14 + h / 2) / K / k });
+  function turnRing() {
+    const order = nodes.map((n) => n.id); drawIn([...edges].sort((a, b) => order.indexOf(a.t.id) - order.indexOf(b.t.id)), 1500, 900); if (calm) return;
+    let i = order.indexOf(HUB) - 1, on: Element[] = [];
+    timer = setInterval(() => { if (document.hidden || !seen) return; on.forEach((e) => e.classList.remove("turn")); svg.classList.remove("turning"); on = []; if (lit()) return; i = (i + 1) % order.length; const n = by[order[i]]; on = [n.el, ...[...n.near].map((m) => m.el), ...edges.filter((e) => e.s === n || e.t === n).map((e) => e.el)]; on.forEach((e) => e.classList.add("turn")); svg.classList.add("turning"); }, 1100);
   }
-  const fingers = new Map<number, [number, number]>(); let gap = 0, dragged = false;
-  svg.addEventListener("pointerdown", (e) => { dragged = false; if (phone) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; }, { signal });
-  addEventListener("pointermove", (e) => {
-    const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (!dragged && Math.hypot(dx, dy) < 5) return;
-    dragged = true; svg.classList.add("drag"); fingers.set(e.pointerId, [e.clientX, e.clientY]); cancelAnimationFrame(glide);
-    if (fingers.size === 1) show({ ...v, x: v.x - dx / K / v.k, y: v.y - dy / K / v.k });
-    else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), o = svg.getBoundingClientRect(); if (gap) zoom(d / gap, (a[0] + b[0]) / 2 - o.left, (a[1] + b[1]) / 2 - o.top); gap = d; }
-  }, { signal });
-  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { fingers.delete((e as PointerEvent).pointerId); gap = 0; svg.classList.remove("drag"); }, { signal });
-  // a wheel or a pinch comes closer, two fingers on a trackpad move around
-  svg.addEventListener("wheel", (e) => {
-    if (phone) return; e.preventDefault(); const o = svg.getBoundingClientRect();
-    if (e.ctrlKey || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) > 60) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientX - o.left, e.clientY - o.top);
-    else { cancelAnimationFrame(glide); show({ ...v, x: v.x + e.deltaX / K / v.k, y: v.y + e.deltaY / K / v.k }); }
-  }, { passive: false, signal });
 
-  /* ---------- pointing and pressing ---------- */
-  let wait: ReturnType<typeof setTimeout> | undefined, px = -1, py = -1;
-  const point = (n: N | null) => { clearTimeout(wait); if (n === over) return; over = n; go(); };
-  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over) wait = setTimeout(() => point(n), n ? 70 : 260); };
-  const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n")?.dataset.id; return id ? by[id] : null; };
-  svg.addEventListener("pointermove", (e) => {
+  /* ---------- what is pointed at ---------- */
+  const lit = () => over ?? (held ? by[held] : null) ?? null;
+  function light() {
+    const c = lit(), on = c && new Set<N>([c, ...c.near]); frame.classList.toggle("busy", !!c);
+    for (const n of nodes) { n.el.classList.toggle("on", !!on?.has(n)); n.el.classList.toggle("sel", n === c); if (!inside) n.el.setAttribute("aria-pressed", String(n.id === held)); }
+    for (const e of edges) e.el.classList.toggle("on", !!c && (e.s === c || e.t === c)); onLight?.();
+  }
+  let wait: ReturnType<typeof setTimeout> | undefined, mx = -1, my = -1;
+  const point = (n: N | null) => { clearTimeout(wait); if (n === over) return; over = n; input.over?.(n?.id ?? null); light(); };
+  // the network waits a moment, so that crossing it does not set everything moving
+  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over) wait = setTimeout(() => point(n), look === "network" ? (n ? 70 : 260) : 0); };
+  const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
+
+  /* ---------- moving about, in the network ---------- */
+  let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false; const free = look === "network";
+  const put = (v: number[]) => { view = v; svg.setAttribute("viewBox", v.map(f).join(" ")); };
+  function glide(to: number[]) { cancelAnimationFrame(slide); if (calm) return put(to); const a = view, t0 = performance.now(), t = (n: number) => { const k = Math.min(1, (n - t0) / 600), z = 1 - (1 - k) ** 3; put(a.map((p, i) => p + (to[i] - p) * z)); if (k < 1) slide = requestAnimationFrame(t); }; slide = requestAnimationFrame(t); }
+  function zoom(by: number, x = 0.5, y = 0.5, now = false) { const w = clamp(view[2] / by, W / 4, W * 1.15), z = w / view[2], ax = view[0] + x * view[2], ay = view[1] + y * view[3], to = [ax - (ax - view[0]) * z, ay - (ay - view[1]) * z, w, view[3] * z]; if (now) { cancelAnimationFrame(slide); put(to); } else glide(to); }
+  /** everything lit, clear of the panel */
+  function show(c: N) {
+    const S: Box[] = [c, ...c.near, ...pics], x0 = Math.min(...S.map((b) => b.tx - b.rx)), x1 = Math.max(...S.map((b) => b.tx + b.rx)), y0 = Math.min(...S.map((b) => b.ty - b.ry)), y1 = Math.max(...S.map((b) => b.ty + b.ry)), fw = W - PANEL / K, fh = H - foot, k = clamp(Math.min((fw - 40) / (x1 - x0), (fh - 30) / (y1 - y0)), 0.72, 1.35);
+    glide(k >= 1 && x1 < fw - 10 ? [0, 0, W, H] : [(x0 + x1) / 2 - fw / 2 / k, (y0 + y1) / 2 - fh / 2 / k, W / k, H / k]);
+  }
+
+  const on = <T extends Event>(type: string, fn: (e: T) => void, o: AddEventListenerOptions = {}) => svg.addEventListener(type, fn as EventListener, { ...o, signal });
+  on<PointerEvent>("pointermove", (e) => {
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) > 4) { drag.on = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); } if (drag.on) { cancelAnimationFrame(slide); put([drag.v[0] - (dx * drag.v[2]) / svg.clientWidth, drag.v[1] - (dy * drag.v[3]) / svg.clientHeight, drag.v[2], drag.v[3]]); } return; }
     // a name that slid under a resting cursor was not pointed at
-    if (e.pointerType !== "mouse" || dragged && fingers.size || (e.clientX === px && e.clientY === py)) return; px = e.clientX; py = e.clientY;
-    if ((e.target as Element).closest(".pic")) clearTimeout(wait); else soon(find(e.target));
-  }, { signal });
-  svg.addEventListener("pointerleave", () => soon(null), { signal });
-  svg.addEventListener("click", (e) => {
-    const n = find(e.target), a = (e.target as Element).closest<SVGElement>("a[href]");
-    if (a && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // a new tab, as for any link
-    e.preventDefault(); if (dragged) return;
-    // a picture that has opened goes to its project; so does a second press on a name
-    const url = a?.getAttribute("href"); if (url && (!n || n === held)) { if (/^https?:/.test(url)) open(url, "_blank", "noopener"); else on.open(url); return; }
-    clearTimeout(wait); over = null; on.pick(n && n !== held ? n.id : null);
-  }, { signal });
-  svg.addEventListener("keydown", (e) => { const n = find(e.target); if (n && !links[n.id] && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); over = null; on.pick(n === held ? null : n.id); } }, { signal });
-  svg.addEventListener("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }, { signal });
-  svg.addEventListener("focusout", () => soon(null), { signal });
-  let was = 0; const sized = new ResizeObserver(() => { const w = svg.clientWidth; if (w < 700 && w === was) return; was = w; shape(); over = null; go(true); if (held && !phone) frame(held); else whole(true); }); sized.observe(svg.parentElement!);
+    if (e.pointerType !== "mouse" || (e.clientX === mx && e.clientY === my)) return; mx = e.clientX; my = e.clientY; const pic = (e.target as Element).closest(".pic"); if (pic) clearTimeout(wait); else soon(find(e.target));
+  });
+  on<PointerEvent>("pointerdown", (e) => { dragged = false; if (free && e.button === 0) drag = { x: e.clientX, y: e.clientY, v: view, on: false }; });
+  const drop = () => { dragged = !!drag?.on; drag = null; svg.classList.remove("drag"); }; on("pointerup", drop); on("pointercancel", drop);
+  on("pointerleave", () => { if (!drag) soon(null); });
+  on<WheelEvent>("wheel", (e) => { if (!free) return; e.preventDefault(); const b = svg.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.0022), (e.clientX - b.x) / b.width, (e.clientY - b.y) / b.height, true); }, { passive: false });
+  on("click", (e) => { if (dragged) { dragged = false; return; } const n = find(e.target); clearTimeout(wait); over = null; input.over?.(null); input.pick(n && n.id !== held ? n.id : null); });
+  on<KeyboardEvent>("keydown", (e) => { const n = find(e.target); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); over = null; input.pick(n.id === held ? null : n.id); } });
+  on("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }); on("focusout", () => soon(null));
 
-  was = svg.clientWidth; shape(); whole(true); go(true); svg.classList.add("ready");
-  // the mould spreads out from the middle, once
-  let grow = 0;
-  if (gT && !calm) {
-    const far = Math.hypot(plan!.W, plan!.H) / 2 + 20, clip = make("clipPath", { id: "grown" }, gE), ring = make("circle", { cx: plan!.at[HUB][0], cy: plan!.at[HUB][1], r: 0 }, clip), t0 = performance.now(); gT.setAttribute("clip-path", "url(#grown)");
-    const step = (t: number) => { const q = Math.min(1, Math.max(0, t - t0) / 1800); ring.setAttribute("r", String(far * q * (2 - q))); if (q < 1) grow = requestAnimationFrame(step); else { gT.removeAttribute("clip-path"); clip.remove(); } };
-    grow = requestAnimationFrame(step);
+  /* ---------- fitting the window ---------- */
+  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); raf = 0; onLight = recolour = null; pics = []; over = null; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
+  function draw() {
+    const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
+    frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
+    // names have a size below which they cannot be read, so a small window is drawn larger and scaled
+    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? Math.max(1, 900 / w, (inside ? 770 : 810) / h) : 1; K = 1 / q; W = w * q; H = h * q; foot = inside || phone ? 0 : FOOT * q; put([0, 0, W, H]);
+    if (look === "network") network(); else if (look === "ring") ring(); else if (plan) mould(plan, phone);
+    svg.classList.add("ready"); light();
   }
+  let was = "", rz: ReturnType<typeof setTimeout> | undefined;
+  const size = () => `${frame.clientWidth}x${frame.clientWidth < 700 ? "" : frame.clientHeight}`; // a phone's bars come and go
+  const sized = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (size() !== was) { was = size(); draw(); if (free && held && by[held]) show(by[held]); } }, was ? 160 : 0); }); sized.observe(frame);
+  const theme = new MutationObserver(() => recolour?.()); theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const inView = inside ? new IntersectionObserver(([e]) => { const start = e.isIntersecting && !seen && !timer; seen = e.isIntersecting; if (start && nodes.length) turnRing(); }, { threshold: 0.25 }) : null; inView?.observe(frame);
+
   return {
-    hold(id) { const had = held; held = id ? by[id] : null; over = null; go(); if (phone) return; if (held) frame(held); else if (had) whole(); },
-    point: (id) => soon(id ? by[id] : null),
-    closer: (n) => zoom(n, undefined, undefined, calm),
-    whole: () => whole(),
-    stop() { off.abort(); cancelAnimationFrame(glide); cancelAnimationFrame(grow); sized.disconnect(); clearTimeout(wait); cancelAnimationFrame(raf); [gE, gN, gP].forEach((g) => g.replaceChildren()); gE.removeAttribute("transform"); svg.classList.remove("ready", "busy"); svg.style.height = ""; },
+    hold(id) { held = id; over = null; light(); if (!free || !nodes.length) return; const c = id ? by[id] : null; if (c) show(c); else glide([0, 0, W, H]); },
+    point: (id) => soon(id ? (by[id] ?? null) : null),
+    closer: (by) => zoom(by),
+    whole: () => glide([0, 0, W, H]),
+    stop() { off.abort(); sized.disconnect(); theme.disconnect(); inView?.disconnect(); clearTimeout(rz); clear(); svg.classList.remove("ready"); frame.classList.remove("busy"); frame.style.height = ""; },
   };
 }

@@ -1,6 +1,7 @@
 import { asset } from "@/lib/asset";
 import { getProjectBySlug } from "@/lib/projects";
 import { shelvesOf, words, works, type Work } from "@/content/works";
+import focus from "@/content/stack.json";
 import type { FigureData } from "./engine";
 
 export const byId = Object.fromEntries(works.map((w) => [w.id, w])) as Record<string, Work>;
@@ -9,6 +10,8 @@ export const urlOf = (w: Work) => (w.slug ? `/work/${w.slug}/` : (w.href ?? "/")
 /** The same address for a plain <a>, which does not add the base path itself. */
 export const hrefOf = (w: Work) => (/^https?:/.test(urlOf(w)) ? urlOf(w) : asset(urlOf(w)));
 export const yearOf = (w: Work) => w.year ?? (w.slug && getProjectBySlug(w.slug)?.year) ?? "";
+/** The stack's own copies of a picture (scripts/make-stack.mjs). */
+export const strip = (id: string, size: 720 | 1440) => asset(`/images/stack/${id}-${size}.webp`);
 export const picture = (path?: string) => (path ? asset(`/images/${path}`) : null);
 
 const pictured = (id: string) => !!byId[id].still;
@@ -21,6 +24,7 @@ export function figureData(): FigureData {
     works: works.map((w) => ({
       id: w.id,
       still: picture(w.still),
+      focus: (focus as Record<string, number>)[w.id] ?? 0.5,
       clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
     })),
     has: Object.fromEntries(words.map((w) => [w.id, w.works])),

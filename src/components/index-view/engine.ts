@@ -7,7 +7,7 @@
  * `mount` returns a function that undoes it all.
  */
 
-export interface FigureWork { id: string; still: string | null; clip: string | null }
+export interface FigureWork { id: string; still: string | null; clip: string | null; /** where in the picture its closed strip looks, 0 top to 1 bottom */ focus: number }
 export interface FigureData {
   works: FigureWork[];
   /** word id -> ids of the works filed under it */
@@ -33,12 +33,15 @@ const curve = (a: number, b: number, c: number, d: number) => `M${n1(a)},${n1(b)
 /** The same curve, continuing a line that has already started. */
 const onward = (a: number, b: number, c: number, d: number) => curve(a, b, c, d).replace(/^M[^C]*/, "");
 
-/** A squeezed picture keeps all its colour; as it opens it comes back into proportion. */
-function press(img: HTMLElement, full: number, h: number) {
-  let m = Math.max(0, Math.min(1, (h - 14) / 76));
+/** Between two closed strips, in pixels. */
+const SEAM = 1;
+/** A closed strip is a slot onto the picture at its true size, never squeezed, so
+ *  it stays sharp. It looks at the busiest band; as it opens it moves to the middle. */
+function press(img: HTMLElement, full: number, h: number, focus: number) {
+  let m = Math.max(0, Math.min(1, (h - 14) / 160));
   m = m * m * (3 - 2 * m);
-  const shown = full + (Math.min(h, full) - full) * m;
-  img.style.transform = `translateY(${((h - full) / 2).toFixed(2)}px) scale(${Math.max(1, h / full).toFixed(4)},${(h / shown).toFixed(4)})`;
+  const y = h >= full ? (h - full) / 2 : Math.max(h - full, Math.min(0, (h / 2 - focus * full) * (1 - m) + ((h - full) / 2) * m));
+  img.style.transform = `translateY(${y.toFixed(2)}px) scale(${Math.max(1, h / full).toFixed(4)})`;
 }
 
 export function mount(root: HTMLElement, data: FigureData): () => void {
@@ -87,7 +90,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
       draw() {
         if (!st.h) return;
         const f = room() / (items.reduce((n, w) => n + cur[w], 0) || 1); let y = 0;
-        items.forEach((w) => { if (cuts.has(w)) y += gap; const h = cur[w] * f, b = box[w]; mid[w] = y + h / 2; b.style.visibility = h < 0.4 ? "hidden" : ""; b.style.height = h.toFixed(2) + "px"; b.style.transform = `translateY(${y.toFixed(2)}px)`; if (b.full && b.pic) press(b.pic, b.full, h); y += h; });
+        items.forEach((w) => { if (cuts.has(w)) y += gap; const h = cur[w] * f, b = box[w]; mid[w] = y + h / 2; b.style.visibility = h < 0.4 ? "hidden" : ""; const seam = h > 6 ? SEAM : 0; b.style.height = (h - seam).toFixed(2) + "px"; b.style.transform = `translateY(${y.toFixed(2)}px)`; if (b.full && b.pic) press(b.pic, b.full, h - seam, work[w].focus); y += h; });
         st.after?.();
       },
       stop() { cancelAnimationFrame(raf); },
@@ -183,7 +186,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
 
   let soon: ReturnType<typeof setTimeout> | undefined;
   function point(id: string) { clearTimeout(soon); soon = setTimeout(() => { if (over === id && awake) return; awake = true; over = id; aim(); }, 60); }
-  function hold(id: string | null) { clearTimeout(soon); held = kept.word = id; try { history.replaceState(history.state, "", id ? "#" + id : location.pathname + location.search); } catch {} }
+  function hold(id: string | null) { clearTimeout(soon); held = kept.word = id; dispatchEvent(new Event("word")); try { history.replaceState(history.state, "", id ? "#" + id : location.pathname + location.search); } catch {} }
   function listen(e: HTMLElement, id: string) {
     on(e, "focus", () => { if (e.matches(":focus-visible")) point(id); });
     on<PointerEvent>(e, "click", (ev) => {
@@ -241,7 +244,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
 
   return () => {
     off.abort(); stopFilm(); clearTimeout(soon); clearTimeout(rz); main.stop(); cancelAnimationFrame(sraf);
-    root.querySelectorAll("svg path").forEach((p) => p.remove()); fig.classList.remove("ready");
+    svg.querySelectorAll("path").forEach((p) => p.remove()); fig.classList.remove("ready");
     fig.append(main.el); fig.after(cap); cap.replaceChildren();
   };
 }

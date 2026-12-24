@@ -1,17 +1,18 @@
 /**
- * The map page: every work, what kind of work it is and how it is made. Which
- * are joined comes from works.ts, so the map and the front page always agree;
- * what is here is the wording. Venues, press and awards say nothing on a map
- * without their story, so they are on the front page, the CV and each
- * project's own page.
+ * The maps: every work, what kind of work it is and how it is made. The kinds
+ * and techniques are the front page's own, word for word, and so is which
+ * works they are joined to; what is here is the short name of each work.
+ * Venues, press and awards say nothing on a map without their story, so they
+ * are on the front page, the CV and each project's own page.
  *
  * After changing this file or works.ts run `npm run make-map`: it works out
- * where the pictures sit and how the slime mould grows (map.json).
+ * where the names sit and how the slime mould grows between them (map.json).
  */
-import { words, works } from "./works";
+import { groups, shelvesOf, works } from "./works";
 
+/** a work, a kind of work, a technique */
 export type NodeType = "w" | "d" | "k";
-export interface MapNode { id: string; type: NodeType; label: string; /** the same word on the front page */ word?: string }
+export interface MapNode { id: string; type: NodeType; label: string; /** the same word on the front page */ word?: string; /** neighbours on the ring share one */ part: number }
 
 /** Every work, named so that it makes sense on its own. */
 const labels: Record<string, string> = {
@@ -24,31 +25,23 @@ const labels: Record<string, string> = {
   cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", touchco: "touch collective",
 };
 
-/** Words of the front page, and what they are called here. */
-const kinds: Record<string, string> = {
-  "tour-and-festival-visuals": "tour and festival visuals", "live-audiovisual-performance": "live performance", "stage-lighting-design": "stage lighting", "music-videos-and-vfx": "music videos and vfx", "commercial-and-brand-work": "commercial and brand work", "album-artwork": "album artwork",
-  installations: "installations", "interactive-art": "interactive art", "generative-art": "generative art", "app-development": "app development", "web-development": "web development", "software-for-artists": "software for artists", "workshops-and-talks": "workshops and talks",
-};
-const methods: Record<string, string> = {
-  touchdesigner: "touchdesigner", "glsl-shaders": "glsl", "3d-scans-and-splats": "3d scans and splats", "audio-reactive-visuals": "audio-reactive", "live-coding": "live coding", biomimicry: "biomimicry",
-};
 /** Joins between the words themselves. */
 const between = [["glsl-shaders", "touchdesigner"], ["audio-reactive-visuals", "touchdesigner"], ["biomimicry", "generative-art"], ["biomimicry", "touchdesigner"], ["live-coding", "live-audiovisual-performance"], ["live-coding", "software-for-artists"], ["app-development", "web-development"], ["3d-scans-and-splats", "music-videos-and-vfx"]] as [string, string][];
+export const HUB = "touchdesigner";
 
-const wordNodes = (list: Record<string, string>, type: NodeType): MapNode[] => Object.entries(list).map(([id, label]) => ({ id, type, label, word: id }));
-export const mapNodes: MapNode[] = [...wordNodes(kinds, "d"), ...wordNodes(methods, "k"), ...works.map((w) => ({ id: w.id, type: "w" as const, label: labels[w.id] }))];
-export const mapJoins: [string, string][] = [...words.filter((w) => kinds[w.id] || methods[w.id]).flatMap((w) => w.works.map((id) => [id, w.id] as [string, string])), ...between];
+const wordGroups = groups.filter((g) => g.kind !== "place");
+export const mapNodes: MapNode[] = [
+  ...wordGroups.flatMap((g, part) => g.words.map((w) => ({ id: w.id, type: g.kind === "technique" ? ("k" as const) : ("d" as const), label: w.name.toLowerCase(), word: w.id, part }))),
+  ...shelvesOf.flatMap((s, part) => s.works.map((id) => ({ id, type: "w" as const, label: labels[id], part: 100 + part }))),
+];
+export const mapJoins: [string, string][] = [...wordGroups.flatMap((g) => g.words).flatMap((w) => w.works.map((id) => [id, w.id] as [string, string])), ...between];
 
-/** The size of a picture on the map, and how its name breaks underneath. */
-export const PIC = { w: 104, h: 66 };
-export function lines(label: string): string[] {
-  const out: string[] = [];
-  for (const word of label.split(" ")) { const last = out[out.length - 1]; if (last && (last + " " + word).length <= 17) out[out.length - 1] = `${last} ${word}`; else out.push(word); }
-  return out;
-}
+/** The slime mould keeps to the kinds of work, all of them fed from TouchDesigner. */
+export const mouldNodes = mapNodes.filter((n) => n.type !== "k" || n.id === HUB);
+const kindIds = mapNodes.filter((n) => n.type === "d").map((n) => n.id);
+export const mouldJoins: [string, string][] = [...mapJoins.filter(([a, b]) => kindIds.includes(b) && works.some((w) => w.id === a)), ...kindIds.map((k) => [k, HUB] as [string, string])];
 
 const known = new Set(mapNodes.map((n) => n.id));
 for (const n of mapNodes) if (!n.label) throw new Error(`map.ts: "${n.id}" needs a label`);
-for (const n of mapNodes) if (n.word && !words.some((w) => w.id === n.word)) throw new Error(`map.ts: no word "${n.word}" on the front page`);
-for (const n of mapNodes) if (!mapJoins.some((j) => j.includes(n.id))) throw new Error(`map.ts: "${n.id}" is joined to nothing`);
+for (const n of mouldNodes) if (!mouldJoins.some((j) => j.includes(n.id))) throw new Error(`map.ts: "${n.id}" is under no kind of work`);
 for (const j of mapJoins) for (const id of j) if (!known.has(id)) throw new Error(`map.ts: no "${id}"`);

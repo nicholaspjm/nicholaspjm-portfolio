@@ -3,27 +3,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { asset } from "@/lib/asset";
 import type { MapNode } from "@/content/map";
 import { kept } from "./engine";
-import { LOOKS, mountMap, type Look, type MapHandle, type Plan } from "./practice-engine";
+import { LOOKS, mountMap, type Look, type MapHandle, type Plans } from "./practice-engine";
 import { WorkLink } from "./work-link";
 
-export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null }
+export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null; small: string | null }
 
 /**
- * The map: the whole practice as a network, with every work listed beside it.
+ * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
- * pressing it moves in and says what it is. A phone has only the names.
+ * pressing it says what it is. A phone has the slime mould only.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
-  const svg = useRef<SVGSVGElement>(null), handle = useRef<MapHandle | null>(null);
-  const router = useRouter();
+  const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
   const [held, setHeld] = useState<string | null>(null);
   const [look, setLook] = useState<Look | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [plan, setPlan] = useState<Plans | null>(null);
 
   const pick = useCallback((id: string | null) => {
     setHeld(id); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
@@ -33,7 +30,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   useEffect(() => {
     const first = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
-      setLook(matchMedia("(max-width: 699px)").matches ? "network" : q && q in LOOKS ? (q as Look) : "slime");
+      setLook(q && q in LOOKS && !matchMedia("(max-width: 699px)").matches ? (q as Look) : "mould");
       const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start) pick(start.id);
     });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") pick(null); };
@@ -41,19 +38,33 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     return () => { clearTimeout(first); window.removeEventListener("keydown", esc); };
   }, [nodes, pick]);
 
-  const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { url: /^https?:/.test(w.url) ? w.url : asset(w.url), still: w.still, note: `${w.role}, ${w.year}` }])), [works]);
-  // the places of the pictures and the mould's routes are only fetched when asked for
-  const drawn = look && (look === "network" || plan);
+  const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { still: w.small, note: `${w.role}, ${w.year}` }])), [works]);
+  // the mould's routes are only fetched when asked for
+  const drawn = look && (look !== "mould" || plan);
   useEffect(() => {
-    if (look && look !== "network") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plan));
+    if (look === "mould") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plans));
   }, [look]);
   useEffect(() => {
     if (!look || !drawn) return;
-    const h = (handle.current = mountMap(svg.current!, nodes, joins, look, links, look === "network" ? null : plan, { pick, over: setOver, open: (url) => router.push(url.slice(asset("/").length - 1)) }));
+    const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, pick, over: setOver }));
     return () => { h.stop(); handle.current = null; };
-  }, [nodes, joins, look, drawn, plan, links, router, pick]);
+  }, [nodes, joins, look, drawn, plan, links, pick]);
 
   useEffect(() => { handle.current?.hold(held); }, [held, look, drawn]);
+
+  // The box goes where it covers fewest of the names it is about, the right
+  // hand side first. The network moves its names clear of it instead.
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const b = box.current, map = svg.current?.parentElement; if (!b || !map) return;
+    b.style.left = b.style.top = b.style.right = ""; if (look === "network" || map.clientWidth < 700) return;
+    const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit")].map((e) => e.getBoundingClientRect());
+    let best = [0, 0], least = Infinity;
+    for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
+      const n = lit.filter((r) => r.right > x - 6 && r.left < x + w + 6 && r.bottom > y - 6 && r.top < y + h + 6).length; if (n < least) { least = n; best = [x, y]; }
+    }
+    const web = b.offsetParent!.getBoundingClientRect(); b.style.right = "auto"; b.style.left = `${best[0] - web.left}px`; b.style.top = `${best[1] - web.top}px`;
+  }, [held, look, drawn]);
 
   const node = nodes.find((n) => n.id === held), work = works.find((w) => w.id === held);
   const near = held ? nodes.filter((n) => joins.some(([a, b]) => (a === held && b === n.id) || (b === held && a === n.id))) : [];
@@ -79,7 +90,8 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           </div>
         ))}
       </div>
-      <div className="web-map">
+      <div className={`web-map map-${look}`}>
+        <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
           <g data-names />
@@ -87,22 +99,22 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         </svg>
         <p className="looks">
           view as {(Object.keys(LOOKS) as Look[]).map((l) => (
-            <button key={l} type="button" aria-pressed={l === look} onClick={() => { setLook(l); history.replaceState(null, "", l === "slime" ? location.pathname : `?look=${l}`); }}>{LOOKS[l]}</button>
+            <button key={l} type="button" aria-pressed={l === look} onClick={() => { if (l === look) return; setLook(l); history.replaceState(null, "", l === "mould" ? location.pathname : `?look=${l}`); }}>{LOOKS[l]}</button>
           ))}
         </p>
-        <p className="zoom">
+        {look === "network" && <p className="zoom">
           <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
           <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>
           <button type="button" onClick={() => { if (held) pick(null); else handle.current?.whole(); }}>whole map</button>
-        </p>
+        </p>}
       </div>
       {node && (
-        <aside className="about-this" aria-live="polite">
+        <aside ref={box} className="about-this" aria-live="polite">
           <button type="button" className="shut" onClick={() => pick(null)}>close</button>
           {work ? (
             <>
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
-              {work.still && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
+              {work.still && look !== "network" && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
               <p>{work.text}</p>
               {nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}
