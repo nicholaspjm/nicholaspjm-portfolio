@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { interleave } from "@/lib/interleave";
 import { getListedProjects } from "@/lib/projects";
 import { VisualField, type VisualItem } from "@/components/ui/visual-field";
+import { Views } from "@/components/layout/views";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -33,7 +34,7 @@ export default function VisualPage() {
 
   return (
     <>
-      <h1>Images</h1>
+      <h1 className="all-work">All work <Views now="images" /></h1>
       <VisualField items={items} />
     </>
   );

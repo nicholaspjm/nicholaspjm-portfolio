@@ -17,8 +17,6 @@ export const project: Project = {
   images: [
     { src: "/images/projects/nu-meredith/01.jpg", caption: "During the set" },
     { video: "/videos/projects/nu-meredith/stage-1.mp4", caption: "During the set" },
-    { video: "/videos/projects/nu-meredith/stage-2.mp4", caption: "During the set" },
-    { src: "/images/projects/nu-meredith/02.jpg", caption: "The stage from the video desk, before the set" },
   ],
   blocks: [
     {

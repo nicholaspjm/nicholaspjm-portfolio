@@ -16,12 +16,10 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { src: "/images/projects/ryozenji-temple/01.jpg", caption: "The screens from outside the hall" },
-    { video: "/videos/projects/ryozenji-temple/screens-2.mp4", caption: "Projection on the screens" },
     { src: "/images/projects/ryozenji-temple/02.jpg", caption: "Setting up the night before" },
     { video: "/videos/projects/ryozenji-temple/screens-1.mp4", caption: "Projection on the screens" },
     { src: "/images/projects/ryozenji-temple/04.jpg", caption: "During the performance" },
     { video: "/videos/projects/ryozenji-temple/during-the-set.mp4", caption: "During the performance" },
-    { src: "/images/projects/ryozenji-temple/03.jpg", caption: "Testing in the hall" },
     { src: "/images/projects/ryozenji-temple/05.jpg", caption: "The hall through the doors" },
     { src: "/images/projects/ryozenji-temple/06.jpg", caption: "The temple at night" },
   ],

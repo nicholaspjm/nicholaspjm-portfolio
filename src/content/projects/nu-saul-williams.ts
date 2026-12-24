@@ -16,8 +16,6 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { src: "/images/projects/nu-saul-williams/01.jpg", caption: "Soundcheck, Melbourne Recital Centre" },
-    { src: "/images/projects/nu-saul-williams/02.jpg", caption: "The stage from the visuals desk" },
-    { src: "/images/projects/nu-saul-williams/03.jpg", caption: "The visuals desk" },
   ],
   blocks: [
     {

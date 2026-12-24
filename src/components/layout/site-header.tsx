@@ -7,10 +7,7 @@ import { site } from "@/content/site";
 import { DarkToggle } from "@/components/ui/dark-toggle";
 
 const items: { href: string; label: string; last?: boolean }[] = [
-  // four ways into the same work
   { href: "/", label: "index" },
-  { href: "/visual/", label: "images" },
-  { href: "/work/", label: "list" },
   { href: "/map/", label: "map", last: true },
   { href: "/cv/", label: "cv" },
   { href: "/info/", label: "info / contact" },
@@ -41,7 +38,7 @@ export function SiteHeader() {
             ) : (
               <Link href={it.href}>{it.label}</Link>
             )}
-            {/* a wider space; on a phone, a new line */}
+            {/* a wider space between the work and the rest */}
             {it.last && <i className="gap" aria-hidden />}
           </Fragment>
         ))}

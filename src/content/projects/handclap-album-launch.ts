@@ -15,16 +15,10 @@ export const project: Project = {
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { src: "/images/projects/handclap-album-launch/02.jpg" },
     { src: "/images/projects/handclap-album-launch/03.jpg" },
-    { video: "/videos/projects/handclap-album-launch/projection-1.mp4", caption: "Projected in the room" },
-    { video: "/videos/projects/handclap-album-launch/render-1.mp4", caption: "Render" },
     { src: "/images/projects/handclap-album-launch/01.jpg", caption: "Render" },
     { video: "/videos/projects/handclap-album-launch/projection-2.mp4", caption: "Projected in the room" },
     { video: "/videos/projects/handclap-album-launch/render-2.mp4", caption: "Render" },
-    { src: "/images/projects/handclap-album-launch/04.jpg" },
-    { src: "/images/projects/handclap-album-launch/05.jpg" },
-    { src: "/images/projects/handclap-album-launch/06.jpg" },
   ],
   blocks: [
     {

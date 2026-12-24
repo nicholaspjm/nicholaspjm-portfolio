@@ -136,11 +136,14 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .cap button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .top, .list, .me-line { display: none; }
 .me { position: absolute; bottom: 0; right: 0; max-width: 245px; line-height: 18px; }
-.me p { margin: 3px 0 0; }
-.fig.ready .me .h { position: static; transform: none; }
+.me p, .views p { margin: 3px 0 0; }
+.views { position: absolute; bottom: 0; left: 0; text-align: right; line-height: 18px; }
+.views a { margin-left: 12px; }
+.all-work a, .all-work span { font-size: 15px; margin-left: 13px; }
+.fig.ready .me .h, .fig.ready .views .h { position: static; transform: none; }
 @media (max-height: 780px) { .me .h { display: none; } }
 @media (max-width: 1179px) { .me { display: none; } }
-@media (max-width: 899px) { .me-line { display: block; font-size: 15px; line-height: 20px; margin: 12px 0; } }
+@media (max-width: 899px) { .views { display: none; } .me-line { display: block; font-size: 15px; line-height: 20px; margin: 12px 0; } }
 
 /* ---- the wall of pictures; project pages end with a row of it ---- */
 .wall { margin: 40px 0 30px; }
@@ -565,7 +568,7 @@ body:has(.web) .foot-nav { display: none; }
   .topnav > * { position: static; display: block; white-space: normal; }
   .topnav .name { font-size: 17px; }
   .topnav .go > * { margin-right: 18px; font-size: 16px; white-space: nowrap; }
-  .topnav .go > .gap { display: block; height: 0; margin: 0; }
+  .topnav .go > .gap { margin: 0; }
   .foot-nav { padding-top: 12px; margin-top: 40px; font-size: 16px; line-height: 28px; }
   .foot-nav::before { left: 14px; right: 14px; }
   .page-frame { padding-top: 14px; }

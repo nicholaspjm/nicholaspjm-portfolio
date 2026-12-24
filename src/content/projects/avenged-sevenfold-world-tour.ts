@@ -15,7 +15,6 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { video: "/videos/projects/avenged-sevenfold-world-tour/on-stage.mp4", caption: "On stage" },
-    { src: "/images/projects/avenged-sevenfold-world-tour/01.jpg", caption: "Render" },
     { video: "/videos/projects/avenged-sevenfold-world-tour/render-1.mp4", caption: "Render" },
     { video: "/videos/projects/avenged-sevenfold-world-tour/render-2.mp4", caption: "Render" },
     { video: "/videos/projects/avenged-sevenfold-world-tour/render-3.mp4", caption: "Render" },

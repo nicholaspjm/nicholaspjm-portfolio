@@ -154,7 +154,8 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
     if (!ph) { column(columns[2], xN, Math.max(2.5, 38 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
-    // the line about the artist stands in the corner, level with the foot of the pictures
+    // the other ways to see it all, and the line about the artist, stand in the corners, level with the foot of the pictures
+    const views = q("[data-views]"); views.style.width = xL + "px"; views.style.visibility = ph ? "hidden" : "";
     const me = q("[data-me]"); me.style.left = xN + "px"; me.style.visibility = ph || !side ? "hidden" : "";
     aim(true);
   }

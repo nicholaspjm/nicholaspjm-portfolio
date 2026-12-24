@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Views } from "./views";
 import { site } from "@/content/site";
 
 /** Contact, and the small print. */
@@ -14,6 +15,7 @@ export function SiteFooter() {
         ))}
       </p>
       <p>
+        <Views />
         <Link href="/privacy/">privacy</Link>
       </p>
     </footer>

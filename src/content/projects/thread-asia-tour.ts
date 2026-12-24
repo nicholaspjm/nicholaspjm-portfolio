@@ -16,7 +16,6 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { src: "/images/projects/thread-asia-tour/01.jpg", caption: "Projection, Chengdu" },
-    { video: "/videos/projects/thread-asia-tour/projection.mp4", caption: "Projection, Chengdu" },
     { src: "/images/projects/thread-asia-tour/02.jpg", caption: "Chengdu" },
     { video: "/videos/projects/thread-asia-tour/club.mp4", caption: "Chengdu" },
   ],

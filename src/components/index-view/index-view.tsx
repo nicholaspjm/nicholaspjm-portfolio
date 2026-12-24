@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
+import { Views } from "@/components/layout/views";
 import { site } from "@/content/site";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, picture, strip, urlOf, yearOf } from "./data";
@@ -58,6 +59,10 @@ function Plate() {
           ))}
         </div>
         <Words list={right} cls="col-places" />
+        <div className="views" data-views>
+          <b className="h">All work</b>
+          <p><Views /></p>
+        </div>
         <div className="me" data-me>
           <b className="h">About</b>
           <p>{site.about}</p>
@@ -106,10 +111,10 @@ function Wall() {
       {shelvesOf.map((s) => {
         const pics = s.wall.filter((id) => byId[id].still).length;
         // the large one takes two rows beside two small ones; what is left over
-        // after that closes the last row in halves rather than leaving a hole
+        // after that closes the last row in halves rather than leaving a hole; four make two rows of two
         const odd = (pics - 3) % 3;
         const size = (i: number) =>
-          pics < 3 ? "half" : i === 0 ? "large" : i > 2 && odd && i >= pics - (odd === 1 ? 4 : 2) ? "half" : "";
+          pics < 3 || pics === 4 ? "half" : i === 0 ? "large" : i > 2 && odd && i >= pics - (odd === 1 ? 4 : 2) ? "half" : "";
         return (
           <section key={s.title}>
             <div className="side">

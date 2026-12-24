@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Views } from "@/components/layout/views";
 import { pageMeta } from "@/lib/seo";
 import { getListedProjects, getProjectBySlug } from "@/lib/projects";
 import { performances, teaching } from "@/content/cv";
@@ -49,7 +50,7 @@ function rows(): ListRow[] {
 export default function ListPage() {
   return (
     <>
-      <h1>List</h1>
+      <h1 className="all-work">All work <Views now="list" /></h1>
       <ListView rows={rows()} kinds={shelvesOf.map((s) => s.title)} />
     </>
   );

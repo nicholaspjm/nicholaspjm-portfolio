@@ -17,10 +17,7 @@ export const project: Project = {
   images: [
     { src: "/images/projects/a3-festival-2026/01.jpg", caption: "The wall and towers from the desk" },
     { src: "/images/projects/a3-festival-2026/02.jpg", caption: "Opening night" },
-    { src: "/images/projects/a3-festival-2026/03.jpg", caption: "The stage after close" },
-    { src: "/images/projects/a3-festival-2026/04.jpg", caption: "Towers in the rain" },
     { src: "/images/projects/a3-festival-2026/05.jpg", caption: "Towers through haze" },
-    { src: "/images/projects/a3-festival-2026/06.jpg", caption: "The visuals desk" },
   ],
   blocks: [
     {

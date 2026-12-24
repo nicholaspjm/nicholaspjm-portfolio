@@ -14,10 +14,6 @@ export const project: Project = {
   role: "Visual design",
   categories: ["Tour", "Visuals"],
   tags: ["TouchDesigner"],
-  images: [
-    { video: "/videos/projects/nabii-asia-tour/naarm-show.mp4", caption: "Naarm / Melbourne, September 2026" },
-    { src: "/images/projects/nabii-asia-tour/01.jpg", caption: "The visuals desk, Naarm / Melbourne" },
-  ],
   blocks: [
     {
       kind: "text",

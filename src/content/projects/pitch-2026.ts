@@ -15,10 +15,8 @@ export const project: Project = {
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { src: "/images/projects/pitch-2026/01.jpg" },
     { src: "/images/projects/pitch-2026/02.jpg" },
     { video: "/videos/projects/pitch-2026/installation.mp4" },
-    { src: "/images/projects/pitch-2026/03.jpg", caption: "The visuals desk" },
   ],
   blocks: [
     {

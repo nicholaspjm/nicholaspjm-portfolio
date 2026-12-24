@@ -20,7 +20,7 @@ export const project: Project = {
       lead: true,
       paragraphs: [
         "A talk on biological systems and biomimicry in TouchDesigner, given at the THE3.EDU meetup in Foshan, China, with every simulation running live.",
-        "The whole talk is one TouchDesigner network. The slides are nodes wired left to right, the simulations hang off the slides that use them, and the camera travels along the wires between them. The clips here are recordings of the simulations.",
+        "The whole talk is one TouchDesigner network. The slides are nodes wired left to right, the simulations hang off the slides that use them, and the camera travels along the wires between them.",
       ],
     },
   ],

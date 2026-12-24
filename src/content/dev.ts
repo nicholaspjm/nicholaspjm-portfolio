@@ -23,9 +23,7 @@ export const devWork: DevWork[] = [
     stack: "SwiftUI · Kotlin · Python · FastAPI",
     links: [{ href: "https://cuecuedj.app", label: "cuecuedj.app" }],
     images: [
-      "/images/dev/cuecue/edit-01-playlist-dark.jpg",
-      "/images/dev/cuecue/analysis-05-done-page.jpg",
-      "/images/dev/cuecue/cleanup-07-duplicates-dark.jpg",
+      "/images/dev/cuecue/01.jpg",
     ],
   },
   {
@@ -39,7 +37,7 @@ export const devWork: DevWork[] = [
       { href: "https://nicholaspjm.github.io/dream-deposit-live/", label: "open" },
       { href: "https://nicholaspjm.github.io/dream-deposit-live/jar.html", label: "dream jar" },
     ],
-    images: ["/images/dev/dream-deposit/01.jpg", "/images/dev/dream-deposit/02.jpg"],
+    images: ["/images/dev/dream-deposit/01.jpg"],
   },
   {
     slug: "patchplot",

@@ -17,10 +17,7 @@ export const project: Project = {
   images: [
     { src: "/images/projects/topia-festival/01.jpg" },
     { video: "/videos/projects/topia-festival/fabric-1.mp4" },
-    { src: "/images/projects/topia-festival/02.jpg" },
     { video: "/videos/projects/topia-festival/main-stage.mp4" },
-    { video: "/videos/projects/topia-festival/side-stage.mp4" },
-    { video: "/videos/projects/topia-festival/fabric-2.mp4" },
   ],
   blocks: [
     {
