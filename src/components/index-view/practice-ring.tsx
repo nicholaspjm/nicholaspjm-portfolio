@@ -61,8 +61,8 @@ export function PracticeRing({ nodes, joins, shots, children }: { nodes: MapNode
   if (list.length) while (across < 8 && Math.ceil(list.length / across) * (wide(across) / 1.5 + NAME + GAP) > on!.h - 34) across++;
   const face = (s: Shot) => s.still ? <img src={s.still} alt="" className={s.whole ? "all" : undefined} /> : <span className="none">No image yet</span>;
   return (
-    <div className={`joined${on ? " live" : ""}`}>
-      <div className="ringed map-ring" aria-hidden>
+    <div className={`joined${on ? " live" : ""}${shape === 2 ? " was" : ""}`}>
+      <div className={`ringed map-ring${shape === 2 ? " was" : ""}`} aria-hidden>
         <svg ref={svg}><g data-lines /><g data-names /><g data-pics /></svg>
       </div>
       <div className="beside" ref={beside}>
@@ -75,7 +75,7 @@ export function PracticeRing({ nodes, joins, shots, children }: { nodes: MapNode
         </div>
         {children}
       </div>
-      <TryBar what="ring" of={3} />
+      <TryBar what="ring" />
     </div>
   );
 }

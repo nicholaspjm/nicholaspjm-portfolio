@@ -73,7 +73,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const fit = (id: string) => { const b = box[id], i = b.pic; if (i?.naturalWidth && width) { b.full = (width * i.naturalHeight) / i.naturalWidth; i.style.height = b.full + "px"; } };
     const st: Stack = {
       el, box, mid, h: 0, after: null,
-      size(w, h) { width = w; st.h = h; el.style.width = w + "px"; el.style.height = h + "px"; items.forEach(fit); },
+      size(w, h) { width = w; st.h = h; el.style.width = w + "px"; el.style.height = h + "px"; items.forEach((id) => { const i = box[id].pic; if (i) i.sizes = `${Math.ceil(w)}px`; fit(id); }); },
       aim(id, set, kin, now, share = 0.64) {
         const here = items.filter((w) => !gone.has(w)), T = room();
         set = set.filter((w) => here.includes(w)); kin = kin.filter((w) => here.includes(w) && !set.includes(w));
@@ -153,7 +153,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const free = W - text - first - gap * (side ? 2 : 1), pic = ph ? W : Math.min(free, H * 1.36), air = gap + (free - pic) / (side ? 2 : 1);
     const xL = ph ? Math.round(W * 0.37) : heads, xP = ph ? xL + W * 0.08 : heads + first, xA = ph ? 0 : xP + named + air, xN = side ? W - side : W;
     const xE = xP + named, xB = xA + pic;
-    geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = ph ? "" : xA + "px";
+    geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = ph ? "" : xA + "px"; cap.style.maxWidth = side && !ph ? pic + air - 24 + "px" : "";
     if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(pic, H); }
     const column = (gs: (typeof columns)[number], x: number, step: number, gap: number, right = false) => {
       let y = r * 0.3;
@@ -162,10 +162,9 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     };
     column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
-    if (!ph) { column(columns[2], xN, Math.max(2.4, 34 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
-    // the other ways to see it all, and the line about the artist, stand in the corners, level with the foot of the pictures
+    if (!ph) { column(columns[2], xN, Math.max(2.3, 33 / r), 1.4); places.forEach((o) => (at[o][0] = xN)); }
+    // the other ways to see it all stand in the corner, level with the foot of the pictures
     const views = q("[data-views]"); views.style.width = xL + "px"; views.style.visibility = ph ? "hidden" : "";
-    const me = q("[data-me]"); me.style.left = xN + "px"; me.style.visibility = ph || !side ? "hidden" : "";
     settle(); aim(true);
   }
   // where the words and the works are side by side the lines between them are drawn once

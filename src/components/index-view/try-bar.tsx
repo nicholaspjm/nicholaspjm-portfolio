@@ -2,25 +2,36 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Which of a few ways something is being drawn: the ring, the world. */
-const tried = { ring: 1, world: 1 };
-type Tried = keyof typeof tried;
+/** What there is a choice of, and which one is on to begin with. */
+const choices = {
+  /** the ring on the front page, and the one on the map */
+  ring: ["this", "previous"],
+  radial: ["this", "previous"],
+  /** what is behind the names on the organic map */
+  names: ["blocks", "grown", "solid"],
+  world: ["both", "round", "standing"],
+  tools: ["pile", "diagram", "organic", "radial"],
+} as const;
+export type Tried = keyof typeof choices;
+const tried: Record<Tried, number> = { ring: 1, radial: 2, names: 1, world: 1, tools: 1 };
 const listen = (f: () => void) => { window.addEventListener("tried", f); return () => window.removeEventListener("tried", f); };
-export const useTried = (what: Tried) => useSyncExternalStore(listen, () => tried[what], () => 1);
+/** Which one is on, counted from 1. */
+export const useTried = (what: Tried) => { const first = begin[what]; return useSyncExternalStore(listen, () => tried[what], () => first); };
+const begin = { ...tried };
 
 /**
  * For choosing between them. It is only there on the test copy and on this
- * machine, and goes once one is chosen. ?ring=2 or ?world=2 opens the second.
+ * machine, and goes once one is chosen. ?world=2 opens the second.
  */
-export function TryBar({ what, of }: { what: Tried; of: number }) {
-  const on = useTried(what), here = useSyncExternalStore(listen, () => /localhost|test/.test(location.hostname), () => false);
+export function TryBar({ what }: { what: Tried }) {
+  const on = useTried(what), here = useSyncExternalStore(listen, () => /localhost|test/.test(location.hostname), () => false), names = choices[what];
   const choose = (n: number) => { tried[what] = n; dispatchEvent(new Event("tried")); };
   if (!here) return null;
   return (
-    <p className="try-bar" ref={(e) => { const n = Number(new URLSearchParams(location.search).get(what)); if (e && n && n <= of && !e.dataset.read) { e.dataset.read = "1"; if (n !== on) choose(n); } }}>
+    <p className="try-bar" ref={(e) => { const n = Number(new URLSearchParams(location.search).get(what)); if (e && n && n <= names.length && !e.dataset.read) { e.dataset.read = "1"; if (n !== on) choose(n); } }}>
       {what}
-      {Array.from({ length: of }, (_, i) => (
-        <button type="button" key={i} aria-pressed={on === i + 1} onClick={() => choose(i + 1)}>{i + 1}</button>
+      {names.map((name, i) => (
+        <button type="button" key={name} aria-pressed={on === i + 1} onClick={() => choose(i + 1)}>{name}</button>
       ))}
     </p>
   );

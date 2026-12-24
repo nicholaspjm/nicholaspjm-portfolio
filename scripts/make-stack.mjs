@@ -1,6 +1,6 @@
 /**
  * The pictures of the front page stack, from the largest file there is of
- * each: two widths, and the whole picture pressed into a strip. A browser
+ * each: three widths, and the whole picture pressed into a strip. A browser
  * squeezes a picture by blurring it both ways; done here, only the height is
  * lost and the strip stays sharp along its length.
  * Run it after adding a work or changing its picture:  npm run stack
@@ -17,7 +17,7 @@ mkdirSync(out, { recursive: true });
 for (const w of works) {
   if (!w.still) continue;
   const big = w.still.replace(/^thumbs\//, "projects/"), src = [w.wide, big, w.still].filter(Boolean).map((p) => `public/images/${p}`).find((p) => existsSync(p));
-  for (const [size, q] of [[720, 80], [1440, 74]]) execFileSync("magick", [src, "-auto-orient", "-resize", `${size}x>`, "-strip", "-quality", String(q), "-define", "webp:method=6", `${out}/${w.id}-${size}.webp`]);
+  for (const [size, q] of [[720, 82], [1440, 82], [2160, 78]]) execFileSync("magick", [src, "-auto-orient", "-resize", `${size}x>`, "-strip", "-quality", String(q), "-define", "webp:method=6", `${out}/${w.id}-${size}.webp`]);
   execFileSync("magick", [src, "-auto-orient", "-filter", "Box", "-resize", "1440x20!", "-strip", "-quality", "90", `${out}/${w.id}-strip.webp`]);
   n++;
 }

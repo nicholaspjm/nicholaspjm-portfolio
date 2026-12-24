@@ -1,9 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
-import { site } from "@/content/site";
-import { asset } from "@/lib/asset";
-import { places } from "@/content/world";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
@@ -65,14 +62,10 @@ function Plate() {
           <b className="h">All work</b>
           <p><Views /></p>
         </div>
-        <div className="me" data-me>
-          <b className="h">About</b>
-          <p>{site.about}</p>
-        </div>
         <div className="stack" data-stack>
           {works.map((w) => w.still ? (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden style={{ backgroundImage: `url("${strip(w.id, "strip")}")` }}>
-              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`} sizes="(max-width: 899px) 100vw, 480px" alt="" />
+              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w, ${strip(w.id, 2160)} 2160w`} sizes="(max-width: 899px) 100vw, 42vw" alt="" />
             </WorkLink>
           ) : (
             // no picture yet: a plain plate with the name on it
@@ -171,7 +164,6 @@ const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${y
 export function IndexView() {
   return (
     <Figure data={figureData()}>
-      <p className="me-line">{site.about}</p>
       <Plate />
       <List />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
@@ -181,20 +173,11 @@ export function IndexView() {
   );
 }
 
-/** A picture for every place in the world; the tours with more than one take turns. */
-const more: Record<string, string[]> = { xx: ["the-xx-festival-tour/IMG_0336.JPG", "the-xx-festival-tour/IMG_0377.JPEG"], murph: ["its-murph-weightless-tour/IMG_0448.JPEG"], threadtour: ["thread-asia-tour/01.jpg"] };
-const turns: Record<string, number> = {};
-const scenes = Object.fromEntries(places.map((p) => {
-  const id = p.works.find((w) => byId[w].still && w !== "a7x") ?? p.works.find((w) => byId[w].still); if (!id) return [p.id, null];
-  const all = [strip(id, 720), ...(more[id] ?? []).map((f) => asset(`/images/thumbs/${f}`))], n = (turns[id] = (turns[id] ?? -1) + 1); return [p.id, all[n % all.length]];
-}));
-
 export function MapView() {
   return (
     <PracticeMap
       nodes={mapNodes}
       joins={mapJoins}
-      scenes={scenes}
       works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, small: w.still ? strip(w.id, 720) : null }))}
     />
   );

@@ -35,20 +35,20 @@ export interface Work {
 }
 
 const all: Work[] = [
-  { id: "a7x", slug: "avenged-sevenfold-world-tour", name: "Avenged Sevenfold, world tour", role: "Tour visuals", text: "Visuals for the band's 2026 world tour, including Rock in Rio.", clip: "avenged-sevenfold-world-tour/on-stage.mp4" },
+  { id: "a7x", slug: "avenged-sevenfold-world-tour", name: "Avenged Sevenfold, world tour", role: "Tour visuals", text: "Visuals for the band's 2026 world tour, including Rock in Rio.", still: "covers/avenged-sevenfold.jpg", clip: "avenged-sevenfold-world-tour/stage.mp4" },
   { id: "nabii", slug: "nabii-asia-tour", name: "Nabii, Asia tour visuals", role: "Tour visual design", text: "A timecoded, 14-song show that opened in Naarm / Melbourne and travelled through Asia." },
   { id: "threadtour", slug: "thread-asia-tour", name: "Thread, Asia tour visuals", role: "Tour visual design", text: "Visual and lighting design for Thread's 2026 dates in Asia, including Chengdu.", clip: "thread-asia-tour/club.mp4" },
   { id: "xx", slug: "the-xx-festival-tour", name: "The xx, Coachella and festival tour", role: "Tour visual design", text: "Visuals that react to the music, for the 2026 festival tour and the Coachella main stage.", still: "thumbs/the-xx-festival-tour/IMG_0307.JPG", wide: "projects/the-xx-festival-tour/IMG_0307.JPG" },
   { id: "murph", slug: "its-murph-weightless-tour", name: "Its Murph, Weightless Tour visuals", role: "Tour visual design", text: "Visuals for the 2026 Weightless Tour across North America.", still: "thumbs/its-murph-weightless-tour/IMG_0334.JPEG" },
   { id: "ravyn", slug: "ravyn-lenae-sips-and-sounds", name: "Ravyn Lenae, Sips & Sounds Festival", role: "Stage visual design", text: "Stage visuals for a set at Sips & Sounds Music Festival in Austin, Texas." },
   { id: "nu", slug: "nu-saul-williams", name: "Nū, opening for Saul Williams", role: "Live concert visuals", text: "Live visuals for Nū's opening set at “Saul Williams meets Carlos Niño & Friends”, Melbourne Recital Centre, RISING 2026.", still: "thumbs/nu-saul-williams/01.jpg" },
-  { id: "meredith", slug: "nu-meredith", name: "Nū, Meredith Music Festival", role: "Live concert visuals", text: "Live visuals in full daylight, for Nū's Sunday morning set at Meredith 2026.", clip: "nu-meredith/stage-1.mp4" },
+  { id: "meredith", slug: "nu-meredith", name: "Nū, Meredith Music Festival", role: "Live concert visuals", text: "Live visuals in full daylight, for Nū's Sunday morning set at Meredith 2026.", still: "projects/nu-meredith/01.jpg", clip: "nu-meredith/stage-1.mp4" },
   { id: "a3", slug: "a3-festival", name: "A3 Festival 2025, main stage", role: "Visual design, live performance", text: "Main-stage visuals for A3 Festival 2025, designed in advance and performed live.", clip: "a3-festival/img-5261.mp4", start: 5.5 },
   { id: "a326", slug: "a3-festival-2026", name: "A3 Festival 2026, LED wall and towers", role: "Visual design, live performance", text: "One picture across an LED wall and six towers, played live. With Joli Boardman and Studio John Fish.", still: "thumbs/a3-festival-2026/01.jpg", wide: "projects/a3-festival-2026/01.jpg" },
   { id: "topia", slug: "topia-festival", name: "TOPIA Festival, main stage visuals", role: "Visual design, live performance", text: "Visuals projected onto fabric around the main stage, at Abbotsford Convent in Naarm / Melbourne.", clip: "topia-festival/fabric-1.mp4" },
-  { id: "ryozenji", slug: "ryozenji-temple", name: "Ryozenji Temple, Japan, live visuals", role: "Live visual performance", text: "Projected onto screens hung inside the hall of a temple in Shizuoka, Japan.", clip: "ryozenji-temple/during-the-set.mp4" },
-  { id: "syserror", slug: "system-error", name: "SYS_ERROR, club night visuals", role: "Live visuals", text: "Led the visual and spatial design of Platform Presents' night at The Industrique, Naarm / Melbourne.", clip: "system-error/stage.mp4" },
-  { id: "pitch26", slug: "pitch-2026", name: "Pitch Music & Arts 2026, live visuals", role: "Visual design, live performance", text: "Solo visual design and live performance at the 2026 festival, on the Grampian Plains in Victoria.", clip: "pitch-2026/installation.mp4" },
+  { id: "ryozenji", slug: "ryozenji-temple", name: "Ryozenji Temple, Japan, live visuals", role: "Live visual performance", text: "Projected onto screens hung inside the hall of a temple in Shizuoka, Japan.", still: "projects/ryozenji-temple/01.jpg", clip: "ryozenji-temple/during-the-set.mp4" },
+  { id: "syserror", slug: "system-error", name: "SYS_ERROR, club night visuals", role: "Live visuals", text: "Led the visual and spatial design of Platform Presents' night at The Industrique, Naarm / Melbourne.", still: "projects/system-error/01.jpg", clip: "system-error/stage.mp4" },
+  { id: "pitch26", slug: "pitch-2026", name: "Pitch Music & Arts 2026, live visuals", role: "Visual design, live performance", text: "Solo visual design and live performance at the 2026 festival, on the Grampian Plains in Victoria.", still: "projects/pitch-2026/02.jpg", clip: "pitch-2026/installation.mp4" },
   { id: "ftc26", slug: "for-the-cause-2026", name: "For The Cause 2026, stage lighting", role: "Lighting design, main-stage visuals", text: "The full lighting design and main-stage visuals for an intimate festival on Boonwurrung Country.", still: "thumbs/for-the-cause-2026/IMG_1492.JPEG" },
   { id: "ftc25", slug: "for-the-cause-25", name: "For The Cause 2025, stage visuals", role: "Visual and lighting design", text: "Main-stage visuals built around an endlessly evolving fractal, for a festival on Boonwurrung Country.", clip: "for-the-cause-25/01.mp4", start: 1.5 },
   { id: "thread", slug: "thread-congee-club", name: "Thread & Congee Club, live visuals", role: "Live visual design", text: "Real-time visuals that move with the sound, for the club night's first birthday in Naarm / Melbourne.", clip: "thread-congee-club/tdmovieout-82-1.mp4" },
@@ -63,7 +63,7 @@ const all: Work[] = [
   { id: "cheahdx", slug: "cheahdx-purespace", name: "cheahdx / Purespace, album artwork", role: "Album artwork, visual identity", text: "Album artwork and visual identity for a run of electronic music releases.", still: "thumbs/cheahdx-purespace/IMG_0010.JPEG" },
   { id: "chadstone", slug: "through-the-looking-glass-chadstone", name: "Through the Looking Glass, Chadstone", role: "Concept, visual design", text: "A large-scale reactive light environment for Chadstone shopping centre in Naarm / Melbourne.", still: "thumbs/through-the-looking-glass-chadstone/01.jpg" },
   { id: "hybrid", slug: "hybrid-1-0", name: "Hybrid 1.0, LED installation", role: "Concept, visual design", text: "640 LEDs behind frosted acrylic, responding to sound. Shown in a group exhibition in Naarm / Melbourne.", still: "thumbs/hybrid-1-0/DSC_8857.jpeg", wide: "projects/hybrid-1-0/DSC_8857.jpeg" },
-  { id: "mach1", slug: "mach1-festival", name: "Mach1 Festival, tent installation", role: "Installation and visual design", text: "A festival tent installation driven by a simulated mycelium system.", clip: "mach1-festival/tdmovieout-25.mp4", start: 4 },
+  { id: "mach1", slug: "mach1-festival", name: "Mach1 Festival, tent installation", role: "Installation and visual design", text: "A festival tent installation driven by a simulated mycelium system.", still: "projects/mach1-festival/DSCF0525.jpg", clip: "mach1-festival/tdmovieout-25.mp4", start: 4 },
   { id: "forgotten", slug: "forgotten-once-remembered", name: "Forgotten, Once Remembered, dance", role: "Concept, interactive systems", text: "An interactive audiovisual piece for a solo dancer, shown at Pitch Music & Arts.", clip: "forgotten-once-remembered/blue-ice.mp4", start: 2 },
   { id: "atmos", slug: "atmos-norla-dome", name: "Atmos, Norla Dome projection", role: "Projection mapping, live performance", text: "Visuals mapped onto the curved surface of a dome and performed live, with Steph Judd.", clip: "atmos-norla-dome/03.mp4", start: 0.5 },
   { id: "organica", slug: "abstracted-organica", name: "Abstracted Organica, generative art", role: "Generative series", text: "Australian landscapes grown by real-time biological simulation. Featured by It's Nice That.", still: "thumbs/abstracted-organica/TDMovieOut.6.jpeg", wide: "projects/abstracted-organica/TDMovieOut.6.jpeg" },
@@ -78,7 +78,8 @@ const all: Work[] = [
   { id: "touchco", slug: "touch-collective", name: "Touch Collective, workshops", role: "Co-founder, education", text: "TouchDesigner workshops, artist talks and live visual events, in Naarm / Melbourne and online." },
 ];
 
-export const works = all.map((w) => (w.clip ? { ...w, still: `frames/${w.id}.jpg` } : w));
+/** A clip's picture is the frame it starts from, unless there is a sharper photograph of the same work. */
+export const works = all.map((w) => (w.clip && !w.still ? { ...w, still: `frames/${w.id}.jpg` } : w));
 
 export type WordKind = "kind" | "technique" | "place";
 /** A word and the works filed under it. `works` is a space-separated id list. */
@@ -111,7 +112,7 @@ const entries: EntryGroup[] = [
   { title: "Teaching", kind: "kind", words: [
     { name: "Workshops and talks", works: "gum touchco" },
   ] },
-  { title: "Made with", kind: "technique", words: [
+  { title: "Methods", kind: "technique", words: [
     { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
     { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven gum" },
     { name: "3D scans and splats", works: "nike smoke nin" },
@@ -119,18 +120,23 @@ const entries: EntryGroup[] = [
     { name: "Live coding", works: "live cat pitchffg gobo" },
     { name: "Biomimicry", works: "organica mach1 gum" },
   ] },
-  // Newest year first, best known first within it. Each says what was made for
-  // it, so none of them reads as a bigger claim than it is.
-  { title: "Performances & exhibitions", kind: "place", words: [
-    { name: "Coachella, main stage", note: "visuals for The xx, 2026", works: "xx" },
-    { name: "Rock in Rio", note: "visuals for Avenged Sevenfold, 2026", works: "a7x" },
+  // Who it was for comes first, then where the rest was shown, newest year
+  // first. Each says what was made, so none reads as a bigger claim than it is.
+  { title: "Work for", kind: "place", words: [
+    { name: "Avenged Sevenfold", note: "world tour and Rock in Rio, 2026", works: "a7x" },
+    { name: "The xx", note: "Coachella main stage and festival tour, 2026", works: "xx" },
+    { name: "Nine Inch Nails", note: "“As Alive As You Need Me To Be” video, 2025", works: "nin" },
+    { name: "Nike", note: "Air Liquid Max launch commercial, 2026", works: "nike" },
+    { name: "Ravyn Lenae", note: "Sips & Sounds Festival, Texas, 2026", works: "ravyn" },
+    { name: "Odetari ft. SOYEON", note: "“DON'T DIE” video, 2026", works: "odetari" },
+  ] },
+  { title: "Shown at", kind: "place", words: [
     { name: "RISING festival, Melbourne", note: "visuals for Nū, 2026", works: "nu" },
     { name: "Meredith Music Festival", note: "visuals for Nū, 2026", works: "meredith" },
     { name: "Ryozenji Temple, Japan", note: "live visual performance, 2026", works: "ryozenji" },
     { name: "A3 Festival", note: "live visuals, 2025 and 2026", works: "a326 a3" },
     { name: "Pitch Music & Arts festival", note: "live visuals, 2025 and 2026", works: "pitch26 pitchffg forgotten" },
     { name: "TOPIA Festival, Melbourne", note: "main stage visuals, 2025", works: "topia" },
-    { name: "Platform Presents, Melbourne", note: "group exhibition, 2025", works: "hybrid" },
   ] },
   { title: "Featured in", kind: "place", words: [
     { name: "It's Nice That", note: "on Abstracted Organica, 2026", works: "organica" },

@@ -8,9 +8,9 @@ import { DarkToggle } from "@/components/ui/dark-toggle";
 
 const items: { href: string; label: string; last?: boolean }[] = [
   { href: "/", label: "index" },
-  { href: "/map/", label: "map", last: true },
+  { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
-  { href: "/info/", label: "about / contact" },
+  { href: "/info/", label: "about / contact", last: true },
   { href: "/tools/", label: "my tools" },
 ];
 
@@ -38,7 +38,7 @@ export function SiteHeader() {
             ) : (
               <Link href={it.href}>{it.label}</Link>
             )}
-            {/* a wider space between the work and the rest */}
+            {/* a wider space before the tools, which are for other people to use */}
             {it.last && <i className="gap" aria-hidden />}
           </Fragment>
         ))}

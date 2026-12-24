@@ -17,8 +17,7 @@ export const metadata: Metadata = pageMeta({
 
 /** The artist's own words. */
 const statement = [
-  "Nicholas Marriott is a queer new media artist based in Naarm (Melbourne, Australia), working in and with real-time systems, live coding, and the shifting digital spaces and new emerging physical forms.",
-  "Their practice explores porous selves, refracted perceptions of identity/gender and moments of pareidolia. Traditionally digital, they increasingly weave physical elements into their work, using real-time systems and live code, reclaiming these tools shaped by capitalist desire, inviting more accessibility in these technologies from which new aesthetics grow.",
+  "I am a new media artist based in Naarm/Melbourne, working in and with real-time systems, live coding, and emerging digital and physical forms. My practice explores porous selves, refracted perceptions of identity and gender, and moments of pareidolia, increasingly weaving physical elements into traditionally digital work.",
 ];
 
 const pictures = [1, 2, 3, 4].map((n) => asset(`/images/about/${n}.jpg`));

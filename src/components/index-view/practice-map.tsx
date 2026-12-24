@@ -17,6 +17,8 @@ export interface MapWork { id: string; name: string; role: string; year: string;
 type View = Look | "world";
 const VIEWS: Record<View, string> = { ...LOOKS, world: "world" };
 
+const tourIds = Object.keys(tours);
+
 /** Each of the three has the same chance of being the first one seen, so that
  *  they can be compared (measure/README.md). It is kept for as long as the site is open
  *  in the tab, and nothing is stored: a view the visitor chose stays chosen. */
@@ -28,13 +30,13 @@ const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by 
  * Pointing at a name, on the map or in the list, lights what it is joined to;
  * pressing it says what it is. A phone has the slime mould and the world.
  */
-export function PracticeMap({ nodes, joins, works, scenes }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[]; /** a picture for every place in the world */ scenes: Record<string, string | null> }) {
+export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
   const [held, setHeld] = useState<string | null>(null);
   const [look, setLook] = useState<View | null>(null);
   const [by, setBy] = useState<"chance" | "choice" | undefined>();
   const [over, setOver] = useState<string | null>(null);
-  const [plan, setPlan] = useState<Plans | null>(null), shape = useTried("ring"), sheet = useTried("world");
+  const [plan, setPlan] = useState<Plans | null>(null), radial = useTried("radial"), ground = useTried("names"), shape = look === "ring" ? radial : ground, [turn, setTurn] = useState(-1);
 
   const pick = useCallback((id: string | null) => {
     setHeld(id); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
@@ -58,7 +60,7 @@ export function PracticeMap({ nodes, joins, works, scenes }: { nodes: MapNode[];
     return () => { clearTimeout(begin); window.removeEventListener("keydown", esc); };
   }, [nodes, pick]);
 
-  const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { still: w.small, note: `${w.role}, ${w.year}` }])), [works]);
+  const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { still: w.small, note: `${w.role}, ${w.year}`, text: w.text }])), [works]);
   // where the names sit is only fetched when it is needed
   const world = look === "world", drawn = look && !world && (look === "ring" || plan);
   useEffect(() => {
@@ -98,17 +100,29 @@ export function PracticeMap({ nodes, joins, works, scenes }: { nodes: MapNode[];
   const nearWorks = near.filter((n) => n.type === "w"), nearRest = near.filter((n) => n.type !== "w");
 
   const years = [...new Set(works.map((w) => w.year.slice(0, 4)))].sort().reverse(), lit = over ?? held;
-  const said = useMemo(() => Object.fromEntries(places.map((p) => [p.id, [...p.works.map((id) => nodes.find((n) => n.id === id)?.label ?? ""), ...(p.also ?? [])].join("  ")])), [nodes]);
+  // left alone, the world goes through the tours one at a time
+  const alone = world && !lit;
+  useEffect(() => {
+    if (!alone || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = () => { if (!document.hidden) setTurn((t) => (t + 1) % tourIds.length); }, first = setTimeout(next, 700), then = setInterval(next, 7000);
+    return () => { clearTimeout(first); clearInterval(then); };
+  }, [alone]);
   // what is lit in the world: a place, or everywhere a work has been
-  const shown = lit && works.some((w) => w.id === lit) ? lit : null, areas = [...new Set(places.map((p) => p.area))];
+  const shown = lit ? (works.some((w) => w.id === lit) ? lit : null) : world && turn >= 0 ? tourIds[turn] : null, areas = [...new Set(places.map((p) => p.area))];
   const lights = shown ? places.filter((p) => p.works.includes(shown)).map((p) => p.id) : lit ? [lit] : [];
   const point = (id: string | null) => { if (world) setOver(id); else handle.current?.point(id); };
 
   const choose = (l: View) => { if (l === look) return; if (world || (l === "world" && !work)) pick(null); setOver(null); openWith(l, "choice"); setBy("choice"); setLook(l); history.replaceState(null, "", `?look=${l}`); };
 
   return (
-    <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by} data-sheet={world && sheet !== 2 ? "" : undefined}>
+    <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by} data-names={look === "mould" ? ground : undefined}>
       <div className="web-list">
+        {world && (
+          <div>
+            <h2>On tour</h2>
+            {tourIds.map((id) => <button type="button" key={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => pick(id === held ? null : id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{works.find((w) => w.id === id)!.name}</button>)}
+          </div>
+        )}
         {world ? areas.map((a) => (
           <div key={a}>
             <h2>{a}</h2>
@@ -129,14 +143,15 @@ export function PracticeMap({ nodes, joins, works, scenes }: { nodes: MapNode[];
       <div className="looks" role="group" aria-label="Ways of drawing the map">
         {(Object.keys(VIEWS) as View[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
       </div>
-      {world ? <><WorldMap words={said} pictures={scenes} lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" of={3} /></> : <div className={`web-map map-${look}`}>
+      {world ? <><WorldMap lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
           <g data-names />
           <g data-pics />
         </svg>
-        {look === "ring" && <TryBar what="ring" of={3} />}
+        {look === "ring" && <TryBar what="radial" />}
+        {look === "mould" && <TryBar what="names" />}
         {look === "network" && <p className="zoom">
           <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
           <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>

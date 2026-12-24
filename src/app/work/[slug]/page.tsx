@@ -83,7 +83,8 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
     );
 
   const work = workBySlug(slug);
-  const filed = work ? wordsOf(work.id) : [];
+  // who it was for is already in its name
+  const filed = work ? wordsOf(work.id).filter((w) => !work.name.startsWith(w.name)) : [];
   const more = work ? related(work.id, 3) : [];
 
   return (

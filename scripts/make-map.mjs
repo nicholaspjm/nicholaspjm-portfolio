@@ -153,6 +153,8 @@ function network(seed) {
   }
   // to the size of the sheet, the same amount each way
   for (const [k, r, size] of [["x", "rx", W], ["y", "ry", H]]) { const lo = Math.min(...N.map(n => n[k] - n[r])), hi = Math.max(...N.map(n => n[k] + n[r])), z = (size - 16) / (hi - lo); N.forEach(n => { n[k] = 8 + (n[k] - lo) * z; }); }
+  // and part of the way to being evenly spread, so that no side of the sheet is left bare
+  for (const [k, r, size] of [["x", "rx", W], ["y", "ry", H]]) [...N].sort((a, b) => a[k] - b[k]).forEach((n, i) => { n[k] = n[k] * .62 + (n[r] + 8 + (size - 2 * n[r] - 16) * i / (N.length - 1)) * .38; });
   const keep = () => N.forEach(n => { n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, n.x)); n.y = Math.max(n.ry + 4, Math.min(H - n.ry - 4, n.y)); });
   for (let i = 0; i < 160; i++) { apart(1); keep(); }
   // short joins, few of them crossing, and room left over
@@ -161,9 +163,11 @@ function network(seed) {
   const far = L.reduce((s, [a, b]) => s + Math.hypot(a.x - b.x, a.y - b.y), 0) / L.length, free = (() => { let e = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { const cx = (x + .5) * W / 9, cy = (y + .5) * H / 8; if (!N.some(n => Math.abs(n.x - cx) < n.rx + W / 18 && Math.abs(n.y - cy) < n.ry + H / 16)) e++; } return e; })();
   const over = N.reduce((s, a, i) => s + N.slice(i + 1).filter(b => Math.abs(a.x - b.x) < a.rx + b.rx && Math.abs(a.y - b.y) < a.ry + b.ry).length, 0);
   const mid = N.reduce((p, n) => [p[0] + n.x * n.rx, p[1] + n.y * n.rx, p[2] + n.rx], [0, 0, 0]), off = Math.hypot(mid[0] / mid[2] - W / 2, mid[1] / mid[2] - H / 2);
+  // how unevenly the names lie over sixteen parts of the sheet
+  const part = Array(16).fill(0); N.forEach(n => { part[Math.min(3, n.y / H * 4 | 0) * 4 + Math.min(3, n.x / W * 4 | 0)] += n.rx * n.ry; }); const mean = part.reduce((a, b) => a + b) / 16, uneven = Math.sqrt(part.reduce((s, v) => s + (v - mean) ** 2, 0) / 16) / mean;
   // kinds with no work in common should not look as if they had
   const D = N.filter(n => !n.w && n !== hub); let odd = 0; for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) if (!D[i].near.includes(D[j]) && !D[i].near.some(o => o !== hub && D[j].near.includes(o))) odd += Math.max(0, 1 - Math.hypot(D[i].x - D[j].x, (D[i].y - D[j].y) * 1.4) / 190);
-  return { odd, score: odd * 1.6 + cross / 20 + far / 40 + off / 40 + over * 5, cross, far, free, over, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
+  return { odd, score: odd * 1.6 + cross / 20 + far / 40 + off / 40 + over * 5 + uneven * 5 + free / 8, uneven, cross, far, free, over, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
 }
 
 const plans = {};
@@ -172,7 +176,7 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
-const net = Array.from({ length: 40 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
-console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "empty", net[0].free, "of 72, overlaps", net[0].over);
+const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
+console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");

@@ -23,7 +23,7 @@ const where = (l: Tool["links"][number], t: Tool) =>
 function Row({ t }: { t: Tool }) {
   return (
     <>
-      <b>{t.name}</b>
+      <b>{t.name} <small>{t.year}</small></b>
       <span className="sum">{t.summary}</span>
       <span className="get">
         {[...t.links].sort((a, b) => Number(a.label === "github") - Number(b.label === "github")).map((l) => (
@@ -43,11 +43,10 @@ export default function ToolsPage() {
   return (
     <>
       <h1>My tools</h1>
-      <p className="sort-row">
-        <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a>
-        <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <p className="desk-note">
+        Many of the project files I have made are available on <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a>, or as free tutorials on <a href="https://youtube.com/@nicholaspjm" target="_blank" rel="noopener noreferrer">YouTube</a>. The code for the software is on <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>.
       </p>
-      <ToolDesk tools={list.map((t) => ({ name: t.name, picture: t.picture ? asset(`/images/${t.picture.src}`) : null, shape: t.picture?.shape ?? 1.5, group: td.includes(t) ? "TouchDesigner" : "Software", row: <Row t={t} /> }))} />
+      <ToolDesk tools={list.map((t) => ({ name: t.name, uses: t.uses, picture: t.picture ? asset(`/images/${t.picture.src}`) : null, shape: t.picture?.shape ?? 1.5, group: td.includes(t) ? "TouchDesigner" : "Software", row: <Row t={t} /> }))} />
     </>
   );
 }

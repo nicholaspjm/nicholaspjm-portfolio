@@ -10,7 +10,7 @@ export const urlOf = (w: Work) => (w.slug ? `/work/${w.slug}/` : (w.href ?? "/")
 export const hrefOf = (w: Work) => (/^https?:/.test(urlOf(w)) ? urlOf(w) : asset(urlOf(w)));
 export const yearOf = (w: Work) => w.year ?? (w.slug && getProjectBySlug(w.slug)?.year) ?? "";
 /** The stack's own copies of a picture (scripts/make-stack.mjs). */
-export const strip = (id: string, size: 720 | 1440 | "strip") => asset(`/images/stack/${id}-${size}.webp`);
+export const strip = (id: string, size: 720 | 1440 | 2160 | "strip") => asset(`/images/stack/${id}-${size}.webp`);
 export const picture = (path?: string) => (path ? asset(`/images/${path}`) : null);
 
 const pictured = (id: string) => !!byId[id].still;
