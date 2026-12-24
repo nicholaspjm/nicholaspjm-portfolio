@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { videoPosters } from "@/content/project-images";
+import { imageDims, videoDims, videoPosters } from "@/content/project-images";
 import { ytEmbed } from "@/lib/yt";
 import { editableText } from "@/content/editable-text";
 import { isEditorEnabled, getEditMode, subscribe } from "@/lib/edit-store";
@@ -23,6 +23,12 @@ export interface VisualItem {
 
 /** Stable identity for an item: the media path or the video id. */
 const keyOf = (it: VisualItem) => it.src ?? it.video ?? it.youtube ?? "";
+
+/** The shape of a picture or clip, so its place is kept before it arrives. */
+const shapeOf = (path: string) => {
+  const s = imageDims[path] ?? videoDims[path];
+  return s ? { aspectRatio: `${s[0]} / ${s[1]}` } : undefined;
+};
 
 /** The scatter renders small; serve the generated thumbnail tier. */
 const thumbOf = (src: string) =>
@@ -161,6 +167,7 @@ export function VisualField({ items }: { items: VisualItem[] }) {
           <video
             className="vid"
             src={asset(it.video)}
+            style={shapeOf(it.video)}
             poster={videoPosters[it.video] ? asset(videoPosters[it.video]) : undefined}
             muted
             loop
@@ -172,13 +179,14 @@ export function VisualField({ items }: { items: VisualItem[] }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={asset(thumbOf(it.src!))}
+            style={shapeOf(it.src!)}
             alt={it.title}
             loading="lazy"
             decoding="async"
           />
         )}
         <span className="blob-meta">
-          {it.title}, {it.year}
+          {it.title.endsWith(it.year) ? it.title : `${it.title}, ${it.year}`}
         </span>
       </>
     );

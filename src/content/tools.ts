@@ -17,7 +17,7 @@ export const tools: Tool[] = [
     // URL only still works because GitHub redirects a renamed repo.
     name: "gobo",
     summary:
-      "Live-code DMX lighting in the browser. Pattern code drives Art-Net, sACN and OSC fixtures, with a fixture simulator and a 512-channel monitor beside the editor.",
+      "Live coding for DMX stage lighting, with Art-Net, sACN and OSC output, a fixture simulator and a 512-channel monitor.",
     stack: "TypeScript · Art-Net · sACN · OSC",
     links: [
       {
@@ -38,7 +38,7 @@ export const tools: Tool[] = [
     // nts-desktop, August 2026
     name: "nts desktop",
     summary:
-      "Unofficial desktop player for NTS Radio: live channels, Infinite Mixtapes, and archive search and playback, with a watchdog that reconnects a dropped stream.",
+      "Unofficial desktop player for NTS Radio: live channels, Infinite Mixtapes, archive search and automatic reconnection.",
     stack: "TypeScript · React · Electron",
     links: [
       { href: "https://github.com/nicholaspjm/nts-desktop", label: "github" },
@@ -52,7 +52,7 @@ export const tools: Tool[] = [
     // weaving-type-touchdesigner, July 2026
     name: "Woven Touch",
     summary:
-      "A TouchDesigner instrument that weaves text, images, and 3D geometry into drooping woven thread. Real time, with gravity and click-drag interaction.",
+      "Weaves text, images and 3D geometry into thread in real time, with gravity and click-and-drag interaction.",
     stack: "TouchDesigner · GLSL",
     links: [
       {
@@ -65,7 +65,7 @@ export const tools: Tool[] = [
     // blobtracker, January 2026
     name: "blob tracker",
     summary:
-      "Blob tracking from a webcam or video file, with smoothed motion, trails and lines drawn between neighbouring blobs. A standalone Python application.",
+      "Blob tracking for webcam or video, with motion smoothing, trails and connecting lines. Python application.",
     stack: "Python · OpenCV",
     links: [
       { href: "https://github.com/nicholaspjm/blobtracker", label: "github" },
@@ -75,7 +75,7 @@ export const tools: Tool[] = [
     // web-blob-tracker, January 2026
     name: "web blob tracker",
     summary:
-      "The blob-tracker detection look running in the browser, with nothing to install.",
+      "Blob tracking in the browser.",
     stack: "JavaScript · Web",
     links: [
       {
@@ -91,7 +91,7 @@ export const tools: Tool[] = [
   {
     name: "wiki visualiser",
     summary:
-      "Turns Wikipedia into real-time visual maps from articles, link graphs, and live edits. Co-developed with Steven Croker; download via their Patreon.",
+      "Real-time visual maps of Wikipedia, from articles, link graphs and live edits. With Steven Croker.",
     stack: "TypeScript · WebGL",
     links: [
       { href: "https://www.patreon.com/stevencokerfan", label: "patreon" },
@@ -100,7 +100,7 @@ export const tools: Tool[] = [
   {
     name: "datamosh",
     summary:
-      "Datamoshing as an instrument. Compression-artifact glitching made controllable and performable.",
+      "Real-time datamoshing with performable controls.",
     stack: "TouchDesigner · GLSL",
     links: [
       {
@@ -112,7 +112,7 @@ export const tools: Tool[] = [
   {
     name: "palette chooser",
     summary:
-      "Real-time palette extraction using k-means colour analysis, turning any image or live feed into usable swatch palettes.",
+      "Colour palettes from any image or live feed, by k-means analysis.",
     stack: "TouchDesigner · Python",
     links: [
       {
@@ -124,7 +124,7 @@ export const tools: Tool[] = [
   {
     name: "TD-Notes-Tools",
     summary:
-      "Two external .tox note panels for TouchDesigner: a notebook and a sticky canvas that link to and jump to nodes.",
+      "A notebook and a sticky canvas for project notes, linked to nodes in the network.",
     stack: "TouchDesigner · Python",
     links: [
       {

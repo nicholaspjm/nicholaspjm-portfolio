@@ -7,8 +7,8 @@
  * veins; then they burst again from another kind of work, for as long as the
  * page is open. A phone has this one, in a tall arrangement of its own.
  *
- * Network: the names spread out from the middle to places worked out ahead of
- * time, so that they fill the window evenly. Pointing at one opens pictures beside
+ * Network: every name in a place worked out ahead of time, so that they fill
+ * the window evenly. Pointing at one opens pictures beside
  * it; everything else steps aside for them, lines and all, and steps back.
  *
  * Ring: every name round the edge, every join across the middle, and a slow
@@ -16,7 +16,7 @@
  */
 import type { MapNode } from "@/content/map";
 
-export const LOOKS = { mould: "slime mould", network: "network", ring: "ring" } as const;
+export const LOOKS = { mould: "organic", network: "diagram", ring: "radial" } as const;
 export type Look = keyof typeof LOOKS;
 export interface MapLink { still: string | null; note: string }
 /** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
@@ -59,8 +59,6 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     nodes = list.map(node); by = Object.fromEntries(nodes.map((n) => [n.id, n]));
     edges = pairs.map(([a, b]) => { const s = by[a], t = by[b]; s.near.add(t); t.near.add(s); return { s, t, el: make("path", { class: b === HUB ? "e many" : "e" }, gE) as SVGPathElement, bend: (hash(a + b) & 1 ? 1 : -1) * (0.16 + (hash(b + a) % 100) / 420) }; });
   }
-  /** lines draw themselves in, in the order given */
-  const drawIn = (list: E[], ms: number, each: number) => { if (!calm) list.forEach(({ el }, i) => { const L = el.getTotalLength(); el.animate([{ strokeDasharray: `0 ${L}` }, { strokeDasharray: `${L} 0` }], { duration: each, delay: (i / list.length) * ms, easing: "ease-out", fill: "backwards" }); }); };
 
   /* ---------- slime mould ---------- */
   function mould(plan: Plan, phone: boolean) {
@@ -140,9 +138,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = b.hy - a.hy, ox = a.rx + b.rx + 12 - Math.abs(dx), oy = a.ry + b.ry + 8 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue; hits++; if (ox < oy) { const d = ((dx < 0 ? -1 : 1) * ox) / 2; a.hx -= d; b.hx += d; } else { const d = ((dy < 0 ? -1 : 1) * oy) / 2; a.hy -= d; b.hy += d; } }
       for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
-    // everything starts in the middle and finds its place
-    const hub = by[HUB]; for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.x = calm ? n.hx : hub.hx + (n.hx - hub.hx) * 0.04; n.y = calm ? n.hy : hub.hy + (n.hy - hub.hy) * 0.04; }
-    place(); onLight = scene; if (!calm) { gN.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); ease = 3.4; move(); }
+    for (const n of nodes) { n.x = n.tx = n.hx; n.y = n.ty = n.hy; }
+    place(); onLight = scene;
   }
   /** pictures open beside the names pointed at, and the rest step aside for them */
   function scene() {
@@ -218,7 +215,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     if (seen) turnRing();
   }
   function turnRing() {
-    const order = nodes.map((n) => n.id); drawIn([...edges].sort((a, b) => order.indexOf(a.t.id) - order.indexOf(b.t.id)), 1500, 900); if (calm) return;
+    const order = nodes.map((n) => n.id); if (calm) return;
     let i = order.indexOf(HUB) - 1, on: Element[] = [];
     timer = setInterval(() => { if (document.hidden || !seen) return; on.forEach((e) => e.classList.remove("turn")); svg.classList.remove("turning"); on = []; if (lit()) return; i = (i + 1) % order.length; const n = by[order[i]]; on = [n.el, ...[...n.near].map((m) => m.el), ...edges.filter((e) => e.s === n || e.t === n).map((e) => e.el)]; on.forEach((e) => e.classList.add("turn")); svg.classList.add("turning"); }, 1100);
   }

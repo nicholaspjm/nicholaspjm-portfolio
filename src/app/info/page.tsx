@@ -1,9 +1,10 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { inTheWorks } from "@/content/in-the-works";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
+import { asset } from "@/lib/asset";
+import { GrownPicture } from "@/components/ui/grown-picture";
 import { Editable } from "@/components/ui/editable";
 import { ProfilePageSchema } from "@/components/layout/structured-data";
 
@@ -13,6 +14,15 @@ export const metadata: Metadata = pageMeta({
     "About Nicholas Marriott (nicholaspjm): TouchDesigner developer, creative technologist and new media artist based in Naarm / Melbourne. Available for commissions, projection design, installation, teaching and speaking.",
   path: "/info/",
 });
+
+/** Pictures with strong light and dark, which is what survives being drawn in one colour. */
+const pictures = [
+  { src: "hybrid-1-0/DSC_8857.jpeg", name: "Hybrid 1.0, 2025" },
+  { src: "live-coding/05.jpg", name: "Live audiovisual performance, 2025" },
+  { src: "the-xx-festival-tour/IMG_0307.JPG", name: "The xx, 2026" },
+  { src: "cat-among-animals/02.jpg", name: "Cat Among Animals, 2025" },
+  { src: "a3-festival-2026/01.jpg", name: "A3 Festival, 2026" },
+].map((p) => ({ ...p, src: asset(`/images/thumbs/${p.src}`) }));
 
 export default function InfoPage() {
   return (
@@ -45,51 +55,34 @@ export default function InfoPage() {
             <dt>Based in</dt>
             <dd>Naarm / Melbourne, Australia</dd>
           </dl>
-          <h2>Downloads</h2>
-          <p>
-            <Link href="/tools/">Tools</Link>, for TouchDesigner and the browser
-          </p>
         </section>
 
         <section>
           <h2>About</h2>
-          <Editable id="info.about.p1" as="p" >
-            I&rsquo;m an artist and creative technologist based in Naarm / Melbourne, b.
-            1999 in Aotearoa New Zealand. My practice works across audio-reactive
-            visuals, interactive installation, and motion, building real-time
-            systems for touring artists, brands, and cultural institutions.
-          </Editable>
           <p>
-            Recent work includes visuals for Avenged Sevenfold, The xx, Nine Inch
-            Nails, Nike, Odetari, Ravyn Lenae, Its Murph and smokedope2016. I&rsquo;m a co-founder of{" "}
-            <em>Touch Collective</em>, a creative-technology studio and workshop
-            series, and I teach TouchDesigner through workshops, talks, and
-            published tutorials.
+            Artist and creative technologist in Naarm / Melbourne, born in
+            Aotearoa New Zealand in 1999. Audio-reactive visuals, interactive
+            installations and motion for touring artists, brands and cultural
+            institutions.
           </p>
           <p>
-            A full record of projects, performances, awards, and press is on
-            the <Link href="/cv">CV</Link>.
+            Recent work for Avenged Sevenfold, The xx, Nine Inch Nails, Nike,
+            Odetari, Ravyn Lenae, Its Murph and smokedope2016.
           </p>
-
-          <h2>Now</h2>
-          <Editable id="now.statement" as="p">
-            Seeking experimentation and collaborative artistic exploration
-            through the use of real-time technology.
-          </Editable>
+          <p>
+            Co-founder of <em>Touch Collective</em>, a creative-technology studio
+            and workshop series. Teaches TouchDesigner through workshops, talks
+            and tutorials.
+          </p>
           <Editable id="availability" as="p">
             Available for commissions, collaborations, teaching, and speaking.
           </Editable>
-
-          <h2>In the works</h2>
-          <ul>
-            {inTheWorks.map((w) => (
-              <li key={w.title}>
-                {w.title}
-                {w.detail && <span className="soft"> {w.detail.replace(/\.$/, "")}</span>}
-              </li>
-            ))}
-          </ul>
+          <p>
+            <Link href="/cv/">CV</Link>
+          </p>
         </section>
+
+        <GrownPicture pictures={pictures} />
       </div>
     </>
   );

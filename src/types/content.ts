@@ -139,6 +139,8 @@ export interface Project {
 export interface SiteInfo {
   name: string;
   shortName: string;
+  handle: string;
+  about: string;
   tagline: string;
   url: string;
   email: string;

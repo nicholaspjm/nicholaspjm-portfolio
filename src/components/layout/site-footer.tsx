@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { site } from "@/content/site";
 
-/** Contact, and the routes that are too detailed for the header. */
+/** Contact, and the small print. */
 export function SiteFooter() {
   return (
     <footer className="foot-nav">
@@ -14,9 +14,6 @@ export function SiteFooter() {
         ))}
       </p>
       <p>
-        <Link href="/work/">everything as a list</Link>
-        <Link href="/visual/">every image</Link>
-        <Link href="/log/">gig log</Link>
         <Link href="/privacy/">privacy</Link>
       </p>
     </footer>

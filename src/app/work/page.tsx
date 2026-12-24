@@ -1,60 +1,56 @@
 import type { Metadata } from "next";
-import { getListedProjects } from "@/lib/projects";
 import { pageMeta } from "@/lib/seo";
-import { performances } from "@/content/cv";
-import { tools } from "@/content/tools";
-import { WorkIndex, type WorkItem } from "./work-index";
+import { getListedProjects, getProjectBySlug } from "@/lib/projects";
+import { performances, teaching } from "@/content/cv";
+import { gigs } from "@/content/gigs";
+import { shelvesOf, works } from "@/content/works";
+import { urlOf, yearOf } from "@/components/index-view/data";
+import { ListView, type ListRow } from "@/components/list-view/list-view";
 
 export const metadata: Metadata = pageMeta({
-  title: "Work in TouchDesigner, projection & live visuals",
+  title: "List of work, shows, workshops and talks",
   description:
-    "Selected TouchDesigner and real-time projects from Naarm / Melbourne: projection design, audio-reactive visuals, interactive installation and live visuals for festivals, artists and brands.",
+    "Every project, show, live visual set, workshop and talk by Nicholas Marriott (nicholaspjm), newest first: tours, festivals, music videos, installations and software from Naarm / Melbourne.",
   path: "/work/",
 });
 
-const slugify = (s: string) =>
-  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+/** The first month named in any of these; later sorts first, undated last. */
+const monthOf = (...from: (string | undefined)[]) => {
+  for (const s of from) {
+    const m = s?.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:[a-z]*)\b/)?.[1];
+    if (m) return m;
+  }
+  return "";
+};
+const trim = (s?: string) => s?.replace(/\.$/, "") ?? "";
+const [, performance] = shelvesOf, talks = shelvesOf[shelvesOf.length - 1];
 
-export default function WorkPage() {
-  const all = getListedProjects();
-  const projects: WorkItem[] = all.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    year: p.year,
-    date: p.date,
-    section: p.section ?? "commissioned",
-    summary: p.summary,
-    categories: p.categories,
-  }));
+/** The works of the front page, then everything in the CV and gigs.ts that has
+ *  no page of its own. */
+function rows(): ListRow[] {
+  const own = new Set(works.map((w) => w.slug));
+  const list = [
+    ...works.map((w) => ({
+      name: w.name, text: w.text, url: urlOf(w), year: String(yearOf(w)),
+      month: monthOf(w.slug && getProjectBySlug(w.slug)?.date), kind: shelvesOf.find((s) => s.works.includes(w.id))!.title,
+    })),
+    ...getListedProjects().filter((p) => !own.has(p.slug)).map((p) => ({ name: p.title, text: p.summary, url: `/work/${p.slug}/`, year: p.year, month: monthOf(p.date), kind: performance.title })),
+    ...performances.filter((p) => p.year && !p.link?.href.startsWith("/work/")).map((p) => ({ name: p.title, text: trim(p.detail), url: p.link?.href, year: p.year, month: monthOf(p.detail), kind: performance.title })),
+    ...teaching.filter((t) => t.year && !t.link?.href.startsWith("/work/")).map((t) => ({ name: t.title, text: trim(t.detail), url: t.link?.href, year: t.year, month: monthOf(t.detail), kind: talks.title })),
+    // a show of a tour that has its own page is that page
+    ...gigs.filter((g) => !works.some((w) => w.name.startsWith(g.title + ","))).map((g) => ({ name: g.title, text: g.where ? g.where[0].toUpperCase() + g.where.slice(1) : "", url: undefined, year: g.year, month: monthOf(g.date), kind: g.kind === "workshop" || g.kind === "talk" ? talks.title : performance.title })),
+  ];
+  return list
+    .map((r, i) => ({ ...r, id: `r${i}` }))
+    .sort((a, b) => Number(b.year) - Number(a.year) || MONTHS.indexOf(b.month) - MONTHS.indexOf(a.month));
+}
 
-  // Everything else that belongs in the index but never got a page of its own:
-  // performances from the CV and the public tools. Listed, not linked.
-  const extraPerformances: WorkItem[] = performances
-    // a row that links to a project page is already in the list as that project
-    .filter((e) => e.year && !e.link?.href.startsWith("/work/"))
-    .map((e) => ({
-      slug: `perf-${slugify(e.title)}`,
-      title: e.title,
-      year: e.year,
-      summary: e.detail ?? "",
-      categories: ["Performance", "Live Visuals"],
-      section: "installation",
-      unlinked: true,
-    }));
-
-  const extraTools: WorkItem[] = tools
-    .filter((t) => !all.some((p) => p.title.toLowerCase() === t.name.toLowerCase()))
-    .map((t) => ({
-      slug: `tool-${slugify(t.name)}`,
-      title: t.name,
-      year: "", // tools are ongoing; no single year to show
-      summary: t.summary,
-      categories: ["Tool", "Personal"],
-      section: "sketch",
-      unlinked: true,
-    }));
-
-  const listed = [...projects, ...extraPerformances, ...extraTools];
-
-  return <WorkIndex projects={listed} />;
+export default function ListPage() {
+  return (
+    <>
+      <h1>List</h1>
+      <ListView rows={rows()} kinds={shelvesOf.map((s) => s.title)} />
+    </>
+  );
 }

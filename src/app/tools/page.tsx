@@ -44,10 +44,13 @@ export default function ToolsPage() {
   return (
     <>
       <h1>My tools</h1>
-      <p>Things I&rsquo;ve made for my own work and released for other people to use. They are on <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a> and <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
-      <h2>For TouchDesigner</h2>
+      <p className="sort-row">
+        <a href="https://www.patreon.com/PJCreations" target="_blank" rel="noopener noreferrer">Patreon</a>
+        <a href="https://github.com/nicholaspjm" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <h2>TouchDesigner</h2>
       <Rows list={td} />
-      <h2>Other software</h2>
+      <h2>Software</h2>
       <Rows list={tools.filter((t) => !td.includes(t))} />
     </>
   );

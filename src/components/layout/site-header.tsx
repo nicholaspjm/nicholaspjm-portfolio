@@ -1,13 +1,17 @@
 "use client";
 
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { site } from "@/content/site";
 import { DarkToggle } from "@/components/ui/dark-toggle";
 
-const items = [
+const items: { href: string; label: string; last?: boolean }[] = [
+  // four ways into the same work
   { href: "/", label: "index" },
-  { href: "/map/", label: "map" },
+  { href: "/visual/", label: "images" },
+  { href: "/work/", label: "list" },
+  { href: "/map/", label: "map", last: true },
   { href: "/cv/", label: "cv" },
   { href: "/info/", label: "info / contact" },
   { href: "/tools/", label: "my tools" },
@@ -22,25 +26,25 @@ const items = [
 export function SiteHeader() {
   const pathname = usePathname();
   const here = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href.slice(0, -1));
+    href === "/" ? pathname === "/" : pathname.replace(/\/$/, "") === href.slice(0, -1);
 
   return (
     <header className="topnav">
       <Link href="/" className="name">
-        {site.name}
+        {site.name} <span>{site.handle}</span>
       </Link>
       <nav className="go" aria-label="Main">
-        {items.map((it) =>
-          here(it.href) ? (
-            <span key={it.href} aria-current="page">
-              {it.label}
-            </span>
-          ) : (
-            <Link key={it.href} href={it.href}>
-              {it.label}
-            </Link>
-          ),
-        )}
+        {items.map((it) => (
+          <Fragment key={it.href}>
+            {here(it.href) ? (
+              <span aria-current="page">{it.label}</span>
+            ) : (
+              <Link href={it.href}>{it.label}</Link>
+            )}
+            {/* a wider space; on a phone, a new line */}
+            {it.last && <i className="gap" aria-hidden />}
+          </Fragment>
+        ))}
       </nav>
       <p className="out">
         <a href="https://instagram.com/nicholaspjm" target="_blank" rel="noreferrer">

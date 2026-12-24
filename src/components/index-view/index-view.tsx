@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
+import { site } from "@/content/site";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, picture, strip, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
@@ -57,6 +58,10 @@ function Plate() {
           ))}
         </div>
         <Words list={right} cls="col-places" />
+        <div className="me" data-me>
+          <b className="h">About</b>
+          <p>{site.about}</p>
+        </div>
         <div className="stack" data-stack>
           {works.filter((w) => w.still).map((w) => (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden style={{ backgroundImage: `url("${strip(w.id, "strip")}")` }}>
@@ -151,6 +156,7 @@ function List() {
 export function IndexView() {
   return (
     <Figure data={figureData()}>
+      <p className="me-line">{site.about}</p>
       <Plate />
       <PracticeRing nodes={mapNodes} joins={mapJoins} urls={Object.fromEntries(works.map((w) => [w.id, urlOf(w)]))} />
       <List />

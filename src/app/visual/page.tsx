@@ -33,7 +33,7 @@ export default function VisualPage() {
 
   return (
     <>
-      <h1>Every image</h1>
+      <h1>Images</h1>
       <VisualField items={items} />
     </>
   );

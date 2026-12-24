@@ -2,6 +2,9 @@ import type { SiteInfo } from "@/types/content";
 
 export const site: SiteInfo = {
   name: "Nicholas Marriott",
+  handle: "nicholaspjm",
+  /** The one line about the artist, on the front page. */
+  about: "Artist and creative technologist in Naarm / Melbourne, making visuals, installations and software for live music and art.",
   shortName: "NPJM",
   // Never rendered on screen — this is the meta description and OG blurb, so
   // it is written for a search result: name first, discipline, then place.

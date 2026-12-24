@@ -1,8 +1,8 @@
 /**
  * Gig log: every smaller show, set, workshop and talk that does not warrant a
- * project page. Listed on /log, newest first, grouped by year.
+ * project page. Part of the list (/work/).
  *
- * Add rows here; the CV's performance and teaching rows are merged in too.
+ * Add rows here; the CV's performance and teaching rows are in the list too.
  */
 export type GigKind = "visuals" | "vj" | "lighting" | "workshop" | "talk" | "radio";
 
