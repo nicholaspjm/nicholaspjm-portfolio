@@ -18,7 +18,9 @@ export interface CVRow {
   title: string;
   /** What it was and what was done. */
   detail: string;
-  /** Where and when. */
+  /** The month, where it is known: "Dec". */
+  month: string;
+  /** Where. */
   place: string;
   /** Link for the title: a project page or an external URL. */
   href?: string;
@@ -28,6 +30,18 @@ const MONTHS = [
   "january", "february", "march", "april", "may", "june", "july",
   "august", "september", "october", "november", "december",
 ];
+
+const AMONTH = MONTHS.map((m) => m[0].toUpperCase() + m.slice(1)).join("|");
+/** The date has a column of its own, so it comes out of the place: "Austin,
+ *  Texas, 13 March" is Mar, and "Austin, Texas". A row with several dates
+ *  keeps them where they are. */
+function dated(r: CVRow): CVRow {
+  if (r.place.includes(";")) return r;
+  const found = r.place.match(new RegExp(`(?:^|, )(?:Released |Launched )?(?:\\d+ )?(${AMONTH})(?: (?:to|and) (${AMONTH}))?(?=,|$)`));
+  if (!found) return { ...r, place: r.place.replace(/, since (\d{4})$/, "") };
+  const short = (m?: string) => m?.slice(0, 3);
+  return { ...r, month: [short(found[1]), short(found[2])].filter(Boolean).join("–"), place: r.place.replace(found[0], "").replace(/^, /, "") };
+}
 
 /** Year, then the first month named in `place`. Ongoing work comes first and
  *  undated work last. */
@@ -60,6 +74,7 @@ function fromProject(p: Project): CVRow {
     year: p.year,
     title: text("title", p.title),
     detail: text("summary", p.summary),
+    month: "",
     place: [...where, month].filter(Boolean).join(", "),
     href: projectHref(p.slug),
   };
@@ -74,6 +89,7 @@ export function getCVRows(): CVRow[] {
     year: e.year,
     title: e.title,
     detail: e.detail ?? "",
+    month: "",
     place: e.place ?? "",
     href: e.link?.href,
   }));
@@ -99,6 +115,7 @@ export function getCVRows(): CVRow[] {
       year: t.year ?? "",
       title: t.name,
       detail: t.summary,
+      month: "",
       place: "",
       href: t.links[0]?.href,
     });
@@ -109,6 +126,6 @@ export function getCVRows(): CVRow[] {
     "teaching", "award", "press", "education",
   ];
   return order.flatMap((s) =>
-    rows.filter((r) => r.section === s).sort((a, b) => sortKey(b) - sortKey(a)),
+    rows.filter((r) => r.section === s).sort((a, b) => sortKey(b) - sortKey(a)).map(dated),
   );
 }

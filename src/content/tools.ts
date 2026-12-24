@@ -4,18 +4,47 @@
  * tools without a public repo follow, oldest-known last).
  */
 
+import type { Trick } from "@/components/ui/tool-bench";
+
 export interface Tool {
   name: string;
   summary: string;
   stack: string;
+  /** What it does to the picture on the tools page (tool-bench.tsx). */
+  trick: Trick;
   links: { href: string; label: string }[];
 }
 
 export const tools: Tool[] = [
   {
+    name: "DLSS upscaling",
+    trick: "upscale",
+    summary: "Upscales a picture to 4K inside TouchDesigner with NVIDIA DLSS.",
+    stack: "TouchDesigner",
+    links: [{ href: "https://www.patreon.com/PJCreations/posts/tox-td-dlss-4k-3-178414167", label: "patreon" }],
+  },
+  {
+    name: "CueCue",
+    trick: "decks",
+    summary: "Plays and organises the music on DJ USB drives, on iPhone and Android.",
+    stack: "iPhone · Android",
+    links: [
+      { href: "https://cuecuedj.app/", label: "site" },
+      { href: "https://apps.apple.com/us/app/cuecue-dj-usb-player-editor/id6842726502", label: "app store" },
+    ],
+  },
+  {
+    name: "patchplot",
+    trick: "plan",
+    summary: "Lighting plans for clubs and small venues.",
+    stack: "Web",
+    links: [{ href: "https://nicholaspjm.github.io/patchplot/", label: "open" }],
+  },
+  {
     // gobo-dmx-live-code, August 2026. Formerly lumen-dmx-live-code; the old
     // URL only still works because GitHub redirects a renamed repo.
     name: "gobo",
+    trick: "beams",
     summary:
       "Live coding for DMX stage lighting, with Art-Net, sACN and OSC output, a fixture simulator and a 512-channel monitor.",
     stack: "TypeScript · Art-Net · sACN · OSC",
@@ -37,8 +66,9 @@ export const tools: Tool[] = [
   {
     // nts-desktop, August 2026
     name: "nts desktop",
+    trick: "radio",
     summary:
-      "Unofficial desktop player for NTS Radio: live channels, Infinite Mixtapes, archive search and automatic reconnection.",
+      "Unofficial desktop player for NTS Radio, for Mac and Windows: live channels, Infinite Mixtapes and archive search. A fork of romeovs/nts-desktop.",
     stack: "TypeScript · React · Electron",
     links: [
       { href: "https://github.com/nicholaspjm/nts-desktop", label: "github" },
@@ -51,6 +81,7 @@ export const tools: Tool[] = [
   {
     // weaving-type-touchdesigner, July 2026
     name: "Woven Touch",
+    trick: "weave",
     summary:
       "Weaves text, images and 3D geometry into thread in real time, with gravity and click-and-drag interaction.",
     stack: "TouchDesigner · GLSL",
@@ -64,6 +95,7 @@ export const tools: Tool[] = [
   {
     // blobtracker, January 2026
     name: "blob tracker",
+    trick: "blobs",
     summary:
       "Blob tracking for webcam or video, with motion smoothing, trails and connecting lines. Python application.",
     stack: "Python · OpenCV",
@@ -74,6 +106,7 @@ export const tools: Tool[] = [
   {
     // web-blob-tracker, January 2026
     name: "web blob tracker",
+    trick: "cutouts",
     summary:
       "Blob tracking in the browser.",
     stack: "JavaScript · Web",
@@ -90,6 +123,7 @@ export const tools: Tool[] = [
   },
   {
     name: "wiki visualiser",
+    trick: "web",
     summary:
       "Real-time visual maps of Wikipedia, from articles, link graphs and live edits. With Steven Croker.",
     stack: "TypeScript · WebGL",
@@ -99,6 +133,7 @@ export const tools: Tool[] = [
   },
   {
     name: "datamosh",
+    trick: "datamosh",
     summary:
       "Real-time datamoshing with performable controls.",
     stack: "TouchDesigner · GLSL",
@@ -111,6 +146,7 @@ export const tools: Tool[] = [
   },
   {
     name: "palette chooser",
+    trick: "palette",
     summary:
       "Colour palettes from any image or live feed, by k-means analysis.",
     stack: "TouchDesigner · Python",
@@ -123,6 +159,7 @@ export const tools: Tool[] = [
   },
   {
     name: "TD-Notes-Tools",
+    trick: "notes",
     summary:
       "A notebook and a sticky canvas for project notes, linked to nodes in the network.",
     stack: "TouchDesigner · Python",

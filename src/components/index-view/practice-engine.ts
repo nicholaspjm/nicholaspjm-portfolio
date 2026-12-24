@@ -51,7 +51,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const wide = (t: string, size: number) => { pen.font = `${size}px ${FACE}`; return pen.measureText(t).width; };
   const make = (tag: string, attrs: Record<string, string | number>, to: Element) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); to.append(e); return e; };
 
-  let W = 0, H = 0, K = 1, foot = FOOT, nodes: N[] = [], edges: E[] = [], by: Record<string, N> = {}, over: N | null = null, held: string | null = null, seen = !inside;
+  let W = 0, H = 0, K = 1, foot = FOOT, nodes: N[] = [], edges: E[] = [], by: Record<string, N> = {}, over: N | null = null, line: E | null = null, held: string | null = null, seen = !inside;
   let raf = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
 
   const node = (m: MapNode): N => { const el = make("g", { class: `n ${m.type}${m.id === HUB ? " hub" : ""}`, "data-id": m.id, ...(inside ? {} : { tabindex: 0, role: "button", "aria-label": m.label }) }, gN) as SVGElement; return { ...m, tx: 0, ty: 0, rx: 0, ry: 0, hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, near: new Set(), el }; };
@@ -225,25 +225,33 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       const t = make("text", { "font-size": size, style: `text-anchor:${left ? "end" : "start"}`, transform: turn }, n.el); ls.forEach((l, k) => { make("tspan", { x: f(n.x + nx * 7), y: f(n.y + ny * 7 + (k - (ls.length - 1) / 2) * lead) }, t).textContent = l; });
     });
     for (const { s, t, el } of edges) { const far = Math.hypot(s.x - t.x, s.y - t.y), c = (n: N) => { const [nx, ny] = dir.get(n)!; return far < 150 ? `${f(n.x - nx * far * 0.5)},${f(n.y - ny * far * 0.5)}` : `${f(n.x + (cx - n.x) * 0.66)},${f(n.y + (cy - n.y) * 0.66)}`; }; el.setAttribute("d", `M${f(s.x)},${f(s.y)}C${c(s)} ${c(t)} ${f(t.x)},${f(t.y)}`); }
+    // points along every line, to find the one under the pointer
+    runs = edges.map((e) => { const p = e.el as SVGPathElement, l = p.getTotalLength(), n = Math.ceil(l / 7), o: number[] = []; for (let i = 0; i <= n; i++) { const q = p.getPointAtLength((l * i) / n); o.push(q.x, q.y); } return [e, o]; });
     if (seen) turnRing();
+  }
+  let runs: [E, number[]][] = [];
+  function nearest(x: number, y: number) {
+    let best: E | null = null, least = 13 ** 2;
+    for (const [e, o] of runs) for (let i = 0; i < o.length; i += 2) { const g = (o[i] - x) ** 2 + (o[i + 1] - y) ** 2; if (g < least) { least = g; best = e; } }
+    return best;
   }
   function turnRing() {
     const order = nodes.map((n) => n.id); if (calm) return;
     let i = order.indexOf(HUB) - 1, on: Element[] = [];
-    timer = setInterval(() => { if (document.hidden || !seen) return; on.forEach((e) => e.classList.remove("turn")); svg.classList.remove("turning"); on = []; if (lit()) return; i = (i + 1) % order.length; const n = by[order[i]]; on = [n.el, ...[...n.near].map((m) => m.el), ...edges.filter((e) => e.s === n || e.t === n).map((e) => e.el)]; on.forEach((e) => e.classList.add("turn")); svg.classList.add("turning"); }, 1100);
+    timer = setInterval(() => { if (document.hidden || !seen) return; on.forEach((e) => e.classList.remove("turn")); svg.classList.remove("turning"); on = []; if (lit() || line) return; i = (i + 1) % order.length; const n = by[order[i]]; on = [n.el, ...[...n.near].map((m) => m.el), ...edges.filter((e) => e.s === n || e.t === n).map((e) => e.el)]; on.forEach((e) => e.classList.add("turn")); svg.classList.add("turning"); }, 1100);
   }
 
   /* ---------- what is pointed at ---------- */
   const lit = () => over ?? (held ? by[held] : null) ?? null;
   function light() {
-    const c = lit(), on = c && new Set<N>([c, ...c.near]); frame.classList.toggle("busy", !!c);
+    const c = line ? null : lit(), on = line ? new Set<N>([line.s, line.t]) : c && new Set<N>([c, ...c.near]); frame.classList.toggle("busy", !!on); svg.classList.toggle("at-line", !!line);
     for (const n of nodes) { n.el.classList.toggle("on", !!on?.has(n)); n.el.classList.toggle("sel", n === c); if (!inside) n.el.setAttribute("aria-pressed", String(n.id === held)); }
-    for (const e of edges) e.el.classList.toggle("on", !!c && (e.s === c || e.t === c)); onLight?.();
+    for (const e of edges) e.el.classList.toggle("on", e === line || (!!c && (e.s === c || e.t === c))); onLight?.();
   }
   let wait: ReturnType<typeof setTimeout> | undefined, mx = -1, my = -1;
-  const point = (n: N | null) => { clearTimeout(wait); if (n === over) return; over = n; input.over?.(n?.id ?? null); light(); };
+  const point = (n: N | null) => { clearTimeout(wait); if (n === over && !line) return; line = null; over = n; input.over?.(n?.id ?? null); light(); };
   // the network waits a moment, so that crossing it does not set everything moving
-  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over) wait = setTimeout(() => point(n), look === "network" ? (n ? 25 : 160) : 0); };
+  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over || line) wait = setTimeout(() => point(n), look === "network" ? (n ? 25 : 160) : 0); };
   const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
 
   /* ---------- moving about, in the network ---------- */
@@ -261,18 +269,27 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   on<PointerEvent>("pointermove", (e) => {
     if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) > 4) { drag.on = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); } if (drag.on) { cancelAnimationFrame(slide); put([drag.v[0] - (dx * drag.v[2]) / svg.clientWidth, drag.v[1] - (dy * drag.v[3]) / svg.clientHeight, drag.v[2], drag.v[3]]); } return; }
     // a name that slid under a resting cursor was not pointed at
-    if (e.pointerType !== "mouse" || (e.clientX === mx && e.clientY === my)) return; mx = e.clientX; my = e.clientY; const pic = (e.target as Element).closest(".pic"); if (pic) clearTimeout(wait); else soon(find(e.target));
+    if (e.pointerType !== "mouse" || (e.clientX === mx && e.clientY === my)) return; mx = e.clientX; my = e.clientY; const pic = (e.target as Element).closest(".pic"); if (pic) { clearTimeout(wait); return; }
+    const n = find(e.target);
+    if (look !== "ring" || n) return soon(n);
+    // between the names, the line under the pointer: it and the two names it joins
+    const [x, y] = spotOf(e), l = nearest(x, y); if (!l) return soon(null); if (l === line) return;
+    clearTimeout(wait); line = l; over = null; input.over?.((l.s.type === "w" ? l.s : l.t).id); light();
   });
   on<PointerEvent>("pointerdown", (e) => { dragged = false; if (free && e.button === 0) drag = { x: e.clientX, y: e.clientY, v: view, on: false }; });
   const drop = () => { dragged = !!drag?.on; drag = null; svg.classList.remove("drag"); }; on("pointerup", drop); on("pointercancel", drop);
   on("pointerleave", () => { if (!drag) soon(null); });
   on<WheelEvent>("wheel", (e) => { if (!free) return; e.preventDefault(); const b = svg.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.0022), (e.clientX - b.x) / b.width, (e.clientY - b.y) / b.height, true); }, { passive: false });
-  on("click", (e) => { if (dragged) { dragged = false; return; } const n = find(e.target); clearTimeout(wait); over = null; input.over?.(null); input.pick(n && n.id !== held ? n.id : null); });
+  /** Where the pointer is in the drawing. */
+  const spotOf = (e: MouseEvent) => { const b = svg.getBoundingClientRect(); return [((e.clientX - b.x) / b.width) * W, ((e.clientY - b.y) / b.height) * H]; };
+  on<PointerEvent>("click", (e) => { if (dragged) { dragged = false; return; } let n = find(e.target);
+    // a press on a line is a press on whichever of its names is closer
+    if (!n && look === "ring") { const [x, y] = spotOf(e), l = nearest(x, y); if (l) n = Math.hypot(l.s.x - x, l.s.y - y) < Math.hypot(l.t.x - x, l.t.y - y) ? l.s : l.t; } line = null; clearTimeout(wait); over = null; input.over?.(null); input.pick(n && n.id !== held ? n.id : null); });
   on<KeyboardEvent>("keydown", (e) => { const n = find(e.target); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); over = null; input.pick(n.id === held ? null : n.id); } });
   on("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }); on("focusout", () => soon(null));
 
   /* ---------- fitting the window ---------- */
-  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
+  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
     frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;

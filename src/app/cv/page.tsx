@@ -17,7 +17,7 @@ export default function CVPage() {
     <>
       <h1 className="cv-title">
         <span className="cv-name">{site.name}, </span>
-        Curriculum vitae
+        CV
       </h1>
       <p className="cv-head">
         Artist and creative technologist, born 1999 in Aotearoa New Zealand,

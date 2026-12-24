@@ -167,6 +167,13 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             title={project.title}
           />
         )}
+        {/* the same plate it has on the front page */}
+        {mediaBlocks.length === 0 && !project.images?.length && (
+          <p className="plate no-picture">
+            <span>{project.title}</span>
+            <small>No image yet</small>
+          </p>
+        )}
       </div>
 
       {more.length > 0 ? (

@@ -22,7 +22,7 @@ const labels: Record<string, string> = {
   nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / purespace",
   chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
   organica: "abstracted organica", autumn: "autumn contemplations", woven: "woven touch",
-  cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", touchco: "touch collective",
+  cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", nts: "nts desktop", touchco: "touch collective",
 };
 
 /** Joins between the words themselves. */

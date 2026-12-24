@@ -36,6 +36,7 @@ import { project as threadAsiaTour } from "./thread-asia-tour";
 import { project as topiaFestival } from "./topia-festival";
 import { project as pitch2026 } from "./pitch-2026";
 import { project as reptant } from "./reptant";
+import { project as touchCollective } from "./touch-collective";
 
 export const projects: Project[] = [
   theXxFestivalTour,
@@ -74,4 +75,5 @@ export const projects: Project[] = [
   topiaFestival,
   pitch2026,
   reptant,
+  touchCollective,
 ];

@@ -80,6 +80,7 @@
       return n ? "panel:" + n.dataset.id : "panel";
     }
     if (up(".grown")) return "grown";
+    if (up(".bench-picture")) return "bench";
     if (up(".me,.me-line")) return "about";
     if ((e = up(".sort-row button"))) return `b:${slug(e.textContent)}@filter`;
     if (up(".dark-toggle")) return "dark";
@@ -107,7 +108,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.me,.me-line,.topics .vid-cell";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.bench-picture,.me,.me-line,.topics .vid-cell";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {

@@ -1,7 +1,6 @@
 /* The CV: a spreadsheet drawn with the site's own type, colours and hairlines.
    What makes it one is the grid, the tabs, the letters and the row numbers, so
-   it needs no grey bars and no second typeface. Columns C and D start on the
-   same lines as the header's menu and description (--p and --x). */
+   it needs no grey bars and no second typeface.  */
 
 .cv-title { margin-bottom: 6px; }
 .cv-name { display: none; }
@@ -72,11 +71,10 @@
   overflow-wrap: break-word;
 }
 .cv-grid tr > :last-child { border-right: 0; }
-.cv-grid .n { width: 28px; padding-left: 0; }
-.cv-grid .section { width: 116px; }
-.cv-grid .year { width: 62px; }
-.cv-grid .title { width: calc(var(--x) - var(--p)); }
-.cv-grid .place { width: 24%; }
+.cv-grid .n { width: calc(34px * var(--z)); padding-left: 0; }
+.cv-grid .year { width: calc(104px * var(--z)); white-space: nowrap; }
+.cv-grid .title { width: 31%; }
+.cv-grid .place { width: 25%; }
 .cv-grid .n, .cv-grid .letters td { color: var(--soft); font-size: calc(13px * var(--z)); }
 .cv-grid .letters td { padding-top: 1px; padding-bottom: 1px; line-height: calc(17px * var(--z)); }
 .cv-grid .names > * {
@@ -88,18 +86,16 @@
 }
 .cv-grid .names button { font-weight: 700; }
 .cv-grid .names button:hover { text-decoration: underline; text-underline-offset: 2px; }
-/* a full line above each section, like the headings elsewhere */
-.cv-grid .opens:not(:first-child) > * { border-top: 1px solid var(--ink); }
-.cv-grid:not(.sorted) th.section { font-weight: 700; }
-.cv-grid:not(.sorted) th.section span { display: block; position: sticky; top: 33px; }
-.cv-grid .same span { visibility: hidden; }
-.cv-grid td.place { color: var(--soft); }
+/* a section's name is a solid line across the sheet, the blue of the plates on
+   the front page */
+.cv-grid .head th { padding: 4px 7px; background: var(--link); color: var(--bg); font-weight: 700; border-color: var(--link); }
+.cv-grid .head ~ .head > * { border-top: 14px solid var(--bg); }
+.cv-grid tbody tr:not(.head):hover > :not(.n) { background: var(--fill); }
+.cv-grid td.year, .cv-grid td.detail { color: var(--soft); }
 .cv-none { margin: 10px 0 0; }
 
 @media (max-width: 1179px) {
   .cv-tabs button { padding-left: 5px; padding-right: 5px; }
-  .cv-grid .title { width: 25%; }
-  .cv-grid .section { width: 116px; }
 }
 
 /* no room beside the tabs, so the search sits above the two actions */
@@ -128,14 +124,15 @@
 
   .cv-grid, .cv-grid tbody { display: block; }
   .cv-grid thead, .cv-grid .n { display: none; }
-  .cv-grid tr { display: grid; grid-template-columns: 4em minmax(0, 1fr); padding: 8px 0 9px; border-bottom: 1px solid var(--hair); }
-  .cv-grid td, .cv-grid th, .cv-grid .opens:not(:first-child) > * { padding: 0; border: 0; }
-  .cv-grid .section, .cv-grid .year, .cv-grid .title, .cv-grid .place { width: auto; }
-  .cv-grid .section { grid-column: 1 / -1; }
-  .cv-grid:not(.sorted) th.section { padding: 16px 0 6px; font-size: 17px; }
-  .cv-grid:not(.sorted) .opens:first-child th.section { padding-top: 6px; }
-  .cv-grid.sorted .section { color: var(--soft); }
+  .cv-grid tr { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); padding: 8px 0 9px; border-bottom: 1px solid var(--hair); }
+  .cv-grid td, .cv-grid th { padding: 0; border: 0; }
+  .cv-grid .year, .cv-grid .title, .cv-grid .place { width: auto; }
+  .cv-grid .head { display: block; padding: 0; border: 0; }
+  .cv-grid .head th { display: block; padding: 4px 8px; }
+  .cv-grid .head ~ .head > * { border-top: 0; }
+  .cv-grid .head ~ .head { margin-top: 22px; }
   .cv-grid .title { font-size: 17px; }
+  .cv-grid .year { font-size: 15px; }
   .cv-grid .detail, .cv-grid .place { grid-column: 2; font-size: 15px; line-height: 20px; }
 }
 
@@ -152,11 +149,12 @@
   .cv-sheet { padding: 0; font-size: 9pt; line-height: 11.5pt; }
   .cv-grid { border-top: 1px solid; }
   .cv-grid td, .cv-grid th { padding: 2.5pt 5pt; border-right: 0; }
-  .cv-grid tr:not(.opens) { break-inside: avoid; }
+  .cv-grid tr { break-inside: avoid; }
+  .cv-grid .head { break-after: avoid; }
+  .cv-grid .head th { background: none; color: #000; padding-left: 0; border-bottom: 1px solid #000; }
+  .cv-grid .head ~ .head > * { border-top-width: 8pt; }
   .cv-grid .names > * { position: static; }
-  .cv-grid .section { width: 15%; padding-left: 0; }
-  .cv-grid tbody .section { border-bottom: 0; }
-  .cv-grid .year { width: 8%; }
-  .cv-grid .title { width: 25%; }
-  .cv-grid .place { width: 22%; }
+  .cv-grid .year { width: 11%; padding-left: 0; }
+  .cv-grid .title { width: 29%; }
+  .cv-grid .place { width: 24%; }
 }

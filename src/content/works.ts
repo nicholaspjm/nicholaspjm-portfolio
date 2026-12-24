@@ -72,9 +72,10 @@ const all: Work[] = [
   { id: "dream", name: "Dream Deposit, interactive archive", role: "Web development, projection", text: "Visitors type in a dream, and it joins the others in a projected jar.", href: "https://nicholaspjm.github.io/dream-deposit-live/", year: "2026", still: "dev/dream-deposit/01.jpg" },
   { id: "patchplot", name: "patchplot, lighting plan software", role: "Software design and development", text: "A lighting plot planner for clubs and small venues, used in the browser.", href: "https://nicholaspjm.github.io/patchplot/", year: "2026", still: "dev/patchplot/01.jpg" },
   { id: "gobo", name: "gobo, live coding for stage lights", role: "Software design and development", text: "A browser tool for live-coding DMX stage lighting.", href: "https://gobolive.cc/", year: "2026", still: "dev/gobo/01.jpg" },
+  { id: "nts", name: "NTS Desktop, unofficial radio player", role: "Software design and development", text: "An unofficial desktop player for NTS Radio, for Mac and Windows. Free, open source, and a fork of romeovs/nts-desktop.", href: "https://github.com/nicholaspjm/nts-desktop", year: "2026" },
   { id: "woven", slug: "woven-touch", name: "Woven Touch, interactive type tool", role: "Real-time instrument, released tool", text: "An open TouchDesigner tool that weaves text, images and 3D shapes into thread you can pull.", clip: "woven-touch/thread-19.mp4" },
   { id: "gum", slug: "crafting-new-worlds-with-biomimicry", name: "Biomimicry in TouchDesigner, talk", role: "Talk, real-time simulations", text: "“Crafting New Worlds with Biomimicry”, given at the THE3.EDU meetup in Foshan, China, with every simulation running live." },
-  { id: "touchco", name: "Touch Collective, workshops", role: "Co-founder, education", text: "TouchDesigner workshops, artist talks and live visual events, in Naarm / Melbourne and online.", href: "/cv/", year: "2026" },
+  { id: "touchco", slug: "touch-collective", name: "Touch Collective, workshops", role: "Co-founder, education", text: "TouchDesigner workshops, artist talks and live visual events, in Naarm / Melbourne and online." },
 ];
 
 export const works = all.map((w) => (w.clip ? { ...w, still: `frames/${w.id}.jpg` } : w));
@@ -103,7 +104,7 @@ const entries: EntryGroup[] = [
     { name: "Generative art", works: "organica autumn mach1 cheahdx" },
   ] },
   { title: "Software", kind: "kind", words: [
-    { name: "App development", works: "cuecue" },
+    { name: "App development", works: "cuecue nts" },
     { name: "Web development", works: "dream patchplot gobo" },
     { name: "Software for artists", works: "woven gobo patchplot cuecue" },
   ] },
@@ -145,7 +146,7 @@ const shelves = [
   { title: "Visual design", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour visuals", "Festival stage visuals", "Music videos and VFX", "Commercial and brand work", "Album artwork"] },
   { title: "Installation & performance", short: "Installation", list: "chadstone hybrid mach1 forgotten atmos ryozenji a326 a3 topia ftc26 pitch26 pitchffg meredith nu syserror thread handclap live cat", wall: "a326 chadstone hybrid ryozenji pitchffg topia mach1 meredith ftc26 live forgotten syserror cat a3 atmos nu pitch26 thread handclap", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Stage lighting design"] },
   { title: "Generative & interactive", short: "Generative", list: "organica autumn woven", wall: "organica autumn woven", kinds: ["Generative art", "Interactive art"] },
-  { title: "Software", short: "Software", list: "cuecue dream patchplot gobo", wall: "cuecue dream patchplot gobo", kinds: ["App development", "Web development", "Software for artists"] },
+  { title: "Software", short: "Software", list: "cuecue dream patchplot gobo nts", wall: "cuecue dream patchplot gobo nts", kinds: ["App development", "Web development", "Software for artists"] },
   { title: "Teaching", short: "Teaching", list: "touchco gum", wall: "gum touchco", kinds: ["Workshops and talks"] },
 ];
 

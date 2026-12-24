@@ -16,6 +16,8 @@ export const site: SiteInfo = {
   social: [
     { label: "Instagram", href: "https://instagram.com/nicholaspjm" },
     { label: "YouTube", href: "https://youtube.com/@nicholaspjm" },
+    { label: "TikTok", href: "https://www.tiktok.com/@nicholaspjm" },
+    { label: "Patreon", href: "https://www.patreon.com/PJCreations" },
     { label: "GitHub", href: "https://github.com/nicholaspjm" },
   ],
   nav: [

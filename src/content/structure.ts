@@ -184,6 +184,12 @@ export const structure: {
       "title": "Crafting New Worlds With Biomimicry",
       "text": null
     },
+    "touch-collective": {
+      "section": "sketch",
+      "hidden": false,
+      "title": "Touch Collective",
+      "text": null
+    },
     "woven-touch": {
       "section": "sketch",
       "hidden": false,

@@ -40,7 +40,8 @@ software,2026,CueCue,App for playing and organising the music on DJ USB drives.,
 software,2026,Dream Deposit,Website and projection for an installation by Nabii. Visitors type in a dream and it joins the others.,In the browser,https://nicholaspjm.github.io/dream-deposit-live/,open
 software,2026,patchplot,Lighting plan software for clubs and small venues.,In the browser,https://nicholaspjm.github.io/patchplot/,open
 software,2026,gobo,Tool for controlling stage lights by writing code live.,In the browser,https://gobolive.cc/,open
-software,2026,nts desktop,Unofficial desktop player for NTS Radio.,Desktop app,https://github.com/nicholaspjm/nts-desktop,github
+software,2026,nts desktop,"Unofficial desktop player for NTS Radio, for Mac and Windows.",Desktop app,https://github.com/nicholaspjm/nts-desktop,github
+software,2026,DLSS upscaling,Tool that upscales a picture to 4K with NVIDIA DLSS.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/tox-td-dlss-4k-3-178414167,patreon
 software,2026,Woven Touch,"Tool that weaves text, images and 3D shapes into thread that can be pulled.",In TouchDesigner,https://github.com/nicholaspjm/weaving-type-touchdesigner,github
 software,2026,palette chooser,Tool that picks a colour palette from any image or live video.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/touchdesigner-161131590,patreon
 software,2026,TD-Notes-Tools,Notebook and sticky-note panels for working inside TouchDesigner.,In TouchDesigner,https://www.patreon.com/PJCreations/posts/free-notes-tool-160785727,patreon
@@ -48,7 +49,7 @@ software,2026,datamosh,Tool for performing with video-compression glitches live.
 software,2026,blob tracker,Program that tracks moving shapes in a webcam or video and draws lines between them.,Desktop app,https://github.com/nicholaspjm/blobtracker,github
 software,2026,web blob tracker,"The blob tracker for the browser, with nothing to install.",In the browser,https://nicholaspjm.github.io/web-blob-tracker/,open
 software,2024,wiki visualiser,"Turns Wikipedia articles, links and live edits into moving maps. Made with Steven Croker.",,https://www.patreon.com/stevencokerfan,patreon
-teaching,ongoing,"Touch Collective, co-founder","TouchDesigner workshops, artist talks and live visual events.","Naarm / Melbourne and online, since 2024",,
+teaching,ongoing,"Touch Collective, co-founder","TouchDesigner workshops, artist talks and live visual events.","Naarm / Melbourne and online, since 2024",/work/touch-collective/,project
 teaching,ongoing,"YouTube, @nicholaspjm",TouchDesigner tutorials and creative coding education.,"Online, since 2024",https://youtube.com/@nicholaspjm,@nicholaspjm
 teaching,2026,"Talk, “Crafting New Worlds with Biomimicry”","How living systems can be simulated in TouchDesigner, with every simulation running live.","THE3.EDU meetup, Foshan, China, 7 October",/work/crafting-new-worlds-with-biomimicry/,project
 teaching,2026,TouchDesigner workshop with Platform Presents,"For beginners, on audio-reactive particles. Hosted with Jessica Dang.","Sydney, 8 August",https://derivative.ca/workshop/sydney-australia-workshop-and-meetup/75140,listing

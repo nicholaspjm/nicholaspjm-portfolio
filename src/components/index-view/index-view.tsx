@@ -7,6 +7,7 @@ import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
+import { TryBar } from "./try-bar";
 import { WorkCell } from "./work-cell";
 import { WorkLink } from "./work-link";
 
@@ -34,7 +35,7 @@ function Words({ list, cls }: { list: Group[]; cls: string }) {
 /** The words, the works and the pictures, joined by lines. */
 function Plate() {
   return (
-    <>
+    <div className="first-screen">
       <div className="top" data-top>
         <div className="jump">
           {shelvesOf.map((s) => (
@@ -76,6 +77,7 @@ function Plate() {
             // no picture yet: a plain plate with the name on it
             <WorkLink key={w.id} data-id={w.id} className="b plate" href={urlOf(w)} tabIndex={-1} aria-hidden>
               <span>{w.name}</span>
+              <small>No image yet</small>
             </WorkLink>
           ))}
         </div>
@@ -101,7 +103,7 @@ function Plate() {
           </span>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -167,6 +169,7 @@ export function IndexView() {
   return (
     <Figure data={figureData()}>
       <p className="me-line">{site.about}</p>
+      <TryBar />
       <Plate />
       <PracticeRing nodes={mapNodes} joins={mapJoins} urls={Object.fromEntries(works.map((w) => [w.id, urlOf(w)]))} />
       <List />

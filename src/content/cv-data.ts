@@ -462,6 +462,17 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "software",
     "year": "2026",
+    "title": "DLSS upscaling",
+    "detail": "Tool that upscales a picture to 4K with NVIDIA DLSS.",
+    "place": "In TouchDesigner",
+    "link": {
+      "href": "https://www.patreon.com/PJCreations/posts/tox-td-dlss-4k-3-178414167",
+      "label": "patreon"
+    }
+  },
+  {
+    "section": "software",
+    "year": "2026",
     "title": "Woven Touch",
     "detail": "Tool that weaves text, images and 3D shapes into thread that can be pulled.",
     "place": "In TouchDesigner",
@@ -540,7 +551,11 @@ export const cvEntries: CVEntry[] = [
     "year": "ongoing",
     "title": "Touch Collective, co-founder",
     "detail": "TouchDesigner workshops, artist talks and live visual events.",
-    "place": "Naarm / Melbourne and online, since 2024"
+    "place": "Naarm / Melbourne and online, since 2024",
+    "link": {
+      "href": "/work/touch-collective/",
+      "label": "project"
+    }
   },
   {
     "section": "teaching",
