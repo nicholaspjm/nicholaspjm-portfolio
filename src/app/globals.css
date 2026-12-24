@@ -115,8 +115,8 @@ html[data-theme="dark"] .fig path:not(.on) { opacity: 0.42; }
 html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .iv .q { color: var(--soft); }
 .iv .on.q { color: var(--ink); }
-/* the first screen is the figure's alone: what follows starts below it */
-.first-screen { min-height: calc(100dvh - 46px); }
+/* the first screen is the figure's alone: what follows starts below it, except the wide ring, which has as much room above it as below */
+.first-screen:not(:has(~ .joined.was)) { min-height: calc(100dvh - 46px); }
 .fig { position: relative; margin-top: 20px; min-height: 620px; }
 .fig .h { font-size: calc(14px * var(--z)); line-height: 1.15; white-space: nowrap; }
 .fig .k, .fig .p { white-space: nowrap; line-height: 1.15; }
@@ -281,6 +281,10 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"]:has(.web) { --ink: #fff
 .joined .wall { margin-top: 0; }
 .shown { display: none; }
 .joined.was > .ringed { width: min(100%, calc(1180px * var(--z))); height: clamp(660px, calc(100dvh - 60px), 900px); margin: 0 auto 20px; }
+.joined.was { margin-top: 14px; }
+/* its names reach a little further to the left than to the right */
+.joined.was > .ringed { left: 6px; }
+.joined.was .wall section:first-of-type { border-top: 0; }
 @media (min-width: 1180px) {
   .joined:not(.was) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 3%; align-items: start; --tall: clamp(560px, calc(100dvh - 32px), calc(860px * var(--z))); }
   .joined:not(.was) .ringed { position: sticky; top: 16px; height: var(--tall); }
