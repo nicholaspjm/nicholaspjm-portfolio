@@ -96,6 +96,7 @@
     if ((e = up("button"))) return `b:${slug(e.className) || "button"}@${zone(e)}`;
     if (up("[data-stack]")) return "stack";
     if (up(".web svg")) return "map";
+    if (up(".map-world")) return "world";
     if (up(".ringed")) return "ring";
     if ((e = up("input"))) return "field@" + zone(e);
     if ((e = up(".cap,.credits,.filed,.fig,.sheet,.info section"))) return "bare:" + (slug(e.className) || "info");
@@ -109,7 +110,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.land,.net .card,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.land,.net .card,.web svg[role],.map-world,.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {
@@ -186,7 +187,7 @@
     if (++ticks % 4 === 1) watch();
     if (mx >= 0 && Date.now() - moved < 10_000 && (path === "/" || path === "/map/")) { const c = Math.floor((my + scrollY) / 40) * 50 + Math.min(49, Math.floor((mx / innerWidth) * 50)); heat.set(c, (heat.get(c) ?? 0) + 1); }
     // a word held on the index, or a name gathered on the map
-    const h = d.querySelector<HTMLElement>(".fig .k.held, .web svg .n[aria-pressed='true']")?.dataset.id ?? "";
+    const h = d.querySelector<HTMLElement>(".fig .k.held, .web svg .n[aria-pressed='true'], .web-world .web-list [aria-pressed='true']")?.dataset.id ?? "";
     // which way of drawing the map they were given, or asked for
     const web = d.querySelector<HTMLElement>(".web[data-by]")?.dataset, a = web ? `${web.look}/${web.by}` : "";
     if (a !== arm) { if (a) put("arm", "map", web!.look!, web!.by!); arm = a; }
@@ -232,7 +233,7 @@
     const from = down && last - down.t < 3000 ? down : null, el = from?.el ?? (e.target as Element); down = null;
     if (from?.pull) return;
     if (e.detail && getSelection()?.isCollapsed === false && !el.closest(PRESS)) return; // selecting text, not pressing
-    let k = name(el), live = !!el.closest(PRESS) || getComputedStyle(el).cursor === "pointer";
+    let k = name(el), live = !!el.closest(PRESS) || k === "world" || getComputedStyle(el).cursor === "pointer";
     if (k === "map") { live = !!from?.panel; k = live ? "map:clear" : "map:blank"; }
     const how = !e.detail ? "k" : (e as PointerEvent).pointerType === "touch" ? "t" : "m";
     row = put("clk", k, live ? 1 : 0, Math.round((e.clientX / innerWidth) * 1000), Math.round(e.clientY + scrollY), how);

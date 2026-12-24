@@ -9,6 +9,7 @@ import { kept } from "./engine";
 import { LOOKS, mountMap, type Look, type MapHandle, type Plans } from "./practice-engine";
 import { TryBar, useTried } from "./try-bar";
 import { WorkLink } from "./work-link";
+import { PHONE } from "./world-engine";
 import { WorldMap } from "./world-map";
 
 export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null; small: string | null }
@@ -22,14 +23,16 @@ const tourIds = Object.keys(tours);
 /** Each of the three has the same chance of being the first one seen, so that
  *  they can be compared (measure/README.md). It is kept for as long as the site is open
  *  in the tab, and nothing is stored: a view the visitor chose stays chosen. */
+const small = () => matchMedia(PHONE).matches;
 let opening: { look: View; by: "chance" | "choice" } | null = null;
 const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by });
 
 /**
  * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
- * pressing it says what it is. A phone has the ring and the world: its front
- * page is already the slime mould, and the network needs a wide window.
+ * pressing it says what it is. A phone has the world alone, with the tours above
+ * it and the places listed under it: its front page is already the slime mould,
+ * and the others need a wide window.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
@@ -48,13 +51,13 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     const begin = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
       const all = Object.keys(LOOKS) as Look[];
-      if (matchMedia("(max-width: 699px)").matches) setLook([q, opening?.look].includes("world") ? "world" : "ring");
+      const phone = small(); if (phone) setLook("world");
       else {
         if (q && q in VIEWS) openWith(q as View, "choice");
         const { look: l, by: b } = opening ?? openWith(all[Math.floor(Math.random() * all.length)], "chance");
         setLook(l); setBy(b);
       }
-      const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start) pick(start.id);
+      const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start && (!phone || places.some((p) => p.works.includes(start.id)))) pick(start.id);
     });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") pick(null); };
     window.addEventListener("keydown", esc);
@@ -82,7 +85,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     const b = box.current, map = b?.parentElement?.querySelector<HTMLElement>(".web-map"); if (!b || !map) return;
     b.style.left = b.style.top = b.style.right = b.style.bottom = "";
     // on a phone it is at the foot of the screen, or at the head when the name pressed is lower down
-    if (map.clientWidth < 700) { const n = map.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(); if (n && n.bottom > innerHeight * 0.52) { b.style.top = "12px"; b.style.bottom = "auto"; } return; }
+    if (small()) { const n = map.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(); if (n && n.bottom > innerHeight * 0.52) { b.style.top = "12px"; b.style.bottom = "auto"; } return; }
     if (look === "network" || look === "world") return;
     const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
@@ -116,6 +119,9 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const lights = shown ? places.filter((p) => p.works.includes(shown)).map((p) => p.id) : lit ? [lit] : [];
   const point = (id: string | null) => { if (world) setOver(id); else handle.current?.point(id); };
 
+  // on a phone the list is under the map, which is where what was pressed can be seen
+  const from = (id: string) => { pick(id === held ? null : id); if (small()) scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+
   const choose = (l: View) => { if (l === look) return; if (world || (l === "world" && !work)) pick(null); setOver(null); openWith(l, "choice"); setBy("choice"); setLook(l); history.replaceState(null, "", `?look=${l}`); };
 
   return (
@@ -124,14 +130,14 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         {world && (
           <div>
             <h2>On tour</h2>
-            {tourIds.map((id) => <button type="button" key={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => pick(id === held ? null : id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{works.find((w) => w.id === id)!.name}</button>)}
+            {tourIds.map((id) => <button type="button" key={id} data-id={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => from(id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{works.find((w) => w.id === id)!.name.split(", ").map((part, i) => <span key={part}>{i > 0 && ", "}{part}</span>)}</button>)}
           </div>
         )}
         {world ? areas.map((a) => (
           <div key={a}>
             <h2>{a}</h2>
             {places.filter((p) => p.area === a).map((p) => (
-              <button type="button" key={p.id} className={lights.includes(p.id) ? "on" : undefined} aria-pressed={p.id === held} onClick={() => pick(p.id === held ? null : p.id)} onPointerEnter={() => setOver(p.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(p.id)} onBlur={() => setOver(null)}>{p.name}</button>
+              <button type="button" key={p.id} data-id={p.id} className={lights.includes(p.id) ? "on" : undefined} aria-pressed={p.id === held} onClick={() => from(p.id)} onPointerEnter={() => setOver(p.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(p.id)} onBlur={() => setOver(null)}>{p.name}</button>
             ))}
           </div>
         )) : years.map((y) => (

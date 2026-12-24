@@ -18,6 +18,8 @@ import { land, places, tours, water } from "@/content/world";
 export interface WorldInput { way: number; pick(id: string | null): void; over(id: string | null): void }
 export interface WorldHandle { light(ids: string[], tour: string | null): void; centre(id: string | null): void; stop(): void }
 
+/** A phone, either way up. The same is in globals.css, for what is round the map. */
+export const PHONE = "(max-width: 699px), (max-width: 960px) and (max-height: 500px)";
 const RW = 1440, RH = 720, RAD = Math.PI / 180, FACE = "Arial, Helvetica, sans-serif", HOME = places[0].id;
 /** Land that is near nothing, and how near is near, in degrees. */
 const BARE = 255, NEAR = 15;
@@ -50,7 +52,7 @@ interface Pane { kind: "globe" | "round" | "sheet"; box: number[]; cell(x: numbe
 export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldHandle {
   const { way } = input, frame = canvas.parentElement!, c = canvas.getContext("2d")!, off = new AbortController(), { signal } = off, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, whose = share();
   const back = document.createElement("canvas"), b = back.getContext("2d")!, index = (id: string) => places.findIndex((p) => p.id === id);
-  let W = 0, H = 0, D = 1, panes: Pane[] = [], raf = 0, was = "", painted = "", lit = new Set<number>(), tour: number[] = [], drawn = 0, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
+  let W = 0, H = 0, D = 1, phone = false, panes: Pane[] = [], raf = 0, was = "", painted = "", lit = new Set<number>(), tour: number[] = [], drawn = 0, turned = -1e9, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
   /** where the globe and the round one are seen from */
   const view = { lon: places[0].at[0], lat: places[0].at[1], to: null as number[] | null, quick: 0.1 };
   const cell = (lon: number, lat: number) => clamp(((90 - lat) * 4) | 0, 0, RH - 1) * RW + ((((lon + 180) * 4) | 0) + RW) % RW;
@@ -130,7 +132,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   function pairs() {
     if (panes.length < 2 || !lit.size) return; const [g, s] = panes, few = lit.size < 3 || tour.length > 0;
     // on a tour, only the city it has got to
-    for (const n of tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : lit) { const [x, y, seen] = g.spot(places[n].at), [X, Y] = s.spot(places[n].at); if (!seen) continue; const m = Math.max(30, (Y - y) * 0.4); c.strokeStyle = ink; c.lineWidth = few ? 1.3 : 0.7; c.globalAlpha = few ? 1 : 0.5; c.beginPath(); c.moveTo(x, y); if (W < 700) c.lineTo(X, Y); else c.bezierCurveTo(x, y + m, X, Y - m, X, Y); c.stroke(); } c.globalAlpha = 1;
+    for (const n of tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : lit) { const [x, y, seen] = g.spot(places[n].at), [X, Y] = s.spot(places[n].at); if (!seen) continue; const m = Math.max(30, (Y - y) * 0.4); c.strokeStyle = ink; c.lineWidth = few ? 1.3 : 0.7; c.globalAlpha = few ? 1 : 0.5; c.beginPath(); c.moveTo(x, y); if (phone) c.lineTo(X, Y); else c.bezierCurveTo(x, y + m, X, Y - m, X, Y); c.stroke(); } c.globalAlpha = 1;
   }
 
   /* ---------- names ---------- */
@@ -159,7 +161,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   }
   /** Otherwise only what is lit is named, beside where it is; on a phone, one city of a tour at a time. */
   function names(p: Pane) {
-    boxes = []; if (!lit.size) return; const size = W < 700 ? 12 : 13; c.font = `${size}px ${FACE}`; c.textBaseline = "middle"; const put: number[][] = [], some = W < 700 && tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : [...lit], list = some.map((n) => ({ n, at: p.spot(places[n].at), w: c.measureText(places[n].name.toLowerCase()).width })).sort((a, e) => a.at[1] - e.at[1]);
+    boxes = []; if (!lit.size) return; const size = phone ? 12 : 13; c.font = `${size}px ${FACE}`; c.textBaseline = "middle"; const put: number[][] = [], some = phone && tour.length ? [tour[Math.round(drawn * (tour.length - 1))]] : [...lit], list = some.map((n) => ({ n, at: p.spot(places[n].at), w: c.measureText(places[n].name.toLowerCase()).width })).sort((a, e) => a.at[1] - e.at[1]);
     for (const { n, at: [x, y], w } of list) {
       let best: number[] | null = null, least = Infinity;
       for (const r of [11, 22, 38, 58, 82, 110]) for (let a = 0; a < 16; a++) { const t = (a / 16) * 6.283, X = x + Math.cos(t) * r + (Math.cos(t) > 0.3 ? 0 : Math.cos(t) < -0.3 ? -w : -w / 2), Y = y + Math.sin(t) * r, hit = put.filter((q) => X < q[0] + q[2] + 9 && X + w > q[0] - 9 && Math.abs(Y - q[1]) < size + 6).length, out = X < 6 || X + w > W - 6 || Y < 12 || Y > H - 12 ? 1 : 0, cost = hit * 40 + out * 60 + r * 0.12 + (Math.cos(t) > 0.9 ? 0 : 1); if (cost < least) { least = cost; best = [X, Y, w, r]; } }
@@ -175,13 +177,16 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     raf = 0; if (!W || !panes.length) return; let more = false;
     if (tour.length > 1 && drawn < 1) {
       drawn = calm ? 1 : Math.min(1, drawn + 0.03 / tour.length + 0.0024); more = true;
-      // the globe goes along
-      if (way !== 2 && !grab) { const x = drawn * (tour.length - 1), i = Math.min(tour.length - 2, x | 0); view.to = between(places[tour[i]].at, places[tour[i + 1]].at).at(x - i); view.quick = 0.12; }
+      // the globe goes along, unless it was turned by hand a moment ago
+      if (way !== 2 && !grab && performance.now() - turned > 5000) { const x = drawn * (tour.length - 1), i = Math.min(tour.length - 2, x | 0); view.to = between(places[tour[i]].at, places[tour[i + 1]].at).at(x - i); view.quick = 0.12; }
     }
     if (view.to) { const { g, at } = between([view.lon, view.lat], view.to), [lon, lat] = calm || g < 0.004 ? view.to : at(view.quick); view.lon = lon; view.lat = lat; if (calm || g < 0.004) view.to = null; more = true; }
     ground(); c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.drawImage(back, 0, 0, back.width * 2, back.height * 2);
     for (const p of panes) { edges(p); joins(p); } pairs();
-    const last = panes[panes.length - 1]; if (W >= 700) { if (sides(last)) more = true; } else names(last);
+    const last = panes[panes.length - 1]; if (!phone) { if (sides(last)) more = true; } else {
+      // on a phone the name goes on the globe, clear of the panel, unless the place has been turned out of sight
+      const n = tour.length ? tour[Math.round(drawn * (tour.length - 1))] : [...lit][0]; names(n !== undefined && panes[0].spot(places[n].at)[2] ? panes[0] : last);
+    }
     if (more) go();
   }
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -189,10 +194,10 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   /* ---------- pointing and turning ---------- */
   function nearest(x: number, y: number): number {
     const t = boxes.find((q) => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h); if (t) return t.n;
-    let n = -1, least = 20; for (const p of panes) places.forEach((q, i) => { const [a, e, seen] = p.spot(q.at), g = Math.hypot(a - x, e - y); if (seen && g < least) { least = g; n = i; } });
+    let n = -1, least = phone ? 26 : 20; for (const p of panes) places.forEach((q, i) => { const [a, e, seen] = p.spot(q.at), g = Math.hypot(a - x, e - y); if (seen && g < least) { least = g; n = i; } });
     if (n < 0) for (const p of panes) { if (x < p.box[0] || x > p.box[2] || y < p.box[1] || y > p.box[3]) continue; const q = p.cell(x, y); if (q >= 0 && whose[q] && whose[q] !== BARE) return whose[q] - 1; } return n;
   }
-  let pointed = -1, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, dragged = false;
+  let pointed = -1, dragged = false;
   const where = (e: MouseEvent) => { const q = canvas.getBoundingClientRect(); return [e.clientX - q.x, e.clientY - q.y]; };
   canvas.addEventListener("pointerdown", (e) => { const [x, y] = where(e), pane = panes.find((p) => p.kind !== "sheet" && x > p.box[0] && x < p.box[2] && y > p.box[1] && y < p.box[3]); dragged = false; if (pane && e.button === 0) grab = { x, y, lon: view.lon, lat: view.lat, pane, on: false }; }, { signal });
   const drop = () => { dragged = !!grab?.on; grab = null; canvas.style.cursor = ""; }; canvas.addEventListener("pointerup", drop, { signal }); canvas.addEventListener("pointercancel", drop, { signal });
@@ -200,7 +205,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     const [x, y] = where(e);
     if (grab) {
       const dx = x - grab.x, dy = y - grab.y; if (!grab.on && Math.hypot(dx, dy) > 4) { grab.on = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; } if (!grab.on) return;
-      const r = ((grab.pane.box[2] - grab.pane.box[0]) / 2) * (grab.pane.kind === "round" ? 0.32 : 1); view.to = null; view.lon = spin(grab.lon - dx / r / RAD); view.lat = clamp(grab.lat + dy / r / RAD, -80, 80); return go();
+      const r = ((grab.pane.box[2] - grab.pane.box[0]) / 2) * (grab.pane.kind === "round" ? 0.32 : 1); view.to = null; turned = performance.now(); view.lon = spin(grab.lon - dx / r / RAD); view.lat = clamp(grab.lat + dy / r / RAD, -80, 80); return go();
     }
     if (e.pointerType !== "mouse") return; const n = nearest(x, y); canvas.style.cursor = n < 0 ? (panes.some((p) => p.kind !== "sheet" && x > p.box[0] && x < p.box[2] && y > p.box[1] && y < p.box[3]) ? "grab" : "") : "pointer"; if (n !== pointed) { pointed = n; input.over(n < 0 ? null : places[n].id); }
   }, { signal });
@@ -208,11 +213,15 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   canvas.addEventListener("click", (e) => { if (dragged) { dragged = false; return; } const [x, y] = where(e), n = nearest(x, y); input.pick(n < 0 ? null : places[n].id); }, { signal });
 
   function size() {
-    const w = frame.clientWidth, phone = w < 700; let h = frame.clientHeight; const now = `${w}x${phone ? "" : h}`; if (w < 50 || now === was) return; was = now; const flat = TALL / 360;
-    if (phone) { h = way !== 1 ? w : Math.round(w * 0.94 + w * flat + 14); frame.style.height = `${h}px`; } else frame.style.height = "";
+    const w = frame.clientWidth; phone = matchMedia(PHONE).matches; let h = frame.clientHeight; const now = `${w}x${phone ? "" : h}`; if (w < 50 || now === was) return; was = now; const flat = TALL / 360;
+    // no wider than leaves both of them on the screen, where there is height for that
+    const s = Math.min(w, Math.max(320, (innerHeight - 96) / (0.94 + flat))), side = phone && way === 1 && w > innerHeight * 1.2;
+    if (phone) { h = side ? Math.max(230, innerHeight - 92) : way !== 1 ? w : Math.round(s * 0.94 + s * flat + 14); frame.style.height = `${h}px`; } else frame.style.height = "";
     W = w; H = h; D = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); canvas.style.width = W + "px"; canvas.style.height = H + "px";
     if (way === 1) {
-      if (phone) panes = [globe(W / 2, W * 0.45 + 6, W * 0.45), sheet(8, W * 0.94 + 6, W - 16)];
+      // on its side, one beside the other
+      if (side) { const r = h / 2 - 8, k = Math.min(w - r * 2 - 56, (h - 20) / flat), x = (w - r * 2 - 28 - k) / 2; panes = [globe(x + r, h / 2, r), sheet(x + r * 2 + 28, (h - k * flat) / 2, k)]; }
+      else if (phone) panes = [globe(W / 2, s * 0.45 + 6, s * 0.45), sheet((W - s) / 2 + 14, s * 0.94 + 6, s - 28)];
       else { const s = Math.min(W - 390, (H * 0.4) / flat), low = s * flat, r = Math.min((H - low - 78) / 2, s / 2); panes = [globe(W / 2, r + 38, r), sheet((W - s) / 2, H - low - 14, s)]; }
     } else if (way === 3) panes = [globe(W / 2, H / 2 + 8, Math.min(H / 2 - 36, phone ? W / 2 - 14 : W / 2 - 200))]; else panes = [round(W / 2, H / 2, Math.min(H / 2 - 10, phone ? W / 2 - 8 : W / 2 - 190))];
     painted = ""; go();
