@@ -1,11 +1,12 @@
-import { homeNodes, mapJoins, mapNodes } from "@/content/map";
+import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, strip, urlOf, yearOf } from "./data";
 import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
+import { getProjectBySlug } from "@/lib/projects";
 import { Figure } from "./figure";
-import { PhoneIndex } from "./phone-index";
+import { PhoneIndex, type PhoneWord } from "./phone-index";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
 import { WorkCell } from "./work-cell";
@@ -137,19 +138,39 @@ function Wall() {
 
 const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
 
+/** When a work was, from its project page: "November 2026, Lardner Park" is 2026.11, and 0 where there is no month. */
+const MONTHS = "January February March April May June July August September October November December".split(" ");
+const when = (id: string) => { const d = (byId[id].slug && getProjectBySlug(byId[id].slug!)?.date) || "", m = MONTHS.findIndex((n) => d.includes(n)) + 1; return m ? Number(d.match(/\d{4}/)![0]) * 100 + m : 0; };
 /** The same works for a phone, which has its own front page. */
-const onPhone = shelvesOf.flatMap((s) => s.wall).map((id) => byId[id]).map((w) => ({
-  id: w.id, name: w.name.split(", ")[0], full: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5,
-  pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
+const label = Object.fromEntries(mapNodes.map((n) => [n.id, n.short ?? n.label]));
+const onPhone = shelvesOf.flatMap((s) => s.wall.map((id, i) => ({ w: byId[id], first: i === 0 }))).map(({ w, first }) => ({
+  id: w.id, name: w.name.split(", ")[0], what: w.name.split(", ").slice(1).join(", ") || w.role, month: when(w.id) ? `${MONTHS[(when(w.id) % 100) - 1]} ${yearOf(w)}` : String(yearOf(w)), short: label[w.id], role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5, first,
+  pic: w.still ? strip(w.id, 720) : null, tiny: w.still ? strip(w.id, "strip") : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
 }));
-const brief = mapNodes.map((n) => ({ ...n, label: n.short ?? n.label }));
-const kinds = words.filter((w) => w.kind !== "place").map((w) => ({ id: w.id, name: w.name, works: w.works }));
+
+const under = (...ids: string[]) => { const has = new Set(words.filter((w) => ids.includes(w.id)).flatMap((w) => w.works)); return onPhone.filter((w) => has.has(w.id)).map((w) => w.id); };
+/** The last dozen shows with a date to them, newest first. */
+const gigs = under("tour-visuals", "festival-stage-visuals", "live-audiovisual-performance").filter(when).sort((a, b) => when(b) - when(a)).slice(0, 12);
+
+/** What a phone calls things: plain words anyone would know. */
+const phoneWords: PhoneWord[] = [
+  { id: "recent-gigs", name: "recent gigs", works: gigs, front: true },
+  // made for someone else's stage, screen or record, or for its own sake
+  { id: "recent-visuals", name: "recent visuals", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" "), front: true },
+  { id: "tours", name: "tours", works: under("tour-visuals"), front: true },
+  { id: "festivals", name: "festivals", works: under("festival-stage-visuals"), front: true },
+  { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx"), front: true },
+  { id: "installations", name: "installations", works: under("installations", "interactive-art"), front: true },
+  { id: "live-sets", name: "live sets", works: under("live-audiovisual-performance"), front: false },
+  { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists"), front: true },
+  { id: "teaching", name: "teaching", works: under("workshops-and-talks"), front: false },
+];
 
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
-      <PhoneIndex works={onPhone} kinds={kinds} nodes={homeNodes} all={brief} />
+      <PhoneIndex works={onPhone} words={phoneWords} />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
         <Wall />
       </PracticeRing>

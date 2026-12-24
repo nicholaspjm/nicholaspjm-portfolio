@@ -23,7 +23,7 @@ export type Look = keyof typeof LOOKS;
 export interface MapLink { still: string | null; note: string; text: string }
 /** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
 export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string> }
-export type Plans = Record<"wide" | "tall" | "net" | "home" | "kinds", Plan>;
+export type Plans = Record<"wide" | "tall" | "net", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void;
   /** The ring: what stays lit while nothing is pointed at. */
   rest(ids: string[]): void }
@@ -31,8 +31,8 @@ export interface MapInput {
   nodes: MapNode[]; joins: [string, string][]; look: Look; plans?: Plans | null; links?: Record<string, MapLink>;
   /** Part of another page: nothing below it to keep clear, and not in the tab order. */
   inside?: boolean;
-  /** The front page of a phone: one arrangement, the sizes of its works and words, and the name it grows out of. */
-  alone?: { plan: Plan; sizes: [number, number]; from: string };
+  /** The front page of a phone: what is on it is the page's own, so all that is needed is the size of each thing, the one it grows out of, and those it keeps a ragged edge round. */
+  alone?: { plan: Plan; sizes: Record<string, [number, number]>; from: string; round: string[] };
   /** The ring: 1 a circle of short names, 2 the wide one with the names in full. Slime mould: what is behind the names, 1 blocks, 2 the mould keeps off them, 3 all solid. */
   shape?: number;
   pick(id: string | null): void; over?(id: string | null): void;
@@ -70,20 +70,21 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
 
   /* ---------- slime mould ---------- */
   function mould(plan: Plan, phone: boolean) {
-    const rnd = seeded(7), s = 2, end = phone ? H : H - 6, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, [small, large] = input.alone?.sizes ?? (phone ? [11.5, 14] : [12, 16]);
+    const rnd = seeded(7), s = 2, end = phone ? H : H - 6, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, own = input.alone?.sizes, kx = own ? 1 : (W - (phone ? 0 : 10)) / plan.W, ky = own ? 1 : (end - 6) / plan.H, [small, large] = phone ? [11.5, 14] : [12, 16];
     gather(input.nodes.filter((n) => plan.at[n.id]), Object.keys(plan.routes).map((k) => k.split(">") as [string, string]));
     const back = input.shape ?? 1, points = (d: string) => d.slice(1).split("L").map((p) => p.split(",").map(Number));
-    for (const n of nodes) {
+    if (own) for (const n of nodes) { [n.x, n.y] = plan.at[n.id]; [n.rx, n.ry] = own[n.id].map((v) => v / 2); }
+    else for (const n of nodes) {
       const size = n.type === "w" ? small : large, hw = wide(n.label, size) / 2; n.rx = hw + (back === 2 ? 7 : 6); n.ry = Math.round(size * 0.72) + (back === 2 ? 2 : 1);
       n.x = clamp(plan.at[n.id][0] * kx, hw + 8, W - hw - 8); n.y = Math.max(14, plan.at[n.id][1] * ky);
     }
     // a small window brings names together that the plan kept apart
-    for (let go = 0, hits = 1; hits && go < 200; go++) {
+    for (let go = 0, hits = own ? 0 : 1; hits && go < 200; go++) {
       hits = 0;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], ox = a.rx + b.rx + (back === 2 ? 10 : 4) - Math.abs(a.x - b.x), oy = a.ry + b.ry + (back === 2 ? 9 : 3) - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; hits++; if (ox < oy) { const p = ((a.x < b.x ? -1 : 1) * ox) / 2; a.x += p; b.x -= p; } else { const p = ((a.y < b.y ? -1 : 1) * oy) / 2; a.y += p; b.y -= p; } }
       for (const n of nodes) { n.x = clamp(n.x, n.rx + 4, W - n.rx - 4); n.y = clamp(n.y, n.ry + 3, end - n.ry - 6); }
     }
-    for (const n of nodes) {
+    if (!own) for (const n of nodes) {
       const size = n.type === "w" ? small : large;
       make("rect", { class: "hit", x: f(n.x - n.rx), y: f(n.y - n.ry), width: f(n.rx * 2), height: f(n.ry * 2) }, n.el); make("text", { x: f(n.x), y: f(n.y), "font-size": size }, n.el).textContent = n.label;
     }
@@ -92,14 +93,14 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     let T = new Float32Array(S), U = new Float32Array(S); const food = new Float32Array(S), uses = new Float32Array(S), dist = new Float32Array(S), veins: number[] = [];
     // the mould keeps off the names: how far each part is from the nearest, a little ragged where it grows round them
     const clear = new Float32Array(S).fill(99), ring = back === 2 ? 9 : 0;
-    for (const n of nodes) for (let y = Math.max(0, (n.y - n.ry - 26) / s | 0); y < Math.min(gh, (n.y + n.ry + 26) / s); y++) for (let x = Math.max(0, (n.x - n.rx - 26) / s | 0); x < Math.min(gw, (n.x + n.rx + 26) / s); x++) { const u = x * s + 1, v = y * s + 1, dx = Math.max(0, Math.abs(u - n.x) - n.rx + ring), dy = Math.max(0, Math.abs(v - n.y) - n.ry + ring), g = Math.hypot(dx, dy) - ring + (ring ? 1.9 * Math.sin(u * 0.11 + n.x) + 1.5 * Math.sin(v * 0.23 + u * 0.05 + n.y) : 0), i = y * gw + x; if (g < clear[i]) clear[i] = g; }
+    for (const n of nodes) { const ring = back === 2 || input.alone?.round.includes(n.id) ? 9 : 0; for (let y = Math.max(0, (n.y - n.ry - 26) / s | 0); y < Math.min(gh, (n.y + n.ry + 26) / s); y++) for (let x = Math.max(0, (n.x - n.rx - 26) / s | 0); x < Math.min(gw, (n.x + n.rx + 26) / s); x++) { const u = x * s + 1, v = y * s + 1, dx = Math.max(0, Math.abs(u - n.x) - n.rx + ring), dy = Math.max(0, Math.abs(v - n.y) - n.ry + ring), g = Math.hypot(dx, dy) - ring + (ring ? 1.9 * Math.sin(u * 0.11 + n.x) + 1.5 * Math.sin(v * 0.23 + u * 0.05 + n.y) : 0), i = y * gw + x; if (g < clear[i]) clear[i] = g; } }
     for (const d of Object.values(plan.routes)) { const p = points(d), mine = new Set<number>(); for (let i = 1; i < p.length; i++) for (let t = 0; t < 1; t += 0.06) mine.add((((p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t) * ky) / s | 0) * gw + (((p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t) * kx) / s | 0)); for (const q of mine) if (q < S) uses[q]++; }
     for (let i = gw; i < S - gw; i++) if (uses[i]) { food[i] = Math.min(1.25, 0.4 + uses[i] * 0.05); veins.push(i); }
     // grown round: a vein along the edge of every name, joined to the ones that lead to it
     if (ring) for (let i = gw; i < S - gw; i++) { if (clear[i] > 3 && clear[i] < 5.4) { food[i] = Math.max(food[i], 0.75); veins.push(i); } else if (clear[i] <= 3) food[i] = 0; }
     // once it has settled, a walker this far from any vein is lost
     const land = new Uint8Array(S); for (const q of veins) for (let y = -4; y < 5; y++) for (let x = -4; x < 5; x++) { const i = q + y * gw + x; if (i >= 0 && i < S) land[i] = 1; }
-    const M = phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = input.alone ? 90 : 210, STAY = input.alone ? 620 : 150, pace = Math.max(W, end) / 170;
+    const M = own ? 5200 : phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = input.alone ? 90 : 210, STAY = input.alone ? 620 : 150, pace = Math.max(W, end) / 170;
     let first = true, reach = 0, age = 0, far = 0, order: string[] = [];
     // the walkers gather in one place and run outwards; what grew before is eaten ahead of them
     function burst(id: string) {

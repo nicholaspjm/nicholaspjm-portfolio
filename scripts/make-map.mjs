@@ -11,7 +11,7 @@ import { writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // the content files name each other without an ending
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
-const { mapNodes, mapJoins, mouldNodes, mouldJoins, homeNodes, homeJoins, HUB } = await import("../src/content/map.ts");
+const { mapNodes, mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
 const E = mouldJoins;
 /** Set by hand, in a space of 1300 by 840. Anything new starts beside what it is joined to. */
 const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-visuals": [150, 165], "festival-stage-visuals": [345, 150] };
@@ -176,14 +176,6 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
-// the front page of a phone, one screen of it: with the best known works, and the kinds of work alone
-plans.home = grow(Array.from({ length: 60 }, (_, i) => arrange(390, 540, 77 + i * 131, homeNodes, homeJoins, [7.4, 6.8, 20])).sort((a, b) => a.score - b.score)[0]);
-// these are set by hand, and joined to each other where they have works in common
-const KINDS = { "tour-visuals": [72, 32], "music-videos-and-vfx": [262, 24], "festival-stage-visuals": [128, 92], "commercial-and-brand-work": [322, 84], "stage-lighting-design": [72, 156], "album-artwork": [276, 146], "live-audiovisual-performance": [106, 222], "generative-art": [314, 212], touchdesigner: [206, 282], installations: [72, 326], "interactive-art": [312, 346], "web-development": [128, 392], "app-development": [292, 416], "software-for-artists": [104, 460], "workshops-and-talks": [262, 508] };
-const words = homeNodes.filter(n => n.type !== "w"), under = id => mapJoins.filter(j => j[1] === id).map(j => j[0]), pairs = homeJoins.filter(j => j.every(id => words.some(n => n.id === id)));
-words.forEach((a, i) => words.slice(i + 1).forEach(b => { if (a.id !== HUB && b.id !== HUB && under(a.id).some(w => under(b.id).includes(w))) pairs.push([a.id, b.id]); }));
-{ let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, N = words.map(n => ({ o: n.id, w: n.label.length * 8.8 + 10, h: 26, x: KINDS[n.id][0], y: KINDS[n.id][1] }));
-  plans.kinds = grow({ N, E: pairs, at: Object.fromEntries(N.map(n => [n.o, n])), W: 390, H: 540, rnd }); }
 const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
 console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };

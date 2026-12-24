@@ -47,13 +47,7 @@ export const mouldNodes = mapNodes.filter((n) => n.type !== "k" || n.id === HUB)
 const kindIds = mapNodes.filter((n) => n.type === "d").map((n) => n.id);
 export const mouldJoins: [string, string][] = [...mapJoins.filter(([a, b]) => kindIds.includes(b) && works.some((w) => w.id === a)), ...kindIds.map((k) => [k, HUB] as [string, string])];
 
-/** The front page of a phone: every kind of work, and the names most people will know, on one screen. */
-const front = "a7x xx murph ravyn nin odetari nike cheahdx meredith a326 ryozenji chadstone hybrid organica cuecue patchplot dream touchco".split(" ");
-export const homeNodes = mouldNodes.filter((n) => n.type !== "w" || front.includes(n.id)).map((n) => ({ ...n, label: n.short ?? n.label }));
-export const homeJoins = mouldJoins.filter((j) => j.every((id) => homeNodes.some((n) => n.id === id)));
-
 const known = new Set(mapNodes.map((n) => n.id));
 for (const n of mapNodes) if (!n.label) throw new Error(`map.ts: "${n.id}" needs a label`);
 for (const n of mouldNodes) if (!mouldJoins.some((j) => j.includes(n.id))) throw new Error(`map.ts: "${n.id}" is under no kind of work`);
-for (const n of homeNodes) if (!homeJoins.some((j) => j.includes(n.id))) throw new Error(`map.ts: "${n.id}" is joined to nothing on a phone`);
 for (const j of mapJoins) for (const id of j) if (!known.has(id)) throw new Error(`map.ts: no "${id}"`);
