@@ -125,7 +125,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
   const wires: { a: string; b: string; kind: 0 | 1 | 2; p: SVGPathElement }[] = [];
   ids.forEach((w) => {
     of[w].forEach((o) => { if (places.includes(o)) wires.push({ a: o, b: w, kind: 2, p: line(svg) }); else wires.push({ a: o, b: w, kind: 0, p: line(svg) }); });
-    if (work[w].still) wires.push({ a: w, b: w, kind: 1, p: line(svg) });
+    wires.push({ a: w, b: w, kind: 1, p: line(svg) });
   });
   let geo = { ph: false, W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
   const at: Record<string, [number, number]> = {};

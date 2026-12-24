@@ -29,8 +29,8 @@ export function figureData(): FigureData {
     kinds: pick("kind"),
     techniques: pick("technique"),
     places: pick("place"),
-    stack: shelvesOf.flatMap((s) => s.works).filter(pictured),
-    breaks: shelvesOf.slice(1).map((s) => s.works.find(pictured)!),
+    stack: shelvesOf.flatMap((s) => s.works),
+    breaks: shelvesOf.slice(1).map((s) => s.works[0]),
   };
 }
 

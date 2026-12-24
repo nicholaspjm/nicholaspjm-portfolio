@@ -18,6 +18,7 @@
     "convert-videos": "node scripts/convert-videos.mjs",
     "new-project": "node scripts/new-project.mjs",
     "studio": "node scripts/studio-server.mjs",
+    "deploy-test": "npm run build && node scripts/deploy-test.mjs",
     "deploy-cloudflare": "npm run build && npx wrangler@latest deploy"
   },
   "dependencies": {

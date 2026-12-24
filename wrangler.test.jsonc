@@ -1,0 +1,9 @@
+{
+  // An unlisted copy of the site for looking at on other devices, on its own
+  // workers.dev address. It never touches the live site.  npm run deploy-test
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nicholaspjm-test",
+  "compatibility_date": "2026-07-20",
+  "workers_dev": true,
+  "assets": { "directory": "./out-test", "not_found_handling": "404-page" }
+}

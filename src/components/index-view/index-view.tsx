@@ -68,9 +68,14 @@ function Plate() {
           <p>{site.about}</p>
         </div>
         <div className="stack" data-stack>
-          {works.filter((w) => w.still).map((w) => (
+          {works.map((w) => w.still ? (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden style={{ backgroundImage: `url("${strip(w.id, "strip")}")` }}>
               <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`} sizes="(max-width: 899px) 100vw, 40vw" alt="" />
+            </WorkLink>
+          ) : (
+            // no picture yet: a plain plate with the name on it
+            <WorkLink key={w.id} data-id={w.id} className="b plate" href={urlOf(w)} tabIndex={-1} aria-hidden>
+              <span>{w.name}</span>
             </WorkLink>
           ))}
         </div>

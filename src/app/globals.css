@@ -129,6 +129,9 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .iv .held { background: var(--ink) !important; color: var(--bg) !important; box-shadow: -4px 0 var(--ink), 4px 0 var(--ink); }
 .stack { position: absolute; top: 0; cursor: pointer; overflow: hidden; }
 .b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; background: var(--fill) 0 0 / 100% 100%; }
+.plate { background: var(--link); color: var(--bg); text-decoration: none; }
+.plate:hover { color: var(--bg); }
+.plate span { position: absolute; left: 20px; top: 20px; font-size: 27px; line-height: 32px; white-space: nowrap; }
 .b img, .f img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
 .iv video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .cap { margin: 9px 0 0 var(--x); min-height: 64px; max-width: 78ch; font-size: 15px; }
