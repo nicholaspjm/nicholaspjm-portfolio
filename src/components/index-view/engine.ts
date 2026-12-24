@@ -1,5 +1,5 @@
 /**
- * The front page figure and its phone view. (The map is practice-map.tsx.)
+ * The front page figure. (The map is practice-map.tsx; a phone has phone-index.tsx.)
  *
  * React renders every word, work and picture (so they are in the HTML for
  * search engines and for anyone without scripts); this attaches to that markup
@@ -113,15 +113,15 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     on(el, "pointerleave", () => { aimed = null; });
     on<PointerEvent>(el, "click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const w = small.matches && isWork(over) && items.includes(over) ? over : under(e);
+      const w = under(e);
       e.preventDefault();
-      if (e.pointerType === "touch" && !small.matches && over !== w) { awake = true; over = w; aim(); } else node[w]?.click(); // the word's own link, so moving between pages stays instant
+      if (e.pointerType === "touch" && over !== w) { awake = true; over = w; aim(); } else node[w]?.click(); // the word's own link, so moving between pages stays instant
     });
     return st;
   }
 
   /* ---------- the figure ---------- */
-  const fig = q("[data-fig]"), svg = q("[data-fig] > svg"), cap = q("[data-cap]"), top = q("[data-top]"), node = byId("[data-fig] .col [data-id]");
+  const fig = q("[data-fig]"), svg = q("[data-fig] > svg"), cap = q("[data-cap]"), node = byId("[data-fig] .col [data-id]");
   const main = makeStack(q("[data-stack]"));
   const columns = [".col-kinds", ".col-works", ".col-places"].map((c) => all(`[data-fig] ${c} .g`).map((g) => ({ head: g.querySelector<HTMLElement>(".h"), list: [...g.querySelectorAll<HTMLElement>(".k, .p")] })));
   const wires: { a: string; b: string; kind: 0 | 1 | 2; p: SVGPathElement }[] = [];
@@ -129,12 +129,10 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     of[w].forEach((o) => { if (places.includes(o)) wires.push({ a: o, b: w, kind: 2, p: line(svg) }); else wires.push({ a: o, b: w, kind: 0, p: line(svg) }); });
     wires.push({ a: w, b: w, kind: 1, p: line(svg) });
   });
-  let geo = { ph: false, W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
+  let geo = { W: 0, xL: 0, xP: 0, xE: 0, xA: 0, xB: 0, xN: 0 };
   const at: Record<string, [number, number]> = {};
 
   function build() {
-    const ph = small.matches;
-    if (ph && main.el.parentNode !== top) top.prepend(main.el, cap); else if (!ph && main.el.parentNode !== fig) { fig.append(main.el); fig.after(cap); }
     const W = root.clientWidth; if (W < 50) return;
     fig.classList.add("ready");
     const css = getComputedStyle(document.documentElement), z = parseFloat(css.getPropertyValue("--z")) || 1;
@@ -145,16 +143,16 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     // spaced wider, and are as long as they are. The figure and its caption
     // are always inside the first screen, with room left under them.
     const rows = columns[1].reduce((n, g) => n + g.list.length, 0) + (columns[1].length - 1) * GAP - 0.4;
-    const spare = innerHeight - 46 - 84 * z, H = ph ? 750 : Math.max(rows * 13.6 * z, Math.min(spare - 46, rows * 15.3 * z)), r = H / rows;
-    fig.style.marginTop = ph ? "" : Math.round(Math.max(18, Math.min(60, (spare - H) * 0.3))) + "px";
+    const spare = innerHeight - 46 - 84 * z, H = Math.max(rows * 13.6 * z, Math.min(spare - 46, rows * 15.3 * z)), r = H / rows;
+    fig.style.marginTop = Math.round(Math.max(18, Math.min(60, (spare - H) * 0.3))) + "px";
     // What the text does not need is shared between the picture and the air
     // beside it, so a wide window does not stretch the picture into a band.
     const gap = wide ? 64 : 44, text = heads + named + side, menu = 252 * z, first = Math.max(menu - heads, 44);
-    const free = W - text - first - gap * (side ? 2 : 1), pic = ph ? W : Math.min(free, H * 1.36), air = gap + (free - pic) / (side ? 2 : 1);
-    const xL = ph ? Math.round(W * 0.37) : heads, xP = ph ? xL + W * 0.08 : heads + first, xA = ph ? 0 : xP + named + air, xN = side ? W - side : W;
+    const free = W - text - first - gap * (side ? 2 : 1), pic = Math.min(free, H * 1.36), air = gap + (free - pic) / (side ? 2 : 1);
+    const xL = heads, xP = heads + first, xA = xP + named + air, xN = side ? W - side : W;
     const xE = xP + named, xB = xA + pic;
-    geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = ph ? "" : xA + "px"; cap.style.maxWidth = side && !ph ? pic + air - 24 + "px" : "";
-    if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(pic, H); }
+    geo = { W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px"; cap.style.marginLeft = xA + "px"; cap.style.maxWidth = side ? pic + air - 24 + "px" : "";
+    main.el.style.left = xA + "px"; main.size(pic, H);
     const column = (gs: (typeof columns)[number], x: number, step: number, gap: number, right = false) => {
       let y = r * 0.3;
       const put = (e: HTMLElement, by: number) => { e.style.top = n1(y) + "px"; e.style.right = right ? W - x + "px" : ""; e.style.left = right ? "" : x + "px"; if (e.dataset.id) at[e.dataset.id] = [right ? x : x + e.offsetWidth, y]; y += r * by; };
@@ -162,20 +160,20 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     };
     column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
-    if (!ph) { column(columns[2], xN, Math.max(2.3, 33 / r), 1.4); places.forEach((o) => (at[o][0] = xN)); }
+    column(columns[2], xN, Math.max(2.3, 33 / r), 1.4); places.forEach((o) => (at[o][0] = xN));
     // the other ways to see it all stand in the corner, level with the foot of the pictures
-    const views = q("[data-views]"); views.style.width = xL + "px"; views.style.visibility = ph ? "hidden" : "";
+    const views = q("[data-views]"); views.style.width = xL + "px";
     settle(); aim(true);
   }
   // where the words and the works are side by side the lines between them are drawn once
   const settle = () => {
-    const { ph, xL, xP } = geo; if (ph) return;
+    const { xL, xP } = geo;
     wires.forEach(({ a, b, kind, p }) => {
       if (kind) p.removeAttribute("d"); else p.setAttribute("d", curve(xL + 8, at[a][1], xP - 8, at[b][1]));
     });
   };
   main.after = () => {
-    const { ph, W, xA, xB, xN, xE } = geo, mid = main.mid; if (!W || ph) return;
+    const { W, xA, xB, xN, xE } = geo, mid = main.mid; if (!W) return;
     wires.forEach(({ a, b, kind, p }) => {
       if (kind === 1) p.setAttribute("d", `M${n1(at[a][0] + 8)},${n1(at[a][1])}H${n1(xE)}` + onward(xE, at[a][1], xA - 5, mid[a]));
       else if (kind === 2 && xN < W && at[a]) { if (main.box[b]?.style.visibility === "") p.setAttribute("d", curve(xB + 5, mid[b], xN - 8, at[a][1])); else p.removeAttribute("d"); }
@@ -187,7 +185,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     const id = over || held, one = isWork(id), set = !id ? [] : one ? [id] : has[id], near = new Set(!id ? [] : one ? [id, ...of[id]] : [id, ...set]);
     const mark = (k: string, e: HTMLElement) => { e.classList.toggle("on", near.has(k)); e.classList.toggle("held", k === held); if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", String(k === held)); };
     for (const k in node) mark(k, node[k]);
-    main.aim(id, set, one && held && has[held].includes(id) ? has[held].filter((w) => w !== id) : [], now, small.matches ? 0.82 : 0.64); fig.classList.toggle("busy", awake); caption(set.length === 1 ? set[0] : id);
+    main.aim(id, set, one && held && has[held].includes(id) ? has[held].filter((w) => w !== id) : [], now); fig.classList.toggle("busy", awake); caption(set.length === 1 ? set[0] : id);
     wires.forEach(({ a, b, kind, p }) => p.classList.toggle("on", kind === 1 ? set.includes(a) : a === id || b === id)); cut();
     stopFilm(); const frame = one ? main.box[id] : null;
     if (awake && one && (work[id].clip || work[id].yt) && frame) filmT = setTimeout(() => startFilm(id, frame), 450);
@@ -235,32 +233,20 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     on<PointerEvent>(cells[w], "pointerenter", (e) => { if (e.pointerType !== "mouse") return; stopFilm(); filmT = setTimeout(() => startFilm(w, shot), 250); }); on(cells[w], "pointerleave", stopFilm);
   }
 
-  /* ---------- the phone's list: scrolling it is the phone's way of pointing ---------- */
-  const listEl = root.querySelector<HTMLElement>("[data-list]"), rows = all("[data-list] .row"), jumps = all("[data-jump]");
-  jumps.forEach((j) => on(j, "click", () => { const h = q(`[data-shelf="${j.dataset.jump}"]`); scrollTo({ top: h.getBoundingClientRect().top + scrollY - top.offsetHeight + 2, behavior: calm ? "auto" : "smooth" }); }));
-  let sraf = 0;
-  function read() {
-    sraf = 0; if (!small.matches || !rows.length) return;
-    const y = top.getBoundingClientRect().bottom + 48, hit = rows.find((a) => a.getBoundingClientRect().bottom > y) ?? rows[rows.length - 1], id = hit.dataset.id!;
-    if (id !== over || !hit.classList.contains("on")) { rows.forEach((a) => a.classList.toggle("on", a === hit)); jumps.forEach((j) => j.classList.toggle("on", j.dataset.jump === hit.dataset.group)); over = id; if (scrollY > 4) awake = true; aim(); }
-  }
-  on(window, "scroll", () => { if (!sraf) sraf = requestAnimationFrame(read); }, { passive: true });
-
   function view() {
-    stopFilm(); clearTimeout(soon); awake = !!held;
-    if (small.matches) { held = null; awake = !!held; over = held ?? "xx"; build(); if (listEl) listEl.style.paddingBottom = Math.max(40, innerHeight - top.offsetHeight - 60) + "px"; read(); }
-    else { over = held ?? "xx"; build(); }
+    stopFilm(); clearTimeout(soon); if (small.matches) return;
+    awake = !!held; over = held ?? "xx"; build();
   }
   const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return h in has ? h : null; };
   held = fromHash() ?? kept.word; kept.word = held;
-  let rz: ReturnType<typeof setTimeout> | undefined, rw = innerWidth;
-  on(window, "resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (small.matches && innerWidth === rw) return; rw = innerWidth; view(); }, 140); });
+  let rz: ReturnType<typeof setTimeout> | undefined;
+  on(window, "resize", () => { clearTimeout(rz); rz = setTimeout(() => { view(); }, 140); });
   on(window, "hashchange", () => { held = kept.word = fromHash(); view(); });
   view();
 
   return () => {
-    off.abort(); stopFilm(); clearTimeout(soon); clearTimeout(rz); main.stop(); cancelAnimationFrame(sraf);
+    off.abort(); stopFilm(); clearTimeout(soon); clearTimeout(rz); main.stop();
     svg.querySelectorAll("path").forEach((p) => p.remove()); fig.classList.remove("ready");
-    fig.append(main.el); fig.after(cap); cap.replaceChildren();
+    cap.replaceChildren();
   };
 }

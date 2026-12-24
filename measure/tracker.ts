@@ -70,6 +70,7 @@
     if ((e = up("svg .pic"))) return `n:${e.dataset.id}@pic`;
     if ((e = up(".web-list button"))) return "row:" + slug(e.textContent); // the list has names only
     if ((e = up("[data-jump]"))) return "jump:" + slug(e.dataset.jump);
+    if ((e = up(".slice button"))) return `w:${e.dataset.id}@slice`;
     if ((e = up(".shown a"))) return `w:${e.dataset.id}@beside`;
     if ((e = up("[data-word]"))) return `k:${e.dataset.word}@wall`;
     if ((e = up("[data-id]"))) return `${e.tagName === "BUTTON" ? "k" : "w"}:${e.dataset.id}@${zone(e)}`;
@@ -109,7 +110,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.list .slice,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.desk,.me,.me-line,.topics .vid-cell";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {

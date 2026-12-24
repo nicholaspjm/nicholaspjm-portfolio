@@ -1,9 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
+import { asset } from "@/lib/asset";
 import { Figure } from "./figure";
+import { PhoneIndex } from "./phone-index";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
 import { WorkCell } from "./work-cell";
@@ -34,15 +35,6 @@ function Words({ list, cls }: { list: Group[]; cls: string }) {
 function Plate() {
   return (
     <div className="first-screen">
-      <div className="top" data-top>
-        <div className="jump">
-          {shelvesOf.map((s) => (
-            <button type="button" key={s.short} data-jump={s.short}>
-              {s.short}
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="fig" data-fig>
         <svg aria-hidden />
         <Words list={left} cls="col-kinds" />
@@ -65,7 +57,11 @@ function Plate() {
         <div className="stack" data-stack>
           {works.map((w) => w.still ? (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden style={{ backgroundImage: `url("${strip(w.id, "strip")}")` }}>
-              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w, ${strip(w.id, 2160)} 2160w`} sizes="(max-width: 899px) 100vw, 42vw" alt="" />
+              <picture>
+                {/* a phone has its own front page and does not need these */}
+                <source media="(max-width: 899px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+                <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w, ${strip(w.id, 2160)} 2160w`} sizes="(max-width: 899px) 100vw, 42vw" alt="" />
+              </picture>
             </WorkLink>
           ) : (
             // no picture yet: a plain plate with the name on it
@@ -138,34 +134,16 @@ function Wall() {
   );
 }
 
-/** The phone's version of the figure: a plain list under the pictures. */
-function List() {
-  return (
-    <div className="list" data-list>
-      {phoneShelves.map((s) => (
-        <div key={s.short}>
-          <h2 data-shelf={s.short}>{s.title}</h2>
-          {s.works.map((id) => (
-            <WorkLink key={id} data-id={id} data-group={s.short} className="row" href={urlOf(byId[id])}>
-              <b>{byId[id].name}</b>
-              <span>
-                {groups.filter((g) => g.kind === "kind").flatMap((g) => g.words).filter((w) => w.works.includes(id)).map((w) => w.name).join(", ")}
-              </span>
-            </WorkLink>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
+
+/** The same works for a phone, which has its own front page. */
+const onPhone = phoneShelves.map((s) => ({ short: s.short, title: s.title, works: s.works.map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, whole: w.whole, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null })) }));
 
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
-      <List />
+      <PhoneIndex shelves={onPhone} />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
         <Wall />
       </PracticeRing>

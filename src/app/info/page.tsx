@@ -20,7 +20,7 @@ const statement = [
   "I am a new media artist based in Naarm/Melbourne, working in and with real-time systems, live coding, and emerging digital and physical forms. My practice explores porous selves, refracted perceptions of identity and gender, and moments of pareidolia, increasingly weaving physical elements into traditionally digital work.",
 ];
 
-const pictures = [1, 2, 3, 4].map((n) => asset(`/images/about/${n}.jpg`));
+const pictures = [1, 2, 3].map((n) => asset(`/images/about/${n}.jpg`));
 
 export default function InfoPage() {
   return (

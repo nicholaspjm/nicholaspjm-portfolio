@@ -2,10 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useRef, useState, type ReactNode } from "react";
-import { TryBar, useTried } from "@/components/index-view/try-bar";
-import { ToolDiagram, ToolMould, ToolRing } from "./tool-views";
 
-export interface DeskTool { name: string; group: string; /** what it is for and where it runs */ uses: string[]; row: ReactNode; picture: string | null; shape: number }
+export interface DeskTool { name: string; group: string; row: ReactNode; picture: string | null; shape: number }
 /** Where each lies to begin with, and how wide it is, in hundredths of the desk. */
 const SPOTS = [[2, 3, 46], [50, 0, 48], [28, 20, 50], [0, 34, 44], [55, 30, 43], [16, 52, 48], [47, 55, 50], [3, 70, 40], [34, 74, 38], [62, 77, 36], [22, 8, 34], [66, 14, 32]];
 
@@ -18,7 +16,6 @@ export function ToolDesk({ tools }: { tools: DeskTool[] }) {
   // the ones without a picture start at the bottom of the pile
   const [pile, setPile] = useState(() => tools.map((_, i) => i).sort((a, b) => Number(!!tools[a].picture) - Number(!!tools[b].picture) || b - a));
   const [on, setOn] = useState<number | null>(null), [at, setAt] = useState<Record<number, [number, number]>>({}), held = useRef<{ i: number; x: number; y: number; from: [number, number] } | null>(null), desk = useRef<HTMLDivElement>(null);
-  const way = useTried("tools"), Drawn = [null, ToolDiagram, ToolMould, ToolRing][way - 1];
   const lift = (i: number) => { setOn(i); setPile((p) => (p[p.length - 1] === i ? p : [...p.filter((n) => n !== i), i])); };
   const spot = (i: number): [number, number] => at[i] ?? [SPOTS[i % SPOTS.length][0], SPOTS[i % SPOTS.length][1]];
   return (
@@ -33,8 +30,8 @@ export function ToolDesk({ tools }: { tools: DeskTool[] }) {
           </section>
         ))}
       </div>
-      <div className={Drawn ? "desk drawn" : "desk"} ref={desk} aria-hidden>
-        {Drawn ? <Drawn tools={tools} on={on} point={setOn} /> : tools.map((t, i) => (
+      <div className="desk" ref={desk} aria-hidden>
+        {tools.map((t, i) => (
           <div key={t.name} className={`sheet-of${i === on ? " on" : ""}`} style={{ left: `${spot(i)[0]}%`, top: `${spot(i)[1]}%`, width: `${SPOTS[i % SPOTS.length][2]}%`, aspectRatio: t.shape, zIndex: pile.indexOf(i) + 1 }}
             onPointerLeave={() => { if (!held.current) setOn(null); }}
             onPointerEnter={(e) => { if (e.pointerType === "mouse" && !held.current) setOn(i); }}
@@ -45,7 +42,6 @@ export function ToolDesk({ tools }: { tools: DeskTool[] }) {
           </div>
         ))}
       </div>
-      <TryBar what="tools" />
     </div>
   );
 }
