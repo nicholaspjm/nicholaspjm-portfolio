@@ -231,7 +231,9 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   }
 
   /* ---------- ring ---------- */
+  let tallRing = false;
   function ring() {
+    if (tallRing) return phoneRing();
     if (input.shape === 2) return wideRing();
     gather(input.nodes, joins); const size = 12.5, end = H - foot, cx = W / 2, cy = end / 2;
     const name = (n: N) => n.short ?? n.label, strong = (n: N) => n.type !== "w" && [...n.near].filter((m) => m.type === "w").length >= 5;
@@ -266,6 +268,29 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     for (const { s, t, el } of edges) { const far = Math.hypot(s.x - t.x, s.y - t.y), c = (n: N) => { const [nx, ny] = dir.get(n)!; return far < 150 ? `${f(n.x - nx * far * 0.5)},${f(n.y - ny * far * 0.5)}` : `${f(n.x + (cx - n.x) * 0.66)},${f(n.y + (cy - n.y) * 0.66)}`; }; el.setAttribute("d", `M${f(s.x)},${f(s.y)}C${c(s)} ${c(t)} ${f(t.x)},${f(t.y)}`); }
     // points along every line, to find the one under the pointer
     runs = edges.map((e) => { const p = e.el as SVGPathElement, l = p.getTotalLength(), n = Math.ceil(l / 7), o: number[] = []; for (let i = 0; i <= n; i++) { const q = p.getPointAtLength((l * i) / n); o.push(q.x, q.y); } return [e, o]; });
+    turnRing();
+  }
+  /** The same on a phone: a tall oval, as large as the names round it leave room for, with the kinds of work down the left and the works round the rest. */
+  function phoneRing() {
+    gather(input.nodes, joins); const cx = W / 2, cy = H / 2, size = clamp(W / 32.5, 10.5, 14), name = (n: N) => n.short ?? n.label;
+    const words = nodes.filter((n) => n.type !== "w"), slots: (N | null)[] = [...words.slice().reverse(), null, ...nodes.filter((n) => n.type === "w"), null], dir = new Map<N, number[]>();
+    // even steps along an oval, from the middle of the words' side
+    const lay = (rx: number, ry: number) => {
+      const R: number[][] = []; let L = 0; for (let i = 0; i <= 1500; i++) { const t = (i / 1500) * 6.28319, x = Math.cos(t) * rx, y = Math.sin(t) * ry; if (i) L += Math.hypot(x - R[i - 1][0], y - R[i - 1][1]); R.push([x, y, L]); }
+      let over = [0, 0];
+      slots.forEach((n, i) => {
+        if (!n) return; const u = (0.5 + (i + 0.5 - words.length / 2) / slots.length + 1) % 1, q = R.find((r) => r[2] >= u * L)!, ax = q[0] / rx / rx, ay = q[1] / ry / ry, m = Math.hypot(ax, ay), nx = ax / m, ny = ay / m, w = wide(name(n), size) + 6;
+        n.x = cx + q[0]; n.y = cy + q[1]; dir.set(n, [nx, ny]); over = [Math.max(over[0], Math.abs(q[0] + nx * w) + Math.abs(ny) * 6 + 5 - W / 2), Math.max(over[1], Math.abs(q[1] + ny * w) + Math.abs(nx) * 6 + 3 - H / 2)];
+      });
+      return over;
+    };
+    let rx = W / 3, ry = H / 2.6; for (let i = 0; i < 40; i++) { const [a, b] = lay(rx, ry); rx = clamp(rx - a * 0.6, 30, W / 2); ry = clamp(ry - b * 0.6, 60, H / 2); } lay(rx, ry);
+    for (const n of nodes) {
+      const [nx, ny] = dir.get(n)!, deg = (Math.atan2(ny, nx) * 180) / Math.PI, left = Math.abs(deg) > 90, x = n.x + nx * 5, y = n.y + ny * 5, w = wide(name(n), size), turn = `rotate(${f(left ? deg + 180 : deg)} ${f(x)} ${f(y)})`;
+      make("rect", { class: "hit", x: f((left ? x - w : x) - 2), y: f(y - size * 0.62), width: f(w + 4), height: f(size * 1.24), transform: turn }, n.el);
+      make("text", { x: f(x), y: f(y), "font-size": f(size), style: `text-anchor:${left ? "end" : "start"}`, transform: turn }, n.el).textContent = name(n);
+    }
+    for (const { s, t, el } of edges) { const far = Math.hypot(s.x - t.x, s.y - t.y), c = (n: N) => { const [nx, ny] = dir.get(n)!; return far < rx ? `${f(n.x - nx * far * 0.5)},${f(n.y - ny * far * 0.5)}` : `${f(n.x + (cx - n.x) * 0.66)},${f(n.y + (cy - n.y) * 0.5)}`; }; el.setAttribute("d", `M${f(s.x)},${f(s.y)}C${c(s)} ${c(t)} ${f(t.x)},${f(t.y)}`); }
     turnRing();
   }
   let resting: string[] = [];
@@ -329,6 +354,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   /** Where the pointer is in the drawing. */
   const spotOf = (e: MouseEvent) => { const b = svg.getBoundingClientRect(); return [((e.clientX - b.x) / b.width) * W, ((e.clientY - b.y) / b.height) * H]; };
   on<PointerEvent>("click", (e) => { if (dragged) { dragged = false; return; } let n = find(e.target);
+    // a finger is wider than a name: whichever is nearest to it
+    if (!n && tallRing) { const [x, y] = spotOf(e), off = (m: N) => { const b = m.el.getBoundingClientRect(), o = svg.getBoundingClientRect(); return Math.hypot(Math.max(0, b.left - o.left - x, x - b.right + o.left), Math.max(0, b.top - o.top - y, y - b.bottom + o.top)); }, near = nodes.map((m) => ({ m, d: off(m) })).sort((a, b) => a.d - b.d)[0]; if (near.d < 14) n = near.m; }
     // a press on a line is a press on whichever of its names is closer
     if (!n && look === "ring") { const [x, y] = spotOf(e), l = nearest(x, y); if (l) n = Math.hypot(l.s.x - x, l.s.y - y) < Math.hypot(l.t.x - x, l.t.y - y) ? l.s : l.t; } line = null; clearTimeout(wait); over = null; input.over?.(null); input.pick(n && n.id !== held ? n.id : null); });
   on<KeyboardEvent>("keydown", (e) => { const n = find(e.target); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); over = null; input.pick(n.id === held ? null : n.id); } });
@@ -340,7 +367,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.alone?.plan ?? input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
     if (!input.alone) frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
-    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
+    tallRing = look === "ring" && !inside && w < 700;
+    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" && !tallRing ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
     if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
     svg.classList.add("ready"); light();
   }

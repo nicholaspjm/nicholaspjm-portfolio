@@ -100,6 +100,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .topnav .out button { color: var(--soft); }
 .foot-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px; padding: 14px var(--edge) 28px; margin-top: 60px; position: relative; font-size: calc(15px * var(--z)); }
 .foot-nav::before { content: ""; position: absolute; left: var(--edge); right: var(--edge); top: 0; border-top: 1px solid; }
+.foot-nav .who { display: none; }
 .foot-nav p { margin: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
 
 /* ---------------------------------------------------------------------------
@@ -221,6 +222,7 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 .web-map > svg, .ringed > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .web-map > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; transition: opacity 0.3s; }
 .web-map:not(.map-mould, .map-world) > canvas { display: none; }
+.web-map > svg { outline: none; }
 .web-map > svg:not(.ready) { visibility: hidden; }
 .n { cursor: pointer; outline: none; transition: opacity 0.3s; }
 .n text, .pic text { fill: var(--ink); dominant-baseline: central; pointer-events: none; }
@@ -340,27 +342,20 @@ body:has(.web) .foot-nav { display: none; }
 @media (max-width: 699px) {
   .web.web { height: auto; padding-bottom: 20px; flex-direction: column; }
   .web-side { flex: none; width: 100%; }
-  .web-list, .zoom, .looks { display: none; }
+  .web-list, .zoom { display: none; }
   .web-map { flex: none; width: 100%; margin: 0; }
   .about-this { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 42dvh; }
-  /* the phone's own map (phone-map.tsx) */
-  .web-map.map-lines { display: flex; justify-content: space-between; height: max(480px, calc(100dvh - 78px)); padding: 6px 14px 0; font-size: min(3.25vw, 17px); line-height: 1.2; }
-  .map-lines > div { position: relative; display: flex; flex-direction: column; justify-content: space-around; align-items: flex-start; }
-  .map-lines > div:last-child { align-items: flex-end; }
-  .map-lines > .kinds { align-items: center; padding: 10px 0; }
-  .web .map-lines button { flex: 1; display: flex; align-items: center; color: var(--ink); text-decoration: none; white-space: nowrap; }
-  .map-lines span { padding: 1px 0; transition: opacity 0.25s; }
-  .map-lines .kinds span { padding: 3px 5px; background: var(--ink); color: var(--bg); }
-  .map-lines.lit button:not(.on) span { opacity: 0.5; }
-  .map-lines path { fill: none; stroke: var(--ink); stroke-width: 0.8; opacity: 0.42; stroke-dasharray: 1; animation: wire 1.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; transition: opacity 0.25s; }
-  .map-lines.lit path { opacity: 0.2; }
-  .map-lines.lit path.on { opacity: 1; stroke-width: 1.4; }
-  .web-map.map-lines > svg { visibility: visible; }
+  .looks { margin: 0 14px; padding: 8px 0 4px; border: 0; font: 16px/26px var(--font-body); }
+  .web .looks button { margin: 0 14px 0 0; padding: 0; border: 0; text-decoration: underline; }
+  .web .looks button[aria-pressed="true"] { font-weight: 400; }
+  .web .looks [data-look="mould"], .web .looks [data-look="network"] { display: none; }
+  .web.web-ring { padding-bottom: 0; }
+  .map-ring { height: max(520px, calc(100dvh - 84px)); }
   .about-this img { float: left; width: 112px; height: 84px; margin: 2px 12px 6px 0; }
 }
 @media (max-width: 899px) {
-  body:has(.web) .topnav { height: 72px; }
-  .web { height: max(420px, calc(100dvh - 72px)); }
+  body:has(.web) .topnav { height: 43px; }
+  .web { height: max(420px, calc(100dvh - 43px)); }
   .page-frame:has(.web) { padding: 0 !important; }
 }
 
@@ -677,16 +672,17 @@ body:has(.web) .foot-nav { display: none; }
 @media (max-width: 899px) {
   .topnav, .page-frame, .foot-nav { padding-left: 14px; padding-right: 14px; }
   .topnav { height: auto; line-height: 1.5; padding-top: 10px; padding-bottom: 9px; }
-  .topnav::after, .topnav .out { display: none; }
-  /* the menu first, so that it is in the one place on every page: the front page has the name in the middle */
-  .topnav { display: flex; flex-direction: column; }
-  .topnav .go { order: -1; }
-  .topnav > * { position: static; display: block; white-space: normal; }
-  .topnav .name { font-size: 17px; }
+  .topnav::after, .topnav .out, .topnav .name { display: none; }
+  /* the menu alone, in the one place on every page. The name is in the middle of the front page and at the foot of the others */
+  .topnav > .go { position: static; display: block; white-space: normal; }
   .topnav .go > * { margin-right: 18px; font-size: 16px; white-space: nowrap; }
   .topnav .go > .gap { margin: 0; }
   .topnav .go > :last-child { margin-right: 0; }
-  .foot-nav { padding-top: 12px; margin-top: 40px; font-size: 16px; line-height: 28px; }
+  .foot-nav { padding-top: 20px; margin-top: 40px; font-size: 16px; line-height: 28px; }
+  .foot-nav .who { display: block; width: 100%; margin-bottom: 12px; font-size: 17px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .foot-nav .who span { margin-left: 3px; font-weight: 400; color: var(--soft); }
+  body:has(.land) .foot-nav { padding-top: 12px; }
+  body:has(.land) .foot-nav .who { display: none; }
   .foot-nav::before { left: 14px; right: 14px; }
   .page-frame { padding-top: 14px; }
 
