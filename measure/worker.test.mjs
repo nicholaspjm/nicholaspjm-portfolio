@@ -22,7 +22,7 @@ async function call(path, { cf = { country: "AU" }, headers = {}, ...o } = {}) {
   const req = new Request(SITE + path, { ...o, headers: { "user-agent": CHROME, ...headers } }); Object.defineProperty(req, "cf", { value: cf });
   const waits = [], res = await worker.fetch(req, env, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); return res;
 }
-const batch = (over = {}) => ({ v: "0123456789abcdef", l: "abcdef", n: 0, c: { r: "instagram.com", u: "||", w: 1440, h: 900, t: 0, b: "2fdff7d7", s: 29700000 }, e: [[0, "pv", "/", "land", "", 1440], [2.1, "clk", "k:tour-and-festival-visuals@words", 1, 100, 200, "m"]], ...over });
+const batch = (over = {}) => ({ v: "0123456789abcdef", l: "abcdef", n: 0, c: { r: "instagram.com", u: "||", w: 1440, h: 900, t: 0, b: "2fdff7d7", s: 29700000 }, e: [[0, "pv", "/", "land", "", 1440], [2.1, "clk", "k:tour-visuals@words", 1, 100, 200, "m"], [3, "arm", "map", "mould", "chance"]], ...over });
 const post = (b, o = {}) => call("/_m/e", { method: "POST", body: typeof b === "string" ? b : JSON.stringify(b), ...o, headers: { origin: SITE, ...o.headers } });
 const all = () => db.prepare("SELECT * FROM batches").all();
 const wipe = () => db.exec("DELETE FROM batches");
@@ -43,7 +43,7 @@ test("a batch is stored once, even if it arrives twice", async () => {
   wipe(); await post(batch()); await post(batch()); await post(batch({ n: 1, c: undefined }));
   const rows = all(); assert.equal(rows.length, 2);
   const about = JSON.parse(rows[0].about); assert.deepEqual([about.c, about.d, about.r, about.w], ["AU", "desktop", "instagram.com", 1440]);
-  assert.equal(rows[1].about, null); assert.equal(JSON.parse(rows[0].rows).length, 2);
+  assert.equal(rows[1].about, null); assert.equal(JSON.parse(rows[0].rows).length, 3);
 });
 
 test("phones and in-app browsers are recognised, browser strings are not kept", async () => {

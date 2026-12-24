@@ -126,7 +126,7 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .busy .p:not(.on) { color: var(--link-off); }
 .iv .held { background: var(--ink) !important; color: var(--bg) !important; box-shadow: -4px 0 var(--ink), 4px 0 var(--ink); }
 .stack { position: absolute; top: 0; cursor: pointer; overflow: hidden; }
-.b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; background: var(--fill); }
+.b { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; display: block; will-change: transform; background: var(--fill) 0 0 / 100% 100%; }
 .b img, .f img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
 .iv video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .cap { margin: 9px 0 0 var(--x); min-height: 64px; max-width: 78ch; font-size: 15px; }
@@ -210,7 +210,8 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"]:has(.web) { --ink: #fff
 .map-ring.busy .e.on { opacity: 1; }
 .map-ring.busy .n.n:not(.on) { opacity: 0.2; }
 .map-ring.busy .n.on { opacity: 1; }
-.ringed { height: clamp(600px, calc(100vh - 60px), 780px); margin-top: 34px; border-top: 1px solid var(--hair); }
+.ringed { width: min(100%, 900px); height: 680px; margin: 44px auto 0; }
+.ringed ~ .wall:not(.cut) section:first-of-type { border-top-color: transparent; }
 /* the map has the whole window */
 body:has(.web) .foot-nav { display: none; }
 .page-frame:has(.web) { padding: 0; min-height: 0; max-width: none; }
@@ -225,13 +226,15 @@ body:has(.web) .foot-nav { display: none; }
 .web p a, .web h2 a { text-decoration: underline; }
 .web p { margin: 0; }
 .web button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.looks, .zoom { font-size: 13px; position: absolute; bottom: 9px; padding: 3px 6px; background: var(--bg); }
-.looks { left: 8px; color: var(--soft); }
-.zoom { right: 14px; }
-.looks button, .zoom button { margin-left: 10px; }
-.looks button[aria-pressed="true"] { color: var(--ink); text-decoration: none; font-weight: 700; }
-/* laid on the map */
-.about-this { border: 1px solid; font-family: var(--font-data); font-size: 13px; line-height: 17px; position: absolute; right: 20px; top: 14px; width: 270px; max-height: calc(100% - 62px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
+.web-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* the same tabs as the CV: the open one joins what is under it */
+.looks { flex: none; display: flex; padding: 12px 20px 0 8px; font: 13px/17px var(--font-data); border-bottom: 1px solid var(--ink); }
+.web .looks button { margin: 0 -1px -1px 0; padding: 5px 14px 4px; border: 1px solid var(--hair); border-bottom-color: var(--ink); text-decoration: none; }
+.web .looks button:hover { text-decoration: underline; }
+.web .looks button[aria-pressed="true"] { position: relative; border-color: var(--ink); border-bottom-color: var(--bg); color: var(--ink); font-weight: 700; text-decoration: none; }
+.zoom { font-size: 13px; position: absolute; right: 14px; bottom: 9px; padding: 3px 6px; background: var(--bg); }
+.zoom button { margin-left: 10px; }
+.about-this { border: 1px solid; font-family: var(--font-data); font-size: 13px; line-height: 17px; position: absolute; right: 20px; top: 53px; width: 270px; max-height: calc(100% - 100px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
 .about-this h2 { font-size: 16px; line-height: 20px; margin: 0 0 8px; }
 .about-this img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 8px; }
 .about-this p { margin: 0 0 8px; }

@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMeta({
 
 // The Google OAuth consent screen for the hub dashboard links here as its
 // privacy policy. Keep this URL live and keep the Search Console section accurate.
-const updated = site.measure ? "23 December 2026" : "22 December 2026";
+const updated = site.measure ? "24 December 2026" : "22 December 2026";
 
 /** The wording for when visits are measured (site.measure). It has to stay true
  *  to measure/tracker.ts and measure/worker.ts: change them together. */
@@ -36,7 +36,8 @@ function Measured() {
         also notes your country, whether you&rsquo;re on a phone, a tablet or a
         computer, the size of the window, and whether dark mode or reduced
         motion is on. If you came from an app such as Instagram, it notes which
-        app.
+        app. The map opens in one of three ways, picked by chance, and it notes
+        which, so I can see which one works best.
       </p>
       <p>
         It does not record your name, email address, IP address, anything you

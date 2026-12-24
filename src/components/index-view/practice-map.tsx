@@ -10,6 +10,12 @@ import { WorkLink } from "./work-link";
 
 export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null; small: string | null }
 
+/** Every view has the same chance of being the first one seen, so that they can
+ *  be compared (measure/README.md). It is kept for as long as the site is open
+ *  in the tab, and nothing is stored: a view the visitor chose stays chosen. */
+let opening: { look: Look; by: "chance" | "choice" } | null = null;
+const openWith = (look: Look, by: "chance" | "choice") => (opening = { look, by });
+
 /**
  * The map: the whole practice, with every work listed beside it, in three ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
@@ -19,6 +25,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
   const [held, setHeld] = useState<string | null>(null);
   const [look, setLook] = useState<Look | null>(null);
+  const [by, setBy] = useState<"chance" | "choice" | undefined>();
   const [over, setOver] = useState<string | null>(null);
   const [plan, setPlan] = useState<Plans | null>(null);
 
@@ -28,21 +35,27 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
 
   // what the address asks for: a look, and a name to start on
   useEffect(() => {
-    const first = setTimeout(() => {
+    const begin = setTimeout(() => {
       const q = new URLSearchParams(location.search).get("look"), hash = decodeURIComponent(location.hash.slice(1)) || kept.word;
-      setLook(q && q in LOOKS && !matchMedia("(max-width: 699px)").matches ? (q as Look) : "mould");
+      const all = Object.keys(LOOKS) as Look[];
+      if (matchMedia("(max-width: 699px)").matches) setLook("mould");
+      else {
+        if (q && q in LOOKS) openWith(q as Look, "choice");
+        const { look: l, by: b } = opening ?? openWith(all[Math.floor(Math.random() * all.length)], "chance");
+        setLook(l); setBy(b);
+      }
       const start = hash && nodes.find((n) => n.word === hash || n.id === hash); if (start) pick(start.id);
     });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") pick(null); };
     window.addEventListener("keydown", esc);
-    return () => { clearTimeout(first); window.removeEventListener("keydown", esc); };
+    return () => { clearTimeout(begin); window.removeEventListener("keydown", esc); };
   }, [nodes, pick]);
 
   const links = useMemo(() => Object.fromEntries(works.map((w) => [w.id, { still: w.small, note: `${w.role}, ${w.year}` }])), [works]);
-  // the mould's routes are only fetched when asked for
-  const drawn = look && (look !== "mould" || plan);
+  // where the names sit is only fetched when it is needed
+  const drawn = look && (look === "ring" || plan);
   useEffect(() => {
-    if (look === "mould") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plans));
+    if (look && look !== "ring") import("@/content/map.json").then((m) => setPlan(m.default as unknown as Plans));
   }, [look]);
   useEffect(() => {
     if (!look || !drawn) return;
@@ -78,8 +91,10 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
 
   const years = [...new Set(works.map((w) => w.year.slice(0, 4)))].sort().reverse(), lit = over ?? held;
 
+  const choose = (l: Look) => { if (l === look) return; openWith(l, "choice"); setBy("choice"); setLook(l); history.replaceState(null, "", `?look=${l}`); };
+
   return (
-    <div className={`web web-${look}`}>
+    <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by}>
       <div className="web-list">
         {years.map((y) => (
           <div key={y}>
@@ -90,6 +105,10 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           </div>
         ))}
       </div>
+      <div className="web-side">
+      <div className="looks" role="group" aria-label="Ways of drawing the map">
+        {(Object.keys(LOOKS) as Look[]).map((l) => <button key={l} type="button" aria-pressed={l === look} onClick={() => choose(l)}>{LOOKS[l]}</button>)}
+      </div>
       <div className={`web-map map-${look}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
@@ -97,16 +116,12 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           <g data-names />
           <g data-pics />
         </svg>
-        <p className="looks">
-          view as {(Object.keys(LOOKS) as Look[]).map((l) => (
-            <button key={l} type="button" aria-pressed={l === look} onClick={() => { if (l === look) return; setLook(l); history.replaceState(null, "", l === "mould" ? location.pathname : `?look=${l}`); }}>{LOOKS[l]}</button>
-          ))}
-        </p>
         {look === "network" && <p className="zoom">
           <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
           <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>
           <button type="button" onClick={() => { if (held) pick(null); else handle.current?.whole(); }}>whole map</button>
         </p>}
+      </div>
       </div>
       {node && (
         <aside ref={box} className="about-this" aria-live="polite">

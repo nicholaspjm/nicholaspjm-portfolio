@@ -42,7 +42,7 @@ const device = (ua: string) => (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? "t
 const APPS: [RegExp, string][] = [[/Instagram/, "instagram"], [/FBAN|FBAV/, "facebook"], [/LinkedInApp/, "linkedin"], [/musical_ly|Bytedance|TikTok/i, "tiktok"], [/MicroMessenger/, "wechat"], [/Twitter/, "x"], [/Pinterest/, "pinterest"], [/Snapchat/, "snapchat"]];
 
 /* ---------- checking what arrives ---------- */
-const CODES = new Set("pv end see hov opn hld scr clk rag stk ctx cpy pul kbd ply yt pin rsz ht hid vis prf bad err".split(" "));
+const CODES = new Set("pv end see hov opn hld arm scr clk rag stk ctx cpy pul kbd ply yt pin rsz ht hid vis prf bad err".split(" "));
 /** Plain site ids, addresses and short codes only. Anything shaped like an email address is refused. */
 const SAFE = /^[\p{L}\p{N} _.:/#@|…()&'+%~-]{0,90}$/u, MAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
 const fine = (v: unknown) => (typeof v === "number" ? Number.isFinite(v) && Math.abs(v) < 1e8 : typeof v === "string" && SAFE.test(v) && !MAIL.test(v));

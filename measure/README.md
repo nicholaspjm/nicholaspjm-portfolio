@@ -32,6 +32,13 @@ npx wrangler dev --config measure/wrangler.local.jsonc --port 3011
 
 Locally the country can be set with an `x-country` header, or `?country=DE` on `/_m/t.js`.
 
+## Which map view works best
+
+The map can be drawn three ways, and on a wide screen each visitor is given one of them by chance. The choice lives in
+the page's memory and is never stored, so a reload draws again. Someone who picks a view keeps it, and a link with
+`?look=` in it is not part of the comparison. Compare visits by the first `arm` row that says `chance`: did they go on
+to open a work, did they press a name, did they change to another view. Phones have one view and are left out.
+
 ## The rows
 
 Each is `[seconds since the visit began, code, ...]`.
@@ -43,6 +50,7 @@ Each is `[seconds since the visit began, code, ...]`.
 | `see` | thing, seconds, thing, seconds… | at least half on screen; `p:0/45` is a text of 45 words |
 | `hov` | thing, seconds | the mouse rested on it |
 | `opn` | work, seconds | its strip was open, or on a phone it was the row being read |
+| `arm` | `map`, view, `chance` or `choice` | which way of drawing the map was on, and whether they were given it or picked it |
 | `hld` | word or map name, 1 by hand or 0 on arrival | held; empty when let go |
 | `clk` | thing, 1 or 0 if it does nothing, x ‰, y px, `m`ouse `t`ouch `k`eyboard | pressed |
 | `rag` `stk` `ctx` `pul` | thing | pressed again and again; pressed but nothing opened in 2 s; right-clicked; map dragged along |

@@ -66,7 +66,7 @@
     if (!t?.closest) return "";
     const up = (s: string) => t.closest<HTMLElement>(s);
     let e: HTMLElement | null;
-    if ((e = up("svg .n"))) return "n:" + e.dataset.id;
+    if ((e = up("svg .n"))) return "n:" + e.dataset.id + (up(".ringed") ? "@ring" : "");
     if ((e = up("svg .pic"))) return `n:${e.dataset.id}@pic`;
     if ((e = up(".web-list button"))) return "row:" + slug(e.textContent); // the list has names only
     if ((e = up("[data-jump]"))) return "jump:" + slug(e.dataset.jump);
@@ -91,6 +91,7 @@
     if ((e = up("button"))) return `b:${slug(e.className) || "button"}@${zone(e)}`;
     if (up("[data-stack]")) return "stack";
     if (up(".web svg")) return "map";
+    if (up(".ringed")) return "ring";
     if ((e = up("input"))) return "field@" + zone(e);
     if ((e = up(".cap,.credits,.filed,.fig,.sheet,.info section"))) return "bare:" + (slug(e.className) || "info");
     return `bare:${t.tagName.toLowerCase()}@${zone(t)}`;
@@ -103,7 +104,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {
@@ -153,11 +154,11 @@
   let over = "", next = "", overAt = 0;
   function rest() { if (over) { const s = one((until() - overAt) / 1000); if (s >= 0.3) put("hov", over, s); } over = next = ""; }
   /* which strip, or which row on a phone, is open */
-  let open = "", openAt = 0, held = "";
+  let open = "", openAt = 0, held = "", arm = "";
   function shut() { if (open) { const s = one((until() - openAt) / 1000); if (s >= 1) put("opn", open, s); } open = ""; }
 
   function begin(arrived: boolean) {
-    path = location.pathname; busyFor = deep = turns = peak = going = 0; zoomed = false; lastY = putY = scrollY; held = "";
+    path = location.pathname; busyFor = deep = turns = peak = going = 0; zoomed = false; lastY = putY = scrollY; held = arm = "";
     label.clear(); since.clear(); shown.clear(); io.disconnect(); heat.clear(); mx = -1;
     const h = decodeURIComponent(location.hash.slice(1));
     put("pv", clean(path), arrived ? "land" : "go", /^[a-z0-9-]{1,40}$/.test(h) ? h : "", Math.round(innerWidth / 10) * 10);
@@ -180,7 +181,10 @@
     if (++ticks % 4 === 1) watch();
     if (mx >= 0 && Date.now() - moved < 10_000 && (path === "/" || path === "/map/")) { const c = Math.floor((my + scrollY) / 40) * 50 + Math.min(49, Math.floor((mx / innerWidth) * 50)); heat.set(c, (heat.get(c) ?? 0) + 1); }
     // a word held on the index, or a name gathered on the map
-    const h = d.querySelector<HTMLElement>(".fig .k.held, svg .n.sel")?.dataset.id ?? "";
+    const h = d.querySelector<HTMLElement>(".fig .k.held, .web svg .n[aria-pressed='true']")?.dataset.id ?? "";
+    // which way of drawing the map they were given, or asked for
+    const web = d.querySelector<HTMLElement>(".web[data-by]")?.dataset, a = web ? `${web.look}/${web.by}` : "";
+    if (a !== arm) { if (a) put("arm", "map", web!.look!, web!.by!); arm = a; }
     if (h !== held) { put("hld", h, ticks < 4 ? 0 : 1); held = h; }
     const list = d.querySelectorAll<HTMLElement>(".fig.busy .col-works .p.on"), o = list.length === 1 ? list[0].dataset.id! : "";
     if (o !== open) { shut(); open = o; openAt = Date.now(); }
@@ -197,7 +201,7 @@
   const mouse = (e: PointerEvent) => { alive(); if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; moved = last; } };
 
   on(d, "pointermove", (e: PointerEvent) => { mouse(e); if (next) { over = next; next = ""; overAt = last; } });
-  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === (over || next)) return; rest(); if (!/^(bare|stack$|map$)|@(stack|map)$/.test(k)) next = k; });
+  on(d, "pointerover", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const k = name(e.target as Element); if (k === (over || next)) return; rest(); if (!/^(bare|stack$|map$|ring$)|@(stack|map)$/.test(k)) next = k; });
   on(d.documentElement, "pointerleave", (e: PointerEvent) => { if (e.target === d.documentElement) { rest(); mx = -1; } });
   on(w, "scroll", () => {
     alive(); const y = scrollY, way = Math.sign(y - peak);

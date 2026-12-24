@@ -7,8 +7,8 @@
  * veins; then they burst again from another kind of work, for as long as the
  * page is open. A phone has this one, in a tall arrangement of its own.
  *
- * Network: names push apart, joined ones pull together, and they spread out
- * from the middle to where they belong. Pointing at one opens pictures beside
+ * Network: the names spread out from the middle to places worked out ahead of
+ * time, so that they fill the window evenly. Pointing at one opens pictures beside
  * it; everything else steps aside for them, lines and all, and steps back.
  *
  * Ring: every name round the edge, every join across the middle, and a slow
@@ -21,7 +21,7 @@ export type Look = keyof typeof LOOKS;
 export interface MapLink { still: string | null; note: string }
 /** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
 export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string> }
-export type Plans = Record<"wide" | "tall", Plan>;
+export type Plans = Record<"wide" | "tall" | "net", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void }
 export interface MapInput {
   nodes: MapNode[]; joins: [string, string][]; look: Look; plans?: Plans | null; links?: Record<string, MapLink>;
@@ -35,7 +35,7 @@ interface N extends MapNode, Box { hx: number; hy: number; x: number; y: number;
 interface E { s: N; t: N; el: SVGPathElement; bend: number }
 
 const HUB = "touchdesigner", NS = "http://www.w3.org/2000/svg", FACE = "Arial, Helvetica, sans-serif";
-/** Kept clear for the row of controls, and for the panel on the right. */
+/** Kept clear for the controls of the network, and for the panel on the right. */
 const FOOT = 40, PANEL = 300;
 const f = (v: number) => Math.round(v * 10) / 10;
 const clamp = (v: number, a: number, b: number) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
@@ -64,7 +64,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
 
   /* ---------- slime mould ---------- */
   function mould(plan: Plan, phone: boolean) {
-    const rnd = seeded(7), s = 2, end = phone ? H : H - foot + 14, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, small = phone ? 11.5 : 12, large = phone ? 14 : 16;
+    const rnd = seeded(7), s = 2, end = phone ? H : H - 6, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, small = phone ? 11.5 : 12, large = phone ? 14 : 16;
     gather(input.nodes.filter((n) => plan.at[n.id]), Object.keys(plan.routes).map((k) => k.split(">") as [string, string]));
     const points = (d: string) => d.slice(1).split("L").map((p) => p.split(",").map(Number));
     for (const n of nodes) {
@@ -86,6 +86,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     let T = new Float32Array(S), U = new Float32Array(S); const food = new Float32Array(S), uses = new Float32Array(S), dist = new Float32Array(S), veins: number[] = [];
     for (const d of Object.values(plan.routes)) { const p = points(d), mine = new Set<number>(); for (let i = 1; i < p.length; i++) for (let t = 0; t < 1; t += 0.06) mine.add((((p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t) * ky) / s | 0) * gw + (((p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t) * kx) / s | 0)); for (const q of mine) if (q < S) uses[q]++; }
     for (let i = gw; i < S - gw; i++) if (uses[i]) { food[i] = Math.min(1.25, 0.4 + uses[i] * 0.05); veins.push(i); }
+    // once it has settled, a walker this far from any vein is lost
+    const land = new Uint8Array(S); for (const q of veins) for (let y = -4; y < 5; y++) for (let x = -4; x < 5; x++) { const i = q + y * gw + x; if (i >= 0 && i < S) land[i] = 1; }
     const M = phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = 210, pace = Math.max(W, end) / 170;
     let first = true, reach = 0, age = 0, far = 0, order: string[] = [];
     // the walkers gather in one place and run outwards; what grew before is eaten ahead of them
@@ -100,7 +102,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (let i = 0; i < M; i++) {
         let a = pa[i]; const x = px[i], y = py[i], m = see(x + Math.cos(a) * 5, y + Math.sin(a) * 5), l = see(x + Math.cos(a - 0.42) * 5, y + Math.sin(a - 0.42) * 5), r = see(x + Math.cos(a + 0.42) * 5, y + Math.sin(a + 0.42) * 5);
         if (m < l || m < r) a += l > r ? -0.5 : 0.5; const X = x + Math.cos(a), Y = y + Math.sin(a);
-        if (X < 2 || Y < 2 || X >= gw - 2 || Y >= gh - 2 || rnd() < lost) { const q = veins[(rnd() * veins.length) | 0]; if (fed(q)) { px[i] = (q % gw) + 0.5; py[i] = ((q / gw) | 0) + 0.5; } pa[i] = rnd() * 6.283; continue; }
+        if (X < 2 || Y < 2 || X >= gw - 2 || Y >= gh - 2 || rnd() < lost || (age > 110 && !land[(Y | 0) * gw + (X | 0)])) { const q = veins[(rnd() * veins.length) | 0]; if (fed(q)) { px[i] = (q % gw) + 0.5; py[i] = ((q / gw) | 0) + 0.5; } pa[i] = rnd() * 6.283; continue; }
         px[i] = X; py[i] = Y; pa[i] = a; const q = (Y | 0) * gw + (X | 0); if (T[q] < 4) T[q] += drop;
       }
       for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) { const i = y * gw + x, on = fed(i); U[i] = (T[i] * 0.7 + (T[i - 1] + T[i + 1] + T[i - gw] + T[i + gw] + T[i - gw - 1] + T[i - gw + 1] + T[i + gw - 1] + T[i + gw + 1]) * 0.0375) * (on || first ? 0.86 : 0.72); if (food[i] && on) U[i] += food[i]; }
@@ -127,19 +129,17 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const clash = (a: Box, b: Box, pad: number) => Math.max(0, a.rx + b.rx + pad - Math.abs(a.tx - b.tx)) * Math.max(0, a.ry + b.ry + pad - Math.abs(a.ty - b.ty));
   const rim = (n: Box, ux: number, uy: number) => Math.min(n.rx / Math.max(1e-3, Math.abs(ux)), n.ry / Math.max(1e-3, Math.abs(uy)));
   let pics: Box[] = [];
-  function network() {
-    gather(input.nodes, joins); const rnd = seeded(7), works = nodes.filter((n) => n.type === "w");
+  function network(plan: Plan) {
+    gather(input.nodes, joins);
     for (const n of nodes) { const hub = n.id === HUB, size = hub ? 17 : 12; n.rx = wide(n.label, size) / 2 + (n.type === "w" ? 4 : hub ? 9 : 6); n.ry = hub ? 14 : n.type === "w" ? 9 : 10; make("rect", { class: "hit", x: f(-n.rx), y: 1 - n.ry, width: f(n.rx * 2), height: n.ry * 2 - 2 }, n.el); make("text", { y: 0.5, "font-size": size }, n.el).textContent = n.label; }
-    works.forEach((n, i) => { const a = (i / works.length) * 6.283, q = 300 + rnd() * 130; n.hx = Math.cos(a) * q * 1.4; n.hy = Math.sin(a) * q * 0.9; });
-    for (const n of nodes) if (n.type !== "w") { const m = [...n.near].filter((k) => k.type === "w"); n.hx = (m.reduce((s, k) => s + k.hx, 0) / (m.length || 1)) * 0.8 + (rnd() - 0.5) * 90; n.hy = (m.reduce((s, k) => s + k.hy, 0) / (m.length || 1)) * 0.8 + (rnd() - 0.5) * 90; }
-    const apart = (p: number) => { while (p--) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = b.hy - a.hy, ox = a.rx + b.rx + 10 - Math.abs(dx), oy = a.ry + b.ry + 8 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue; if (ox < oy) { const d = ((dx < 0 ? -1 : 1) * ox) / 2; a.hx -= d; b.hx += d; } else { const d = ((dy < 0 ? -1 : 1) * oy) / 2; a.hy -= d; b.hy += d; } } };
-    for (let al = 1; al > 0.003; al *= 0.9836) {
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = (b.hy - a.hy) * 1.25, q = (al / Math.max(40, dx * dx + dy * dy)) * (150 + a.rx + b.rx) * 0.62; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q; }
-      for (const { s, t } of edges) { const dx = t.hx - s.hx, dy = t.hy - s.hy, l = Math.hypot(dx, dy) || 1, p = s.near.size, q = t.near.size, most = Math.max(p, q), rest = rim(s, dx / l, dy / l) + rim(t, dx / l, dy / l) + 16 + Math.sqrt(most) * 6, k = (((l - rest) / l) * al / Math.min(p, q)) * (most > 15 ? 0.3 : most > 9 ? 0.6 : 1), bi = p / (p + q); t.vx -= dx * k * bi; t.vy -= dy * k * bi; s.vx += dx * k * (1 - bi); s.vy += dy * k * (1 - bi); }
-      for (const n of nodes) { const g = n.near.size < 3 ? 0.014 : 0.026; n.vx = (n.vx - n.hx * g * al * 0.7) * 0.58; n.vy = (n.vy - n.hy * g * al * 1.4) * 0.58; n.hx += n.vx; n.hy += n.vy; } apart(al > 0.3 ? 1 : 2);
+    // each name keeps its share of the way across, whatever the window
+    const end = H - foot - 4, across = (v: number, r: number, from: number, to: number) => r + 8 + ((v - r - 6) / (from - 2 * r - 12)) * (to - 2 * r - 16);
+    for (const n of nodes) { const [x, y] = plan.at[n.id]; n.hx = n.id === HUB ? W / 2 : across(x, n.rx, plan.W, W); n.hy = n.id === HUB ? end / 2 : across(y, n.ry, plan.H, end); }
+    for (let go = 0, hits = 1; hits && go < 200; go++) {
+      hits = 0;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.hx - a.hx, dy = b.hy - a.hy, ox = a.rx + b.rx + 12 - Math.abs(dx), oy = a.ry + b.ry + 8 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue; hits++; if (ox < oy) { const d = ((dx < 0 ? -1 : 1) * ox) / 2; a.hx -= d; b.hx += d; } else { const d = ((dy < 0 ? -1 : 1) * oy) / 2; a.hy -= d; b.hy += d; } }
+      for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
-    const end = H - foot - 6;
-    for (let go = 0; go < 14; go++) { const X0 = Math.min(...nodes.map((n) => n.hx - n.rx)), X1 = Math.max(...nodes.map((n) => n.hx + n.rx)), Y0 = Math.min(...nodes.map((n) => n.hy - n.ry)), Y1 = Math.max(...nodes.map((n) => n.hy + n.ry)); for (const n of nodes) { n.hx = 8 + n.rx + ((n.hx - n.rx - X0) * (W - 24 - 2 * n.rx)) / (X1 - X0 - 2 * n.rx); n.hy = 10 + n.ry + ((n.hy - n.ry - Y0) * (end - 14 - 2 * n.ry)) / (Y1 - Y0 - 2 * n.ry); } apart(go < 13 ? 6 : 12); }
     // everything starts in the middle and finds its place
     const hub = by[HUB]; for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.x = calm ? n.hx : hub.hx + (n.hx - hub.hx) * 0.04; n.y = calm ? n.hy : hub.hy + (n.hy - hub.hy) * 0.04; }
     place(); onLight = scene; if (!calm) { gN.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); ease = 3.4; move(); }
@@ -267,8 +267,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
     frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
-    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? Math.max(1, 900 / w, (inside ? 770 : 810) / h) : 1; K = 1 / q; W = w * q; H = h * q; foot = inside || phone ? 0 : FOOT * q; put([0, 0, W, H]);
-    if (look === "network") network(); else if (look === "ring") ring(); else if (plan) mould(plan, phone);
+    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? Math.max(1, 900 / w, (inside ? 770 : 810) / h) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
+    if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
     svg.classList.add("ready"); light();
   }
   let was = "", rz: ReturnType<typeof setTimeout> | undefined;

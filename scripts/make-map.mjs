@@ -1,17 +1,20 @@
-// Works out where the names of the slime mould map sit, and the routes between
-// them, once for a wide window and once for a phone. Run after changing
-// src/content/works.ts or map.ts:
+// Works out where the names of the maps sit: the slime mould for a wide window
+// (by hand, then kept apart) and for a phone, with the routes between its names,
+// and the network. Run after changing src/content/works.ts or map.ts:
 //   npm run make-map
 // Writes src/content/map.json, which is committed.
 //
-// Several arrangements are tried and the most even one is kept. Routes follow
-// the slime-mould rule: a path that is already used is cheaper to use again.
+// Where there is no arrangement by hand, several are tried and the most even
+// one is kept. Routes follow the slime-mould rule: a path that is already used
+// is cheaper to use again.
 import { writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // the content files name each other without an ending
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
-const { mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
+const { mapNodes, mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
 const E = mouldJoins;
+/** Set by hand, in a space of 1300 by 840. Anything new starts beside what it is joined to. */
+const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-visuals": [150, 165], "festival-stage-visuals": [345, 150] };
 
 function arrange(W, H, seed) {
 const tall = H > W;
@@ -23,6 +26,7 @@ const N = mouldNodes.map(m => {
 });
 const at = Object.fromEntries(N.map(n => [n.o, n]));
 at[HUB].x = W / 2; at[HUB].y = H / 2;
+if (!tall) N.forEach(n => { const p = HAND[n.o] ?? HAND[E.find(e => e[0] === n.o)?.[1]]; if (p) { n.x = p[0]; n.y = p[1]; } });
 
 const run = (from, to) => { for (let it = from; it < to; it++) {
   const cool = Math.max(.04, 1 - it / 2100);
@@ -39,6 +43,10 @@ const run = (from, to) => { for (let it = from; it < to; it++) {
   }
   N.forEach(n => { n.x = Math.max(n.w / 2 + 6, Math.min(W - n.w / 2 - 6, n.x)); n.y = Math.max(n.h / 2 + 6, Math.min(H - n.h / 2 - 6, n.y)); });
 } };
+if (!tall) {
+  N.forEach((n, i) => { n.rx = n.w / 2; n.ry = n.h / 2; n.stay = n.o === HUB ? 0 : mouldNodes[i].type === "d" ? 130 : 400; });
+  even(N, W, H, E.map(([a, b]) => [at[a], at[b], b === HUB ? .15 : 1]), { seed, pad: 20 }); run(2590, 2600);
+} else {
 run(0, 1500);
 // two names of a kind change places whenever that brings them nearer what they are joined to
 const links = Object.fromEntries(N.map(n => [n.o, E.filter(e => e.includes(n.o)).map(e => [e[0] === n.o ? e[1] : e[0], e.includes(HUB) ? .15 : 1])]));
@@ -47,6 +55,7 @@ const kindsOf = mouldNodes.map(m => m.type);
 for (let round = 0; round < 4; round++) {
   for (let more = true, go = 0; more && go < 30; go++) { more = false; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { if (kindsOf[i] !== kindsOf[j]) continue; const a = N[i], b = N[j], was = cost(a) + cost(b); swap(a, b); if (cost(a) + cost(b) < was - 1) more = true; else swap(a, b); } }
   run(round < 3 ? 1500 : 1900, round < 3 ? 1640 : 2600);
+}
 }
 let over = 0; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if ((N[i].w + N[j].w) / 2 > Math.abs(N[i].x - N[j].x) && (N[i].h + N[j].h) / 2 > Math.abs(N[i].y - N[j].y)) over++;
 
@@ -93,10 +102,65 @@ const lost = edges.filter(e => !e[2].includes("L")).length; if (lost) console.er
 return { W, H, at: Object.fromEntries(N.map(n => [n.o, [f1(n.x), f1(n.y)]])), routes: Object.fromEntries(edges.map(([a, b, d]) => [`${a}>${b}`, d])) };
 }
 
+/* ---------- evening out ---------- */
+/**
+ * Moves names about, a little less each time, until no part of the sheet is
+ * crowded and none is empty, while each stays close to what it is joined to.
+ * `n.stay` is how far a name may wander from where it began.
+ */
+function even(N, W, H, pairs, { seed = 1, pull = .16, wide = .62, pad = 12 } = {}) {
+  let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const R = Math.sqrt(W * H / N.length) * wide, soft = 2 * R * R, near = new Map(N.map(n => [n, []])), U = [-.75, 0, .75];
+  pairs.forEach(([a, b, k]) => { near.get(a).push([b, k]); near.get(b).push([a, k]); }); N.forEach(n => { n.x0 = n.x; n.y0 = n.y; });
+  const cost = n => {
+    let e = 0;
+    for (const m of N) if (m !== n) { const dy = (n.y - m.y) * 1.3; for (const u of U) for (const v of U) { const dx = n.x + u * n.rx - m.x - v * m.rx; e += Math.exp(-(dx * dx + dy * dy) / soft) / 3; } if (Math.abs(n.x - m.x) < n.rx + m.rx + pad && Math.abs(n.y - m.y) < n.ry + m.ry + pad * .7) e += 6; }
+    // the edge of the sheet pushes back as if the same name stood behind it
+    for (const d of [n.x - n.rx * .5, W - n.x - n.rx * .5]) e += Math.exp(-(4 * d * d) / soft) * 1.6; for (const d of [n.y, H - n.y]) e += Math.exp(-(4 * d * d * 1.69) / soft) * 1.6;
+    for (const [m, k] of near.get(n)) e += pull * k * Math.hypot(n.x - m.x, (n.y - m.y) * 1.2) / R;
+    const far = Math.hypot(n.x - n.x0, n.y - n.y0) - n.stay; return far > 0 ? e + far / 10 : e;
+  };
+  for (let t = 1; t > .01; t *= .985) for (const n of N) {
+    if (!n.stay) continue; const x = n.x, y = n.y, was = cost(n), r = 20 + 260 * t, a = rnd() * 6.283, d = Math.sqrt(rnd()) * r;
+    n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, x + Math.cos(a) * d)); n.y = Math.max(n.ry + 5, Math.min(H - n.ry - 5, y + Math.sin(a) * d));
+    if (cost(n) > was + -Math.log(rnd() + 1e-9) * .12 * t) { n.x = x; n.y = y; }
+  }
+}
+
+/* ---------- network ---------- */
+function network(seed) {
+  const W = 1180, H = 800; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: rnd() - .5, y: rnd() - .5, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n]));
+  for (const [a, b] of mapJoins) { by[a].near.push(by[b]); by[b].near.push(by[a]); }
+  N.forEach(n => { n.x *= 900; n.y *= 600; }); const hub = by[HUB];
+  for (let al = 1; al > .004; al *= .982) {
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.25, q = al / Math.max(60, dx * dx + dy * dy) * (150 + a.rx + b.rx) * .7; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q; }
+    for (const [p, q] of mapJoins) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, k = (l - 90) / l * al * (b === hub ? .012 : .5 / Math.min(a.near.length, b.near.length)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
+    for (const n of N) { n.vx = (n.vx - n.x * .02 * al) * .58; n.vy = (n.vy - n.y * .03 * al) * .58; n.x += n.vx; n.y += n.vy; if (n === hub) n.x = n.y = 0; }
+  }
+  // spread evenly over the window, with the middle kept in the middle
+  for (const [k, size] of [["x", W], ["y", H]]) {
+    const o = [...N].sort((a, b) => a[k] - b[k]), c = o.indexOf(hub), m = Math.max(...N.map(n => Math.abs(n[k])));
+    const even = o.map((n, i) => (i < c ? (i - c) / c : (i - c) / (o.length - 1 - c)) * .5 * .72 + n[k] / m * .5 * .28);
+    o.forEach((n, i) => { n[k] = size / 2 + even[i] * (size - 2 * (k === "x" ? 70 : 14)); });
+  }
+  const apart = (p) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = a.rx + b.rx + 16 - Math.abs(a.x - b.x), oy = a.ry + b.ry + 14 - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; const ka = a === hub ? 0 : b === hub ? 1 : .5; if (ox < oy) { const d = Math.sign(b.x - a.x || 1) * ox; a.x -= d * ka; b.x += d * (1 - ka); } else { const d = Math.sign(b.y - a.y || 1) * oy; a.y -= d * ka; b.y += d * (1 - ka); } } for (const n of N) { n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, n.x)); n.y = Math.max(n.ry + 4, Math.min(H - n.ry - 4, n.y)); } } };
+  const cost = n => n.near.reduce((s, o) => s + (o === hub ? .1 : n === hub ? 0 : 1) * Math.hypot(n.x - o.x, n.y - o.y), 0), swap = (a, b) => { [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; };
+  for (let go = 0; go < 3; go++) { for (let more = true, k = 0; more && k < 20; k++) { more = false; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j]; if (a === hub || b === hub || a.w !== b.w) continue; const was = cost(a) + cost(b); swap(a, b); if (cost(a) + cost(b) < was - 1) more = true; else swap(a, b); } } apart(120); }
+  N.forEach(n => { n.stay = n === hub ? 0 : 500; });
+  even(N, W, H, mapJoins.map(([a, b]) => [by[a], by[b], b === HUB ? .1 : 1 / Math.sqrt(Math.min(by[a].near.length, by[b].near.length))]), { seed }); apart(120);
+  const c = new Float32Array(24); N.forEach(n => { for (let u = -.8; u < 1; u += .4) c[Math.min(3, n.y / H * 4 | 0) * 6 + Math.max(0, Math.min(5, (n.x + n.rx * u) / W * 6 | 0))] += n.rx * n.ry / 5; });
+  const a = c.reduce((s, v) => s + v, 0) / 24, own = mapJoins.filter(j => j[1] !== HUB), far = own.reduce((s, [p, q]) => s + Math.hypot(by[p].x - by[q].x, by[p].y - by[q].y), 0) / own.length / W;
+  return { score: Math.sqrt(c.reduce((s, v) => s + (v - a) ** 2, 0) / 24) / a + far * 5, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
+}
+
 const plans = {};
-for (const [name, W, H] of [["wide", 1300, 840], ["tall", 390, 1080]]) {
-  const best = Array.from({ length: 12 }, (_, i) => arrange(W, H, 77 + i * 131)).sort((a, b) => a.score - b.score)[0];
+for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8]]) {
+  const best = Array.from({ length: tries }, (_, i) => arrange(W, H, 77 + i * 131)).sort((a, b) => a.score - b.score)[0];
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
+const net = Array.from({ length: 16 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
+console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2));
+plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");
