@@ -3,7 +3,7 @@ import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { site } from "@/content/site";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
-import { byId, figureData, hrefOf, phoneShelves, picture, strip, urlOf, yearOf } from "./data";
+import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
 import { Figure } from "./figure";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
@@ -70,7 +70,7 @@ function Plate() {
         <div className="stack" data-stack>
           {works.map((w) => w.still ? (
             <WorkLink key={w.id} data-id={w.id} className="b" href={urlOf(w)} tabIndex={-1} aria-hidden style={{ backgroundImage: `url("${strip(w.id, "strip")}")` }}>
-              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`} sizes="(max-width: 899px) 100vw, 40vw" alt="" />
+              <img src={strip(w.id, 720)} srcSet={`${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`} sizes="(max-width: 899px) 100vw, 480px" alt="" />
             </WorkLink>
           ) : (
             // no picture yet: a plain plate with the name on it
@@ -180,7 +180,7 @@ export function MapView() {
     <PracticeMap
       nodes={mapNodes}
       joins={mapJoins}
-      works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: picture(w.still), small: w.still ? strip(w.id, 720) : null }))}
+      works={works.map((w) => ({ id: w.id, name: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, small: w.still ? strip(w.id, 720) : null }))}
     />
   );
 }

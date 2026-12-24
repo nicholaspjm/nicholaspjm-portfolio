@@ -8,3 +8,7 @@
 # Nothing here serves or links to this path, but it is requested regularly.
 # 302, not 301, so browsers don't hold on to it if the path is ever needed.
 /api/auth/providers / 302
+
+# Old pages that are gone.
+/preview/* / 302
+/sketches/* /work/ 302

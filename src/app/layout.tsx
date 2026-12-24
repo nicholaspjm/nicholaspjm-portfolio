@@ -14,7 +14,7 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 // Apply saved dark mode before first paint to avoid a flash.
-const themeInit = `try{if(localStorage.getItem('npjm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`;
+const themeInit = `try{var m=/\\/map\\/?$/.test(location.pathname),t=localStorage.getItem(m?'npjm-theme-map':'npjm-theme');if(t?t==='dark':m)document.documentElement.dataset.theme='dark'}catch(e){}`;
 
 // Site-wide defaults. Each page overrides title/description and — critically —
 // sets its own `alternates.canonical`; a canonical declared here would be

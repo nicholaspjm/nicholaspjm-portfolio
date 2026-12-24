@@ -7,7 +7,9 @@
  * `mount` returns a function that undoes it all.
  */
 
-export interface FigureWork { id: string; still: string | null; clip: string | null }
+import { playYt } from "@/lib/yt";
+
+export interface FigureWork { id: string; still: string | null; clip: string | null; yt?: { id: string; start?: number } | null }
 export interface FigureData {
   works: FigureWork[];
   /** word id -> ids of the works filed under it */
@@ -97,7 +99,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     // the change travels outward from the picture that opens
     function tick(t: number) {
       const dt = Math.min(0.05, (t - last) / 1000); last = t; let moving = false;
-      items.forEach((w, i) => { const k = at < 0 ? 9 : 13 / (1 + Math.abs(i - at) * 0.07), d = want[w] - cur[w]; if (Math.abs(d) > 0.15) { cur[w] += d * (1 - Math.exp(-dt * k)); moving = true; } else cur[w] = want[w]; });
+      items.forEach((w, i) => { const k = at < 0 ? 20 : 26 / (1 + Math.abs(i - at) * 0.03), d = want[w] - cur[w]; if (Math.abs(d) > 0.15) { cur[w] += d * (1 - Math.exp(-dt * k)); moving = true; } else cur[w] = want[w]; });
       st.draw(); raf = moving && el.offsetParent ? requestAnimationFrame(tick) : 0; if (!raf) Object.assign(cur, want);
     }
     items.forEach((w) => {
@@ -137,12 +139,12 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     fig.classList.add("ready");
     const most = (list: string[]) => Math.ceil(Math.max(...list.map((i) => node[i].offsetWidth))), wide = innerWidth >= 1180, side = wide ? most(places) + 4 : 0;
     const xL = ph ? Math.round(W * 0.37) : Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2;
-    const xP = xL + (ph ? W * 0.08 : wide ? Math.max(72, W * 0.06) : 52), xE = xP + most(ids.filter((w) => node[w])) + 10, xA = xE + (wide ? Math.max(60, W * 0.045) : 44), xN = side ? W - side : W, xB = side ? xN - Math.max(72, W * 0.06) : W;
+    const xP = xL + (ph ? W * 0.08 : wide ? Math.max(52, W * 0.045) : 48), xE = xP + most(ids.filter((w) => node[w])) + 10, xA = xE + (wide ? Math.max(48, W * 0.04) : 40), xN = side ? W - side : W, xB = side ? xN - Math.max(52, W * 0.045) : W;
     // One line height for the whole figure. The list of works and the picture
     // start and end together; the columns beside them keep to the same lines,
     // spaced wider, and are as long as they are.
     const rows = columns[1].reduce((n, g) => n + g.list.length, 0) + (columns[1].length - 1) * GAP - 0.4;
-    const H = ph ? 750 : Math.max(rows * 14.5, Math.min(innerHeight - 160, rows * 18)), r = H / rows;
+    const H = ph ? 750 : Math.max(rows * 13.6, Math.min(innerHeight - 220, rows * 15.5)), r = H / rows;
     geo = { ph, W, xL, xP, xE, xA, xB, xN }; fig.style.height = H + "px";
     const css = document.documentElement.style; css.setProperty("--p", xP + "px"); css.setProperty("--x", xA + "px");
     if (ph) { main.el.style.left = "0"; main.size(W, Math.round(Math.min(W * 0.6 + 54, innerHeight * 0.4))); } else { main.el.style.left = xA + "px"; main.size(xB - xA, H); }
@@ -153,17 +155,19 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     };
     column(columns[0], xL, 1.4, 1, true); column(columns[1], xP, 1, GAP);
     // a name here has a line of detail under it
-    if (!ph) { column(columns[2], xN, Math.max(2.5, 38 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
+    if (!ph) { column(columns[2], xN, Math.max(2.4, 34 / r), 1.5); places.forEach((o) => (at[o][0] = xN)); }
     // the other ways to see it all, and the line about the artist, stand in the corners, level with the foot of the pictures
     const views = q("[data-views]"); views.style.width = xL + "px"; views.style.visibility = ph ? "hidden" : "";
     const me = q("[data-me]"); me.style.left = xN + "px"; me.style.visibility = ph || !side ? "hidden" : "";
-    aim(true);
+    settle(); aim(true);
   }
+  // the words and the works stay put, so the lines between them are drawn once
+  const settle = () => { if (!geo.ph) wires.forEach(({ a, b, kind, p }) => { if (kind === 0) p.setAttribute("d", curve(geo.xL + 8, at[a][1], geo.xP - 8, at[b][1])); }); };
   main.after = () => {
-    const { ph, W, xL, xP, xA, xB, xN, xE } = geo, mid = main.mid; if (!xL || ph) return;
+    const { ph, W, xL, xA, xB, xN, xE } = geo, mid = main.mid; if (!xL || ph) return;
     wires.forEach(({ a, b, kind, p }) => {
-      if (kind === 0) p.setAttribute("d", curve(xL + 8, at[a][1], xP - 8, at[b][1]));
-      else if (kind === 1) p.setAttribute("d", `M${n1(at[a][0] + 8)},${n1(at[a][1])}H${n1(xE)}` + onward(xE, at[a][1], xA - 5, mid[a]));
+      if (kind === 0) return;
+      if (kind === 1) p.setAttribute("d", `M${n1(at[a][0] + 8)},${n1(at[a][1])}H${n1(xE)}` + onward(xE, at[a][1], xA - 5, mid[a]));
       else if (xN < W && at[a] && main.box[b]?.style.visibility === "") p.setAttribute("d", curve(xB + 5, mid[b], xN - 8, at[a][1]));
       else p.removeAttribute("d");
     });
@@ -177,17 +181,17 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     main.aim(id, set, one && held && has[held].includes(id) ? has[held].filter((w) => w !== id) : [], now, small.matches ? 0.82 : 0.64); fig.classList.toggle("busy", awake); caption(set.length === 1 ? set[0] : id);
     wires.forEach(({ a, b, kind, p }) => p.classList.toggle("on", kind === 1 ? set.includes(a) : a === id || b === id)); cut();
     stopFilm(); const frame = one ? main.box[id] : null;
-    if (awake && one && work[id].clip && frame) filmT = setTimeout(() => startFilm(id, frame), 650);
+    if (awake && one && (work[id].clip || work[id].yt) && frame) filmT = setTimeout(() => startFilm(id, frame), 450);
   }
   const notes = byId("[data-notes] [data-id]");
   function caption(id: string | null) { cap.replaceChildren(...(id ? [...notes[id].cloneNode(true).childNodes] : [])); }
 
-  let film: HTMLVideoElement | null = null, filmT: ReturnType<typeof setTimeout> | undefined;
-  function stopFilm() { clearTimeout(filmT); if (film) { film.pause(); film.removeAttribute("src"); film.load(); film.remove(); film = null; } }
-  function startFilm(id: string, to: HTMLElement) { const v = (film = document.createElement("video")); v.muted = v.loop = v.playsInline = true; v.style.visibility = "hidden"; v.onplaying = () => { v.style.visibility = ""; }; v.src = work[id].clip!; to.append(v); v.play().catch(() => {}); }
+  let film: HTMLVideoElement | null = null, tube: (() => void) | null = null, filmT: ReturnType<typeof setTimeout> | undefined;
+  function stopFilm() { clearTimeout(filmT); tube?.(); tube = null; if (film) { film.pause(); film.removeAttribute("src"); film.load(); film.remove(); film = null; } }
+  function startFilm(id: string, to: HTMLElement) { const yt = work[id].yt; if (!work[id].clip && yt) { if (!calm) tube = playYt(to, yt.id, yt.start); return; } const v = (film = document.createElement("video")); v.muted = v.loop = v.playsInline = true; v.style.visibility = "hidden"; v.onplaying = () => { v.style.visibility = ""; }; v.src = work[id].clip!; to.append(v); v.play().catch(() => {}); }
 
   let soon: ReturnType<typeof setTimeout> | undefined;
-  function point(id: string) { clearTimeout(soon); soon = setTimeout(() => { if (over === id && awake) return; awake = true; over = id; aim(); }, 60); }
+  function point(id: string) { clearTimeout(soon); soon = setTimeout(() => { if (over === id && awake) return; awake = true; over = id; aim(); }, 0); }
   function hold(id: string | null) { clearTimeout(soon); held = kept.word = id; dispatchEvent(new Event("word")); try { history.replaceState(history.state, "", id ? "#" + id : location.pathname + location.search); } catch {} }
   function listen(e: HTMLElement, id: string) {
     on(e, "focus", () => { if (e.matches(":focus-visible")) point(id); });
@@ -202,8 +206,9 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
 
   /* ---------- the wall of pictures: a pressed word cuts it down to what it gathers ---------- */
   const cells = byId("[data-wall] .cell"), wall = root.querySelector<HTMLElement>("[data-wall]"), parts = all<HTMLElement>("[data-wall] section"), again = all("[data-wall] .side [data-word]"), only = root.querySelector<HTMLElement>("[data-only]");
+  let shown: string | null | undefined;
   function cut() {
-    if (!wall) return; const set = held && has[held]; wall.classList.toggle("cut", !!set); only!.hidden = !set; if (set) only!.querySelector("b")!.textContent = notes[held!].querySelector("b")!.textContent;
+    if (!wall || shown === held) return; shown = held; const set = held && has[held]; wall.classList.toggle("cut", !!set); only!.hidden = !set; if (set) only!.querySelector("b")!.textContent = notes[held!].querySelector("b")!.textContent;
     for (const w in cells) cells[w].hidden = !!set && !set.includes(w);
     parts.forEach((s) => { s.hidden = !!set && ![...s.querySelectorAll<HTMLElement>(".cell")].some((c) => !c.hidden); });
     again.forEach((b) => { b.classList.toggle("held", b.dataset.word === held); b.setAttribute("aria-pressed", String(b.dataset.word === held)); });
@@ -217,7 +222,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     if (!part.hidden) scrollBy({ top: part.getBoundingClientRect().top - y, behavior: "instant" });
   }));
   for (const w in cells) {
-    const shot = cells[w].querySelector<HTMLElement>(".shot"); if (!shot || !work[w].clip) continue;
+    const shot = cells[w].querySelector<HTMLElement>(".shot"); if (!shot || !(work[w].clip || work[w].yt)) continue;
     on<PointerEvent>(cells[w], "pointerenter", (e) => { if (e.pointerType !== "mouse") return; stopFilm(); filmT = setTimeout(() => startFilm(w, shot), 250); }); on(cells[w], "pointerleave", stopFilm);
   }
 

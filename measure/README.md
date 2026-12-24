@@ -63,4 +63,5 @@ Each is `[seconds since the visit began, code, ...]`.
 | `hid` `vis` `kbd` `pin` `rsz` | | tab hidden, shown; Tab key used; pinch zoom; turned or resized |
 
 Things are named from the site's own ids and addresses: `w:xx@stack` a work and where it was, `k:installations@words` a
-word, `n:coachella` a map name, `row:the-xx` a name in the list beside the map, `a:/info/@head` a link, `i:2` a picture, `bare:…` something that isn't pressable.
+word, `n:coachella` a map name, `row:the-xx` a name in the list beside the map, `a:/info/@head` a link, `i:2` a picture, `b:software@filter` a filter over the list of all work, `grown` the growing picture
+on the contact page, `about` the line about the artist, `a:youtube.com/watch/<id>@tutorials` a video, `bare:…` something that isn't pressable.

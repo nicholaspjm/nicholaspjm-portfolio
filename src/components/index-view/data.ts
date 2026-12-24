@@ -23,6 +23,7 @@ export function figureData(): FigureData {
     works: works.map((w) => ({
       id: w.id,
       still: picture(w.still),
+      yt: w.yt ?? null,
       clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
     })),
     has: Object.fromEntries(words.map((w) => [w.id, w.works])),

@@ -109,9 +109,10 @@ export default function PrivacyPage() {
           time. It never leaves your device.
         </p>
         <p>
-          Some project pages embed YouTube videos in privacy-enhanced mode
-          (youtube-nocookie.com). YouTube&rsquo;s own privacy policy applies
-          once you press play.
+          Some pages play YouTube videos in privacy-enhanced mode
+          (youtube-nocookie.com). They start without sound when they are on
+          screen or pointed at, and YouTube&rsquo;s own privacy policy applies
+          to them.
         </p>
 
         <h2>Search console reporting</h2>

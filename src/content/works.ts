@@ -30,6 +30,8 @@ export interface Work {
    *  changing either. Where a photo is stronger than the clip, leave the clip out. */
   clip?: string;
   start?: number;
+  /** A YouTube video to play instead, for work whose film is only there. */
+  yt?: { id: string; start?: number };
 }
 
 const all: Work[] = [
@@ -54,8 +56,8 @@ const all: Work[] = [
   { id: "live", slug: "live-coding", name: "Live audiovisual performances", role: "Audiovisual performance", text: "A series across 2024 and 2025, with sound and visuals built from nothing in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, live coding", role: "Live coding, visual performance", text: "A collaborative audiovisual performance in a gallery, written in code as it happens.", still: "thumbs/cat-among-animals/01.jpg" },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts, three-hour set", role: "Visual design, live performance", text: "“Far from God, Close to Heaven”: an improvised audiovisual set on the Grampian Plains in Victoria.", still: "thumbs/pitch-far-from-god/01.jpg" },
-  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, music video", role: "Music video visual design", text: "Visuals for the official “As Alive As You Need Me To Be” video.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg" },
-  { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, music video", role: "Visual effects", text: "Visual effects for the official “DON'T DIE” video, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg" },
+  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, music video", role: "Music video visual design", text: "Visuals for the official “As Alive As You Need Me To Be” video.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", yt: { id: "SnMyroAH0rg", start: 40 } },
+  { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, music video", role: "Visual effects", text: "Visual effects for the official “DON'T DIE” video, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg", yt: { id: "h3FZlwFDwy4", start: 30 } },
   { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016, “2016LYFE” video", role: "Music video visual design", text: "Whole scenes rebuilt from 3D scans for the official music video, premiered by Lyrical Lemonade.", clip: "smokedope2016-2016lyfe/04.mp4" },
   { id: "nike", slug: "nike-air-liquid-max", name: "Nike Air Liquid Max, commercial", role: "Visual effects, visual design", text: "A Gaussian-splat commercial for the launch of Nike's Air Liquid Max.", still: "thumbs/nike-air-liquid-max/IMG_0125.JPEG" },
   { id: "cheahdx", slug: "cheahdx-purespace", name: "cheahdx / Purespace, album artwork", role: "Album artwork, visual identity", text: "Album artwork and visual identity for a run of electronic music releases.", still: "thumbs/cheahdx-purespace/IMG_0010.JPEG" },

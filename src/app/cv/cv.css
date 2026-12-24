@@ -5,15 +5,15 @@
 
 .cv-title { margin-bottom: 6px; }
 .cv-name { display: none; }
-.cv-head { margin: 0; font-size: 15px; line-height: 22px; }
+.cv-head { margin: 0; font-size: calc(15px * var(--z)); line-height: calc(22px * var(--z)); }
 .cv-head a { margin-right: 14px; }
 .cv-site { display: none; }
 
-.cv-sheet { position: relative; padding-top: 16px; font-size: 15px; line-height: 20px; }
+.cv-sheet { position: relative; padding-top: 16px; font-size: calc(15px * var(--z)); line-height: calc(20px * var(--z)); }
 .cv-sheet button { white-space: nowrap; }
 
 /* on the right, level with the email address */
-.cv-actions { position: absolute; right: 0; top: -22px; margin: 0; line-height: 22px; }
+.cv-actions { position: absolute; right: 0; top: -22px; margin: 0; line-height: calc(22px * var(--z)); }
 .cv-actions button {
   margin-left: 14px;
   color: var(--link);
@@ -63,7 +63,7 @@
 /* ---- the grid ---- */
 .cv-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .cv-grid td, .cv-grid th {
-  padding: 4px 8px;
+  padding: 3px 7px;
   border: 0 solid var(--hair);
   border-width: 0 1px 1px 0;
   font-weight: 400;
@@ -73,12 +73,12 @@
 }
 .cv-grid tr > :last-child { border-right: 0; }
 .cv-grid .n { width: 28px; padding-left: 0; }
-.cv-grid .section { width: 128px; }
-.cv-grid .year { width: 70px; }
+.cv-grid .section { width: 116px; }
+.cv-grid .year { width: 62px; }
 .cv-grid .title { width: calc(var(--x) - var(--p)); }
 .cv-grid .place { width: 24%; }
-.cv-grid .n, .cv-grid .letters td { color: var(--soft); font-size: 13px; }
-.cv-grid .letters td { padding-top: 1px; padding-bottom: 1px; line-height: 17px; }
+.cv-grid .n, .cv-grid .letters td { color: var(--soft); font-size: calc(13px * var(--z)); }
+.cv-grid .letters td { padding-top: 1px; padding-bottom: 1px; line-height: calc(17px * var(--z)); }
 .cv-grid .names > * {
   position: sticky;
   top: 0;
@@ -104,7 +104,7 @@
 
 /* no room beside the tabs, so the search sits above the two actions */
 @media (min-width: 900px) and (max-width: 1179px) {
-  .cv-tabs button { font-size: 14px; }
+  .cv-tabs button { font-size: calc(14px * var(--z)); }
   .cv-find { position: absolute; right: 0; top: -58px; width: 170px; border-bottom-color: var(--hair); }
 }
 

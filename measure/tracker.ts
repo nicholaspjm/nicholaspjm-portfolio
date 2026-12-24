@@ -57,9 +57,9 @@
 
   /* ---------- what is this? ---------- */
   const slug = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
-  const ZONES: [string, string][] = [[".topnav", "head"], [".foot-nav", "foot"], [".about-this", "panel"], [".cap", "cap"], [".more-work", "more"], [".pn", "more"], [".wall", "wall"], [".list", "list"], ["[data-stack]", "stack"], [".web-map", "map"], [".tool-rows", "tools"], [".col-works", "names"], [".fig", "words"], [".filed", "filed"], [".links", "links"], [".cv-sheet,.cv-head", "cv"], [".info", "info"], [".media", "media"], [".prose", "text"]];
+  const ZONES: [string, string][] = [[".topnav", "head"], [".foot-nav", "foot"], [".about-this", "panel"], [".cap", "cap"], [".more-work", "more"], [".pn", "more"], [".wall", "wall"], [".list", "list"], ["[data-stack]", "stack"], [".views,.all-work", "views"], [".all-rows", "list"], [".visual-field", "images"], [".topics", "tutorials"], [".web-map", "map"], [".tool-rows", "tools"], [".col-works", "names"], [".fig", "words"], [".filed", "filed"], [".links", "links"], [".cv-sheet,.cv-head", "cv"], [".info", "info"], [".media", "media"], [".prose", "text"]];
   const zone = (e: Element) => ZONES.find(([s]) => e.closest(s))?.[1] ?? "page";
-  const target = (a: HTMLAnchorElement) => /^(mailto|tel):/.exec(a.href)?.[1] ?? (a.origin === location.origin ? a.pathname + a.hash : a.host.replace(/^www\./, "") + a.pathname).slice(0, 80);
+  const target = (a: HTMLAnchorElement) => /^(mailto|tel):/.exec(a.href)?.[1] ?? (a.origin === location.origin ? a.pathname + a.hash : a.host.replace(/^www\./, "") + a.pathname + (a.pathname === "/watch" ? "/" + new URLSearchParams(a.search).get("v") : "")).slice(0, 80);
   const place = (e: Element, s: string) => [...d.querySelectorAll(s)].indexOf(e);
   /** A name for whatever is under the pointer, made only of the site's own ids, addresses and headings. */
   function name(t: Element | null): string {
@@ -79,6 +79,9 @@
       const n = [...d.querySelectorAll<HTMLElement>("svg .n")].find((x) => x.getAttribute("aria-label") === e!.textContent);
       return n ? "panel:" + n.dataset.id : "panel";
     }
+    if (up(".grown")) return "grown";
+    if (up(".me,.me-line")) return "about";
+    if ((e = up(".sort-row button"))) return `b:${slug(e.textContent)}@filter`;
     if (up(".dark-toggle")) return "dark";
     if (up("[data-more]")) return "b:more@cap";
     if ((e = up(".zoom button"))) return `b:${slug(e.textContent)}@map`;
@@ -104,7 +107,7 @@
   const active = () => !d.hidden && Date.now() - last < IDLE;
 
   /* what was on screen, and for how long */
-  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet";
+  const LOOK = ".fig .k,.fig .p,.fig .t,[data-stack],.wall .cell,.wall h2,.list .row,.web svg[role],.ringed,.web-list,.tool-rows li,.info section,.prose p,.credits,.filed,.links,.gallery-item,.blockmedia,.more-work .cell,.foot-nav,.work-rows li,.cv-sheet,.vblob,.grown,.me,.me-line,.topics .vid-cell";
   const label = new Map<Element, string>(), since = new Map<Element, number>();
   let shown = new Map<string, number>();
   const io = new IntersectionObserver((list) => {

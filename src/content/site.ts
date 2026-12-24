@@ -21,7 +21,6 @@ export const site: SiteInfo = {
   nav: [
     { label: "Index", href: "/" },
     { label: "Work", href: "/work" },
-    { label: "Sketches", href: "/sketches" },
     { label: "CV", href: "/cv" },
     { label: "Info", href: "/info" },
   ],

@@ -139,12 +139,15 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
     for (const n of nodes) { n.x = n.tx = n.hx; n.y = n.ty = n.hy; }
-    place(); onLight = scene;
+    place(); onLight = scene; plansOf.clear();
+    // while nothing else is going on, so that pointing never waits for it
+    const ahead = nodes.slice(), next = () => { const n = ahead.pop(); if (!n) return; if (!plansOf.has(n)) plansOf.set(n, solve(n)); idle = setTimeout(next, 12); }; idle = setTimeout(next, 900);
   }
+  interface Scene { set: [N, Box][]; to: number[][]; away: Set<N> }
+  const plansOf = new Map<N, Scene>(); let idle: ReturnType<typeof setTimeout> | undefined;
   /** pictures open beside the names pointed at, and the rest step aside for them */
-  function scene() {
-    for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.el.classList.remove("away"); } gP.replaceChildren(); pics = [];
-    const c = lit(); if (!c) return move();
+  function solve(c: N): Scene {
+    const was = nodes.map((n) => [n.tx, n.ty]); for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; }
     const own = c.type === "w", on = new Set<N>([c, ...c.near]), rest = nodes.filter((n) => !on.has(n)), under = own ? 19 : 0, end = H - foot;
     const from = (own ? [c] : [...c.near]).filter((n) => links[n.id]?.still), many = from.length, tight = (n: N) => [...on].filter((m) => Math.hypot(m.hx - n.hx, (m.hy - n.hy) * 2) < 200).length;
     from.sort((a, b) => tight(b) - tight(a)); // the ones with least room round them choose first
@@ -164,42 +167,52 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     // the largest size at which every one finds a place, or else the most that do
     let set: [N, Box][] = [];
     for (const w of own ? [264, 210] : many < 5 ? [190, 158, 132, 112, 96] : many < 9 ? [138, 114, 96, 84] : [108, 90, 76, 66]) { for (let go = 0; go < 4 && set.length < many; go++) { const t = attempt(w), had = new Set(t.map(([n]) => n)); if (t.length > set.length) set = t; from.sort((a, b) => Number(had.has(a)) - Number(had.has(b))); } if (set.length === many) break; }
-    pics = set.map(([, b]) => b);
-    for (const [n, b] of set) {
-      const { rx, ry } = b, g = make("g", { class: "pic", "data-id": n.id, transform: `translate(${f(b.tx)},${f(b.ty)})` }, gP), pop = make("g", {}, g) as SVGGElement;
-      make("rect", { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }, pop); make("image", { href: links[n.id].still!, x: -rx, y: -ry, width: rx * 2, height: ry * 2 - under, preserveAspectRatio: "xMidYMid slice" }, pop);
-      if (under) make("text", { x: -rx, y: ry - 7 }, pop).textContent = links[n.id].note;
-      // it opens out of its name
-      if (!calm) pop.animate([{ transform: `translate(${f(n.hx - b.tx)}px,${f(n.hy - b.ty)}px) scale(.12)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.8,.25,1)" });
-    }
+    const pics = set.map(([, b]) => b);
     const all: Box[] = [...nodes, ...pics], firm = new Set<Box>([...on, ...pics]);
     for (let go = 0; go < 160 && pics.length; go++) {
       let hits = 0;
       for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j], dx = b.tx - a.tx, dy = b.ty - a.ty, ox = a.rx + b.rx + 10 - Math.abs(dx), oy = a.ry + b.ry + 6 - Math.abs(dy), fa = firm.has(a), fb = firm.has(b); if (ox <= 0 || oy <= 0 || (fa && fb)) continue; if (Math.min(ox, oy) > 0.6) hits++; const wa = fa ? 0 : fb ? 1 : 0.5; if (oy <= ox) { const p = (dy < 0 ? -1 : 1) * oy; a.ty -= p * wa; b.ty += p * (1 - wa); } else { const p = (dx < 0 ? -1 : 1) * ox; a.tx -= p * wa; b.tx += p * (1 - wa); } }
       for (const n of rest) { n.tx = clamp(n.tx, n.rx + 6, W - n.rx - 6); n.ty = clamp(n.ty, n.ry + 6, end - n.ry); } if (!hits) break;
     }
+    const away = new Set<N>();
     // no room left for these: they go rather than sit on top of something
-    rest.forEach((n, i) => { if ([...firm, ...rest.slice(0, i).filter((m) => !m.el.classList.contains("away"))].some((m) => clash(n, m, -3))) n.el.classList.add("away"); });
-    ease = 11; move();
+    rest.forEach((n, i) => { if ([...firm, ...rest.slice(0, i).filter((m) => !away.has(m))].some((m) => clash(n, m, -3))) away.add(n); });
+    const to = nodes.map((n) => [n.tx, n.ty]); nodes.forEach((n, i) => { [n.tx, n.ty] = was[i]; });
+    return { set, to, away };
   }
-  function place() {
-    for (const n of nodes) n.el.setAttribute("transform", `translate(${f(n.x)},${f(n.y)})`);
+  function scene() {
+    gP.replaceChildren(); pics = []; const c = lit();
+    if (!c) { for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.el.classList.remove("away"); } return move(); }
+    const plan = plansOf.get(c) ?? solve(c), under = c.type === "w" ? 19 : 0; plansOf.set(c, plan);
+    nodes.forEach((n, i) => { [n.tx, n.ty] = plan.to[i]; n.el.classList.toggle("away", plan.away.has(n)); }); pics = plan.set.map(([, b]) => b);
+    for (const [n, b] of plan.set) {
+      const { rx, ry } = b, g = make("g", { class: "pic", "data-id": n.id, transform: `translate(${f(b.tx)},${f(b.ty)})` }, gP), pop = make("g", {}, g) as SVGGElement;
+      make("rect", { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }, pop); make("image", { href: links[n.id].still!, x: -rx, y: -ry, width: rx * 2, height: ry * 2 - under, preserveAspectRatio: "xMidYMid slice" }, pop);
+      if (under) make("text", { x: -rx, y: ry - 7 }, pop).textContent = links[n.id].note;
+      // it opens out of its name
+      if (!calm) pop.animate([{ transform: `translate(${f(n.hx - b.tx)}px,${f(n.hy - b.ty)}px) scale(.12)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 190, easing: "cubic-bezier(.2,.8,.25,1)" });
+    }
+    move();
+  }
+  function place(moved?: Set<N>) {
+    for (const n of moved ?? nodes) n.el.setAttribute("transform", `translate(${f(n.x)},${f(n.y)})`);
     for (const { s, t, el, bend } of edges) {
+      if (moved && !moved.has(s) && !moved.has(t)) continue;
       const dx = t.x - s.x, dy = t.y - s.y, mx = (s.x + t.x) / 2 - dy * bend, my = (s.y + t.y) / 2 + dx * bend, end = (n: N) => { const ux = mx - n.x, uy = my - n.y, m = Math.hypot(ux, uy) || 1, r = Math.min(m, rim(n, ux / m, uy / m) + 2); return `${f(n.x + (ux / m) * r)},${f(n.y + (uy / m) * r)}`; };
       el.setAttribute("d", `M${end(s)}Q${f(mx)},${f(my)} ${end(t)}`);
     }
   }
-  let ease = 11, last = 0;
+  const ease = 20; let last = 0;
   function move() {
     if (calm) { for (const n of nodes) { n.x = n.tx; n.y = n.ty; } return place(); }
     if (raf) return; last = performance.now();
-    const tick = (t: number) => { const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * ease); last = t; let more = false; for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; more = true; } else { n.x = n.tx; n.y = n.ty; } } place(); raf = more ? requestAnimationFrame(tick) : 0; };
+    const tick = (t: number) => { const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * ease); last = t; const moved = new Set<N>(); let more = false; for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (dx || dy) moved.add(n); if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; more = true; } else { n.x = n.tx; n.y = n.ty; } } place(moved); raf = more ? requestAnimationFrame(tick) : 0; };
     raf = requestAnimationFrame(tick);
   }
 
   /* ---------- ring ---------- */
   function ring() {
-    gather(input.nodes, joins); const size = 12.5, lead = 13.5, room = Math.max(...nodes.flatMap((n) => wrap(n.label, 17).map((l) => wide(l, size)))) + 16, end = H - foot, cx = W / 2, cy = end / 2 + 2, ry = end / 2 - room, rx = Math.min(W / 2 - room, ry * 1.62);
+    gather(input.nodes, joins); const size = 13, lead = 14, room = Math.max(...nodes.flatMap((n) => wrap(n.label, 17).map((l) => wide(l, size)))) + 16, end = H - foot, cx = W / 2, cy = end / 2 + 2, ry = end / 2 - room, rx = Math.min(W / 2 - room, ry * 1.62);
     const slots: (N | null)[] = []; nodes.forEach((n, i) => { if (i && nodes[i - 1].part !== n.part) { slots.push(null); if (nodes[i - 1].type !== "w" && n.type === "w") slots.push(null); } slots.push(n); }); slots.push(null, null);
     // even steps along the ellipse, words to the left and works to the right
     const R: number[][] = []; let L = 0; for (let i = 0; i <= 3000; i++) { const t = (i / 3000) * 6.28319, x = Math.cos(t) * rx, y = Math.sin(t) * ry; if (i) L += Math.hypot(x - R[i - 1][0], y - R[i - 1][1]); R.push([x, y, L]); }
@@ -230,13 +243,13 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   let wait: ReturnType<typeof setTimeout> | undefined, mx = -1, my = -1;
   const point = (n: N | null) => { clearTimeout(wait); if (n === over) return; over = n; input.over?.(n?.id ?? null); light(); };
   // the network waits a moment, so that crossing it does not set everything moving
-  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over) wait = setTimeout(() => point(n), look === "network" ? (n ? 70 : 260) : 0); };
+  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over) wait = setTimeout(() => point(n), look === "network" ? (n ? 25 : 160) : 0); };
   const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
 
   /* ---------- moving about, in the network ---------- */
   let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false; const free = look === "network";
   const put = (v: number[]) => { view = v; svg.setAttribute("viewBox", v.map(f).join(" ")); };
-  function glide(to: number[]) { cancelAnimationFrame(slide); if (calm) return put(to); const a = view, t0 = performance.now(), t = (n: number) => { const k = Math.min(1, (n - t0) / 600), z = 1 - (1 - k) ** 3; put(a.map((p, i) => p + (to[i] - p) * z)); if (k < 1) slide = requestAnimationFrame(t); }; slide = requestAnimationFrame(t); }
+  function glide(to: number[]) { cancelAnimationFrame(slide); if (calm) return put(to); const a = view, t0 = performance.now(), t = (n: number) => { const k = Math.min(1, (n - t0) / 380), z = 1 - (1 - k) ** 3; put(a.map((p, i) => p + (to[i] - p) * z)); if (k < 1) slide = requestAnimationFrame(t); }; slide = requestAnimationFrame(t); }
   function zoom(by: number, x = 0.5, y = 0.5, now = false) { const w = clamp(view[2] / by, W / 4, W * 1.15), z = w / view[2], ax = view[0] + x * view[2], ay = view[1] + y * view[3], to = [ax - (ax - view[0]) * z, ay - (ay - view[1]) * z, w, view[3] * z]; if (now) { cancelAnimationFrame(slide); put(to); } else glide(to); }
   /** everything lit, clear of the panel */
   function show(c: N) {
@@ -259,12 +272,12 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   on("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }); on("focusout", () => soon(null));
 
   /* ---------- fitting the window ---------- */
-  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); raf = 0; onLight = recolour = null; pics = []; over = null; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
+  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
     frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
-    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? Math.max(1, 900 / w, (inside ? 770 : 810) / h) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
+    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
     if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
     svg.classList.add("ready"); light();
   }

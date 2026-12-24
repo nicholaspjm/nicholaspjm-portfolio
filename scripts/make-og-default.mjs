@@ -1,6 +1,6 @@
 /**
  * Builds public/og-default.png — the 1200x630 card shown when a page has no
- * image of its own (home, /work, /cv, /info, /sketches, and any project that
+ * image of its own (home, /work, /cv, /info, and any project that
  * leads with a video rather than a still).
  *
  * Run by hand, and the PNG is COMMITTED:
