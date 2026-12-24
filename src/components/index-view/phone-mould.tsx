@@ -15,21 +15,21 @@ const PLACES: Record<string, Place> = {
   installations: { x: 71, y: 63.5, to: ["recent-visuals"] }, "music-videos": { x: 27, y: 64.5, to: ["festivals"] }, software: { x: 74, y: 81, to: ["installations"] }, "live-sets": { x: 23, y: 81, to: ["music-videos", "software"] },
   // names most people will know, beside what they are
   a7x: { x: 69, y: 11.5, plain: true, to: ["tours", "recent-gigs"] }, xx: { x: 90, y: 29, plain: true, to: ["tours"] }, meredith: { x: 21, y: 26, plain: true, to: ["festivals", "recent-gigs"] }, a326: { x: 16, y: 44, plain: true, to: ["festivals"] },
-  nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, chadstone: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 91, plain: true, to: ["live-sets"] },
+  nin: { x: 28, y: 73, plain: true, to: ["music-videos"] }, nike: { x: 86, y: 44, plain: true, to: ["recent-visuals"] }, hybrid: { x: 78, y: 72, plain: true, to: ["installations"] }, woven: { x: 72, y: 91, plain: true, to: ["software"] }, pitchffg: { x: 27, y: 91, plain: true, to: ["live-sets"] },
 };
 const JOINS = Object.entries(PLACES).flatMap(([id, p]) => (p.to ?? []).map((o) => [id, o])) as [string, string][];
 
 /** Names for the first screen, where the maps' own would say too little. */
-const CALLED: Record<string, string> = { a326: "a3 festival", chadstone: "chadstone", pitchffg: "pitch music & arts" };
+const CALLED: Record<string, string> = { a326: "a3 festival", hybrid: "hybrid 1.0", pitchffg: "pitch music & arts" };
 
 /** What it grows on into, further down: the selected works, then every other work once, under what it is best known as. Those without a picture yet are names. */
 const PARTS: [word: string, works: string][] = [
-  ["selected", "xx a7x nin nike chadstone a326 organica woven"],
+  ["selected", "xx a7x nin nike hybrid a326 organica woven"],
   ["tours", "murph threadtour nabii"],
-  ["festivals", "meredith topia ftc26 pitch26 a3 ftc25 ravyn"],
+  ["festivals", "meredith pitch26 ftc26 ravyn a3 topia ftc25"],
   ["music-videos", "odetari smoke"],
-  ["installations", "hybrid mach1 forgotten atmos"],
-  ["live-sets", "pitchffg nu syserror live ryozenji cat thread handclap"],
+  ["installations", "mach1 chadstone forgotten atmos"],
+  ["live-sets", "ryozenji syserror nu handclap cat live thread pitchffg"],
   ["generative-art", "cheahdx autumn"],
   ["software", "cuecue dream patchplot gobo nts"],
   ["teaching", "gum touchco"],

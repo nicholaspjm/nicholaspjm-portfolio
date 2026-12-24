@@ -14,6 +14,10 @@ export const project: Project = {
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner", "GLSL"],
   images: [
+    { video: "/videos/projects/for-the-cause-25/orb-green.mp4", caption: "Main-stage visual" },
+    { video: "/videos/projects/for-the-cause-25/orb-lime.mp4", caption: "Main-stage visual" },
+    { video: "/videos/projects/for-the-cause-25/orb-red.mp4", caption: "Main-stage visual" },
+    { video: "/videos/projects/for-the-cause-25/orb-teal.mp4", caption: "Main-stage visual" },
     { src: "/images/projects/for-the-cause-25/01.jpg", caption: "For The Cause, Boonwurrung Country" },
   ],
   blocks: [
@@ -32,7 +36,7 @@ export const project: Project = {
     },
     {
       kind: "video",
-      src: "/videos/projects/for-the-cause-25/01.mp4",
+      src: "/videos/projects/for-the-cause-25/orb-gold.mp4",
       ratio: "16/9",
       caption: "Main-stage visual",
     },

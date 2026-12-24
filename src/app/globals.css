@@ -164,6 +164,7 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 
 /* to compare a few ways of drawing something, before one is chosen (try-bar.tsx) */
 .try-bar { position: fixed; right: 14px; bottom: 12px; z-index: 60; margin: 0; padding: 5px 10px; border: 1px solid; background: var(--bg); font: 13px/18px var(--font-data); }
+.try-bar[data-what="names"] { bottom: 50px; }
 .try-bar button { margin-left: 10px; padding: 0 5px; text-decoration: underline; }
 .try-bar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); text-decoration: none; }
 @media (max-width: 899px) { .try-bar { display: none; } }
@@ -282,8 +283,9 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 .joined { margin-top: 44px; }
 .joined .wall { margin-top: 0; }
 .shown { display: none; }
-.joined.was > .ringed { width: min(100%, calc(1180px * var(--z))); height: clamp(660px, calc(100dvh - 60px), 900px); margin: 0 auto 20px; }
-.joined.was { margin-top: 14px; }
+.joined.was > .ringed { width: min(100%, calc(1180px * var(--z))); height: clamp(660px, calc(100dvh - 60px), 900px); margin: 0 auto; }
+.joined.was { margin-top: 64px; }
+.joined.was .beside { padding-top: 84px; }
 /* its names reach a little further to the left than to the right */
 .joined.was > .ringed { left: 6px; }
 .joined.was .wall section:first-of-type { border-top: 0; }
@@ -348,7 +350,7 @@ body:has(.web) .foot-nav { display: none; }
   /* the places by country, under the map */
   .web .web-list { display: contents; }
   .web-list > div { order: 2; padding: 0 14px; font: 16px/26px var(--font-body); }
-  .web .web-list > div:first-child { display: none; }
+  .web .web-list > .tours { display: none; }
   .web-side { order: 1; }
   .web-list > div + div h2 { margin-top: 16px; font-weight: 700; }
   .web .web-list button { display: inline-block; width: auto; margin: 0 10px 0 -4px; text-decoration: underline; }

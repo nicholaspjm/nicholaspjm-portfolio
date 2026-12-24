@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { MapNode } from "@/content/map";
 import { places, tours } from "@/content/world";
+import { Now } from "./now";
+import { halves } from "@/content/works";
 import { kept } from "./engine";
 import { LOOKS, mountMap, type Look, type MapHandle, type Plans } from "./practice-engine";
 import { TryBar, useTried } from "./try-bar";
@@ -40,7 +42,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const [look, setLook] = useState<View | null>(null);
   const [by, setBy] = useState<"chance" | "choice" | undefined>();
   const [over, setOver] = useState<string | null>(null);
-  const [plan, setPlan] = useState<Plans | null>(null), radial = useTried("radial"), ground = useTried("names"), shape = look === "ring" ? radial : ground, [turn, setTurn] = useState(-1);
+  const [plan, setPlan] = useState<Plans | null>(null), radial = useTried("radial"), ground = useTried("names"), organic = useTried("organic"), shape = look === "ring" ? radial : ground, [turn, setTurn] = useState(-1);
 
   const pick = useCallback((id: string | null) => {
     setHeld(id); kept.word = nodes.find((x) => x.id === id)?.word ?? null;
@@ -72,9 +74,9 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   }, [look]);
   useEffect(() => {
     if (!look || look === "world" || !drawn) return;
-    const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, shape, pick, over: setOver }));
+    const h = (handle.current = mountMap(svg.current!, canvas.current, { nodes, joins, look, links, plans: plan, shape, opens: organic === 2, pick, over: setOver }));
     return () => { h.stop(); handle.current = null; };
-  }, [nodes, joins, look, drawn, plan, links, pick, shape]);
+  }, [nodes, joins, look, drawn, plan, links, pick, shape, organic]);
 
   useEffect(() => { handle.current?.hold(held); }, [held, look, drawn]);
 
@@ -87,7 +89,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     // on a phone it is at the foot of the screen, or at the head when the name pressed is lower down
     if (small()) { const n = map.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(); if (n && n.bottom > innerHeight * 0.52) { b.style.top = "12px"; b.style.bottom = "auto"; } return; }
     if (look === "network" || look === "world") return;
-    const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit")].map((e) => e.getBoundingClientRect());
+    const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit, .pic")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
     for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
       const n = lit.filter((r) => r.right > x - 6 && r.left < x + w + 6 && r.bottom > y - 6 && r.top < y + h + 6).length; if (n < least) { least = n; best = [x, y]; }
@@ -110,11 +112,11 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const nearWorks = near.filter((n) => n.type === "w"), nearRest = near.filter((n) => n.type !== "w");
 
   const years = [...new Set(works.map((w) => w.year.slice(0, 4)))].sort().reverse(), lit = over ?? held;
-  // left alone, the world goes through the tours one at a time, but not on a phone
+  // left alone, the world turns, and the tours are drawn on it one at a time, but not on a phone
   const alone = world && !lit;
   useEffect(() => {
     if (!alone || small() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const next = () => { if (!document.hidden) setTurn((t) => (t + 1) % tourIds.length); }, first = setTimeout(next, 700), then = setInterval(next, 7000);
+    const next = () => { if (!document.hidden) setTurn((t) => (t + 1) % tourIds.length); }, first = setTimeout(next, 1200), then = setInterval(next, 18000);
     return () => { clearTimeout(first); clearInterval(then); };
   }, [alone]);
   // what is lit in the world: a place, or everywhere a work has been
@@ -132,8 +134,14 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       <div className="web-list">
         {world && (
           <div>
+            <h2>Right now</h2>
+            <Now held={held} lights={lights} pick={from} over={setOver} />
+          </div>
+        )}
+        {world && (
+          <div className="tours">
             <h2>On tour</h2>
-            {tourIds.map((id) => <button type="button" key={id} data-id={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => from(id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{works.find((w) => w.id === id)!.name.split(", ").map((part, i) => <span key={part}>{i > 0 && ", "}{part}</span>)}</button>)}
+            {tourIds.map((id) => <button type="button" key={id} data-id={id} className={id === shown ? "on" : undefined} aria-pressed={id === held} onClick={() => from(id)} onPointerEnter={() => setOver(id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(id)} onBlur={() => setOver(null)}>{halves(works.find((w) => w.id === id)!.name)[0]}</button>)}
           </div>
         )}
         {world ? areas.map((a) => (
@@ -147,7 +155,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           <div key={y}>
             <h2>{y}</h2>
             {works.filter((w) => w.year.startsWith(y)).map((w) => (
-              <button type="button" key={w.id} className={w.id === lit ? "on" : undefined} aria-pressed={w.id === held} onClick={() => pick(w.id === held ? null : w.id)} onPointerEnter={() => point(w.id)} onPointerLeave={() => point(null)}>{w.name}</button>
+              <button type="button" key={w.id} className={w.id === lit ? "on" : undefined} aria-pressed={w.id === held} onClick={() => pick(w.id === held ? null : w.id)} onPointerEnter={() => point(w.id)} onPointerLeave={() => point(null)}>{halves(w.name)[0]}</button>
             ))}
           </div>
         ))}
@@ -156,7 +164,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       <div className="looks" role="group" aria-label="Ways of drawing the map">
         {(Object.keys(VIEWS) as View[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
       </div>
-      {world ? <><WorldMap lit={lights} tour={shown} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
+      {world ? <><WorldMap lit={lights} tour={shown} alone={alone} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
@@ -164,7 +172,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           <g data-pics />
         </svg>
         {look === "ring" && <TryBar what="radial" />}
-        {look === "mould" && <TryBar what="names" />}
+        {look === "mould" && <><TryBar what="organic" /><TryBar what="names" /></>}
         {look === "network" && <p className="zoom">
           <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
           <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>
@@ -209,7 +217,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           {work ? (
             <>
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
-              {work.still && look !== "network" && (!world || small()) && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
+              {work.still && look !== "network" && !(look === "mould" && organic === 2) && (!world || small()) && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
               {work.text && <p>{work.text}</p>}
               {!world && nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}

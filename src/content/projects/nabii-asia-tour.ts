@@ -15,6 +15,20 @@ export const project: Project = {
   role: "Visual design",
   categories: ["Tour", "Visuals"],
   tags: ["TouchDesigner"],
+  images: [
+    { video: "/videos/projects/nabii-asia-tour/sunset.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/02.jpg", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/hearts.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/03.jpg", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/sky.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/04.jpg", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/notes.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/05.jpg", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/render.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/06.jpg", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/garden.mp4", caption: "Tour visual" },
+    { src: "/images/projects/nabii-asia-tour/01.jpg", caption: "Tour visual" },
+  ],
   blocks: [
     {
       kind: "text",

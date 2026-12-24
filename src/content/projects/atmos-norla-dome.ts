@@ -15,6 +15,13 @@ export const project: Project = {
   role: "Visual design, live performance",
   categories: ["Live Visuals", "Projection Mapping"],
   tags: ["TouchDesigner"],
+  images: [
+    { video: "/videos/projects/atmos-norla-dome/img-1123.mp4", caption: "Norla Dome" },
+    { src: "/images/projects/atmos-norla-dome/03.jpg", caption: "Norla Dome" },
+    { src: "/images/projects/atmos-norla-dome/04.jpg", caption: "Norla Dome" },
+    { video: "/videos/projects/atmos-norla-dome/img-1141.mp4", caption: "Norla Dome" },
+    { src: "/images/projects/atmos-norla-dome/05.jpg", caption: "Norla Dome" },
+  ],
   blocks: [
     {
       kind: "text",

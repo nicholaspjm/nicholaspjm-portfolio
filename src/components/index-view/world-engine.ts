@@ -11,12 +11,14 @@
  *
  * In a wide window the names stand in two columns, one at each side.
  *
- * The globe and the round one can be turned by dragging.
+ * The globe and the round one can be turned by dragging. Left alone, the globe
+ * turns by itself, always at the same slow speed, while the tours are drawn on
+ * it one after another. Where the work is being made now goes on and off.
  */
-import { land, places, tours, water } from "@/content/world";
+import { land, places, tours, water, whereNow } from "@/content/world";
 
 export interface WorldInput { way: number; pick(id: string | null): void; over(id: string | null): void }
-export interface WorldHandle { light(ids: string[], tour: string | null): void; centre(id: string | null): void; stop(): void }
+export interface WorldHandle { light(ids: string[], tour: string | null, alone?: boolean): void; centre(id: string | null): void; stop(): void }
 
 /** A phone, either way up. The same is in globals.css, for what is round the map. */
 export const PHONE = "(max-width: 699px), (max-width: 960px) and (max-height: 500px)";
@@ -29,6 +31,8 @@ const up = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / 
 const TALL = up(TOP) - up(FOOT);
 const unit = ([lon, lat]: number[]) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
 const back2 = (z: number[]) => [Math.atan2(z[1], z[0]) / RAD, Math.asin(Math.max(-1, Math.min(1, z[2]))) / RAD];
+/** Degrees a second: turning by itself, drawing a tour, drawing one while it turns by itself. The latitude it settles at. */
+const TURN = 5, ALONG = 62, IDLE = 48, LEAN = 6;
 const spin = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Part of the way from one place to another, the short way round. */
@@ -52,15 +56,17 @@ interface Pane { kind: "globe" | "round" | "sheet"; box: number[]; cell(x: numbe
 export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldHandle {
   const { way } = input, frame = canvas.parentElement!, c = canvas.getContext("2d")!, off = new AbortController(), { signal } = off, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, whose = share();
   const back = document.createElement("canvas"), b = back.getContext("2d")!, index = (id: string) => places.findIndex((p) => p.id === id);
-  let W = 0, H = 0, D = 1, phone = false, panes: Pane[] = [], raf = 0, was = "", painted = "", lit = new Set<number>(), tour: number[] = [], drawn = 0, turned = -1e9, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
+  let W = 0, H = 0, D = 1, phone = false, panes: Pane[] = [], raf = 0, was = "", painted = "", gone = 0, lit = new Set<number>(), tour: number[] = [], drawn = 0, turned = -1e9, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
   /** where the globe and the round one are seen from */
   const view = { lon: places[0].at[0], lat: places[0].at[1], to: null as number[] | null, quick: 0.1 };
+  let alone = false, clock = 0, speed = 0, blink = 0, trail = 0, ends: number[] = [];
   const cell = (lon: number, lat: number) => clamp(((90 - lat) * 4) | 0, 0, RH - 1) * RW + ((((lon + 180) * 4) | 0) + RW) % RW;
   /** latitude for a height on the sheet, looked up */
   const LAT = Float32Array.from({ length: 1000 }, (_, i) => Math.atan(Math.sinh((up(TOP) - (i / 999) * TALL) * RAD)) / RAD);
   /** all of what is joined: every tour, and a line home for whatever is in none */
   const routes = Object.values(tours).map((t) => t.map(index)), inTour = new Set(routes.flat()), singles = places.map((_, n) => n).filter((n) => n && !inTour.has(n)).map((n) => [0, n]);
 
+  const HERE = index(whereNow().place);
   const across = (lon: number) => (((lon - FROM) % 360) + 360) % 360;
   const globe = (cx: number, cy: number, r: number): Pane => ({
     kind: "globe", box: [cx - r, cy - r, cx + r, cy + r],
@@ -80,15 +86,16 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   };
 
   /* ---------- the land ---------- */
-  let pixels: ImageData | null = null;
+  let pixels: ImageData | null = null, seenFrom = "";
   function ground() {
-    const now = [view.lon, view.lat, [...lit].join(), ink, W, H].join(); if (now === painted) return; painted = now;
+    const now = [[...lit].join(), ink, W, H].join(), all = now !== painted; painted = now;
     const px = 2, w = Math.ceil(W / px), h = Math.ceil(H / px); if (back.width !== w || back.height !== h) { back.width = w; back.height = h; pixels = null; }
-    pixels ??= b.createImageData(w, h); const d = pixels.data, any = lit.size > 0; new Uint32Array(d.buffer).fill(0);
+    pixels ??= b.createImageData(w, h); const d = pixels.data, any = lit.size > 0, dots = new Uint32Array(d.buffer); if (all) dots.fill(0); const eye = `${view.lon},${view.lat}`; if (!all && eye === seenFrom) return; seenFrom = eye;
     for (const p of panes) {
+      if (!all && p.kind === "sheet") continue;
       const x0 = Math.max(0, (p.box[0] / px) | 0), x1 = Math.min(w, Math.ceil(p.box[2] / px)), y0 = Math.max(0, (p.box[1] / px) | 0), y1 = Math.min(h, Math.ceil(p.box[3] / px));
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-        const q = p.cell(x * px + 1, y * px + 1); if (q < 0) continue; const n = whose[q]; if (!n) continue;
+        const q = p.cell(x * px + 1, y * px + 1); if (q < 0) continue; const n = whose[q]; if (!all) dots[y * w + x] = 0; if (!n) continue;
         const grain = (52.9829189 * ((0.06711056 * x + 0.00583715 * y) % 1)) % 1, tone = (n === BARE ? 0.27 : lit.has(n - 1) ? 1.4 : any ? 0.36 : 0.5) * (p.shade ? p.shade(x * px + 1, y * px + 1) : 1);
         if (tone > grain) { const i = (y * w + x) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255; }
       }
@@ -126,7 +133,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     for (const t of routes) for (let i = 1; i < t.length; i++) { const on = !tour.length && any && (lit.has(t[i]) || lit.has(t[i - 1])); trace(way2(p, t[i - 1], t[i]), on ? 1.5 : 0.8, on ? 1 : faint); }
     for (const [a, e] of singles) { const on = !tour.length && lit.has(e); trace(way2(p, a, e), on ? 1.5 : 0.8, on ? 1 : faint); }
     if (tour.length > 1) { const all = tour.slice(1).flatMap((n, i) => way2(p, tour[i], n)); trace(all.slice(0, Math.ceil(all.length * drawn)), 1.8, 1, true); }
-    c.fillStyle = ink; places.forEach((q, n) => { const [x, y, seen] = p.spot(q.at), on = lit.has(n), z = on ? 3.5 : 2.5; if (!seen) return; c.fillStyle = bg; c.fillRect(x - z - 1, y - z - 1, z * 2 + 2, z * 2 + 2); c.fillStyle = ink; c.globalAlpha = any && !on ? 0.5 : 1; c.fillRect(x - z, y - z, z * 2, z * 2); c.globalAlpha = 1; });
+    c.fillStyle = ink; places.forEach((q, n) => { const [x, y, seen] = p.spot(q.at), on = lit.has(n), z = on ? 3.5 : 2.5; if (!seen) return; c.fillStyle = bg; c.fillRect(x - z - 1, y - z - 1, z * 2 + 2, z * 2 + 2); c.fillStyle = ink; c.globalAlpha = any && !on && n !== HERE ? 0.5 : 1; c.fillRect(x - z, y - z, z * 2, z * 2); if (n === HERE && (calm || !(blink & 1))) { c.strokeStyle = ink; c.lineWidth = 1.2; c.strokeRect(x - 7, y - 7, 14, 14); } c.globalAlpha = 1; });
   }
   /** The same place on the globe and on the sheet. */
   function pairs() {
@@ -173,21 +180,30 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   }
 
   /* ---------- drawing ---------- */
-  function draw() {
-    raf = 0; if (!W || !panes.length) return; let more = false;
-    if (tour.length > 1 && drawn < 1) {
-      drawn = calm ? 1 : Math.min(1, drawn + 0.03 / tour.length + 0.0024); more = true;
-      // the globe goes along, unless it was turned by hand a moment ago
-      if (way !== 2 && !grab && performance.now() - turned > 5000) { const x = drawn * (tour.length - 1), i = Math.min(tour.length - 2, x | 0); view.to = between(places[tour[i]].at, places[tour[i + 1]].at).at(x - i); view.quick = 0.12; }
+  /** How far along a tour each city is, as a share of all the ground it covers: a long way takes longer than a short one. */
+  function measure() { let sum = 0; ends = tour.map((n, i) => (sum += i ? between(places[tour[i - 1]].at, places[n].at).g / RAD + 4 : 0)); trail = sum; }
+  function draw(t: number) {
+    raf = 0; if (!W || !panes.length) return; let more = false; const dt = clock ? Math.min(0.05, (t - clock) / 1000) : 0.016, mine = grab || performance.now() - turned < 5000; clock = t;
+    if (tour.length > 1 && gone < trail) {
+      gone = calm ? trail : Math.min(trail, gone + dt * (alone ? IDLE : ALONG)); more = true;
+      const i = Math.max(1, ends.findIndex((x) => x >= gone)), part = (gone - ends[i - 1]) / (ends[i] - ends[i - 1]); drawn = (i - 1 + part) / (tour.length - 1);
+      // asked for, the globe goes along with it, unless it was turned by hand a moment ago
+      if (way !== 2 && !alone && !mine) { view.to = between(places[tour[i - 1]].at, places[tour[i]].at).at(part); view.quick = 0.05; }
     }
-    if (view.to) { const { g, at } = between([view.lon, view.lat], view.to), [lon, lat] = calm || g < 0.004 ? view.to : at(view.quick); view.lon = lon; view.lat = lat; if (calm || g < 0.004) view.to = null; more = true; }
+    // by itself it gathers speed, and loses it again, instead of starting and stopping
+    const free = alone && way !== 2 && !phone && !calm && !mine && !view.to; speed += ((free ? TURN : 0) - speed) * Math.min(1, dt * 1.6); if (free || speed > 0.05) { more = true; if (!mine && !view.to) { view.lon = spin(view.lon - speed * dt); view.lat += (LEAN - view.lat) * Math.min(1, dt * 0.35); } }
+    if (view.to) {
+      const { g, at } = between([view.lon, view.lat], view.to), far = g / RAD, near = calm || far < 0.25;
+      // no faster than can be followed
+      const [lon, lat] = near ? view.to : at(Math.min(1 - Math.pow(1 - view.quick, dt * 60), (150 * dt) / far)); view.lon = lon; view.lat = lat; if (near) view.to = null; more = true;
+    }
     ground(); c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.drawImage(back, 0, 0, back.width * 2, back.height * 2);
     for (const p of panes) { edges(p); joins(p); } pairs();
     const last = panes[panes.length - 1]; if (!phone) { if (sides(last)) more = true; } else {
       // on a phone the name goes on the globe, clear of the panel, unless the place has been turned out of sight
       const n = tour.length ? tour[Math.round(drawn * (tour.length - 1))] : [...lit][0]; names(n !== undefined && panes[0].spot(places[n].at)[2] ? panes[0] : last);
     }
-    if (more) go();
+    if (more) go(); else clock = 0;
   }
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
@@ -231,14 +247,16 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   const sized = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(size, was ? 160 : 0); }); sized.observe(frame);
   const theme = new MutationObserver(colour); theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   colour();
+  const beat = calm ? undefined : setInterval(() => { if (document.hidden) return; blink++; go(); }, 700);
 
   return {
-    light(ids, t) {
-      lit = new Set(ids.map(index).filter((n) => n >= 0)); const next = t && tours[t] ? tours[t].map(index) : []; if (next.join() !== tour.join()) { tour = next; drawn = 0; }
+    light(ids, t, by = false) {
+      if (by !== alone) { alone = by; if (alone) view.to = null; }
+      lit = new Set(ids.map(index).filter((n) => n >= 0)); const next = t && tours[t] ? tours[t].map(index) : []; if (next.join() !== tour.join()) { tour = next; drawn = gone = 0; measure(); }
       // the globe turns to what is pointed at, unless it was found on the globe itself
-      if (way !== 2 && lit.size && !tour.length && pointed < 0) { view.to = [...places[[...lit][0]].at]; view.quick = 0.16; } go();
+      if (way !== 2 && lit.size && !tour.length && !alone && pointed < 0) { view.to = [...places[[...lit][0]].at]; view.quick = 0.07; } go();
     },
-    centre(id) { if (way !== 2 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.1; go(); },
-    stop() { off.abort(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); cancelAnimationFrame(raf); frame.style.height = ""; },
+    centre(id) { if (way !== 2 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.06; go(); },
+    stop() { off.abort(); clearInterval(beat); sized.disconnect(); theme.disconnect(); clearTimeout(rz); cancelAnimationFrame(raf); frame.style.height = ""; },
   };
 }

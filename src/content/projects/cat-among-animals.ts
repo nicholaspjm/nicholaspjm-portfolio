@@ -18,6 +18,9 @@ export const project: Project = {
   ],
   images: [
     { youtube: "tdmt2EjIpME", caption: "Cat Among Animals, full performance" },
+    { video: "/videos/projects/cat-among-animals/together.mp4", caption: "With Steve Pan, Oddany Gallery" },
+    { src: "/images/projects/cat-among-animals/07.jpg", caption: "With Steve Pan" },
+    { src: "/images/projects/cat-among-animals/08.jpg", caption: "With Steve Pan" },
     { src: "/images/projects/cat-among-animals/01.jpg", caption: "Oddany Gallery" },
     { src: "/images/projects/cat-among-animals/03.jpg", caption: "Live performance" },
     { src: "/images/projects/cat-among-animals/04.jpg", caption: "With Steve Pan" },

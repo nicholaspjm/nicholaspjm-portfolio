@@ -1,6 +1,6 @@
 import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
-import { groups, shelvesOf, words, works, type Group } from "@/content/works";
+import { groups, halves, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, strip, urlOf, yearOf } from "./data";
 import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
@@ -144,7 +144,7 @@ const when = (id: string) => { const d = (byId[id].slug && getProjectBySlug(byId
 /** The same works for a phone, which has its own front page. */
 const label = Object.fromEntries(mapNodes.map((n) => [n.id, n.short ?? n.label]));
 const onPhone = shelvesOf.flatMap((s) => s.wall.map((id, i) => ({ w: byId[id], first: i === 0 }))).map(({ w, first }) => ({
-  id: w.id, name: w.name.split(", ")[0], what: w.name.split(", ").slice(1).join(", ") || w.role, month: when(w.id) ? `${MONTHS[(when(w.id) % 100) - 1]} ${yearOf(w)}` : String(yearOf(w)), short: label[w.id], role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5, first,
+  id: w.id, name: halves(w.name)[0], what: halves(w.name)[1] || w.role, month: when(w.id) ? `${MONTHS[(when(w.id) % 100) - 1]} ${yearOf(w)}` : String(yearOf(w)), short: label[w.id], role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5, first,
   pic: w.still ? strip(w.id, 720) : null, tiny: w.still ? strip(w.id, "strip") : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
 }));
 
@@ -159,7 +159,7 @@ const phoneWords: PhoneWord[] = [
   // made for someone else's stage, screen or record, or for its own sake
   { id: "recent-visuals", name: "recent visuals", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" ") },
   // the best known of each kind, which the page opens with
-  { id: "selected", name: "selected works", works: "xx a7x nin nike chadstone a326 organica woven".split(" ") },
+  { id: "selected", name: "selected works", works: "xx a7x nin nike hybrid a326 organica woven".split(" ") },
   { id: "tours", name: "tours", works: under("tour-visuals") },
   { id: "festivals", name: "festivals", works: under("festival-stage-visuals") },
   { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx") },

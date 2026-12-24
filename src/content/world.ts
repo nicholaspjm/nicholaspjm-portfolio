@@ -55,6 +55,17 @@ export const places: Place[] = [
   { id: "rio", name: "Rio de Janeiro", area: "The Americas", at: [-43.2, -22.91], works: ["a7x"] },
 ];
 
+/** Where the work is made from, and any time spent working somewhere else:
+ *  { place: "tokyo", zone: "Asia/Tokyo", from: "2027-03-01", to: "2027-03-20" }
+ *  A place is one of those above. The days are the days there. */
+const base = { place: "melbourne", zone: "Australia/Melbourne" };
+const away: { place: string; zone: string; from: string; to: string }[] = [];
+export function whereNow() {
+  const day = (zone: string) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return away.find((a) => day(a.zone) >= a.from && day(a.zone) <= a.to) ?? base;
+}
+for (const { place } of [base, ...away]) if (!places.some((p) => p.id === place)) throw new Error(`world.ts: no place "${place}"`);
+
 /** The order a tour went in, where it is known. */
 export const tours: Record<string, string[]> = {
   xx: ["mexico-city", "coachella", "salt-lake-city", "sao-paulo", "barcelona", "paris", "porto", "gdynia", "werchter", "niigata", "incheon", "chicago", "san-francisco", "copenhagen", "gothenburg", "austin", "mexico-city"],

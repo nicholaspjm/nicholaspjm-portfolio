@@ -15,6 +15,22 @@ export const project: Project = {
   role: "Talk, real-time simulations",
   categories: ["Talk", "Real-time"],
   tags: ["TouchDesigner", "GLSL"],
+  images: [
+    { video: "/videos/projects/crafting-new-worlds-with-biomimicry/lenia-sound.mp4", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/01.jpg", caption: "Lenia" },
+    { video: "/videos/projects/crafting-new-worlds-with-biomimicry/slime-mould.mp4", caption: "Slime mould" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/02.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/03.jpg", caption: "Lenia" },
+    { video: "/videos/projects/crafting-new-worlds-with-biomimicry/lenia-growth.mp4", caption: "Lenia" },
+    { video: "/videos/projects/crafting-new-worlds-with-biomimicry/lenia-arms.mp4", caption: "Lenia" },
+    { video: "/videos/projects/crafting-new-worlds-with-biomimicry/reaction-diffusion.mp4", caption: "Reaction-diffusion" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/04.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/05.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/06.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/07.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/08.jpg", caption: "Lenia" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/09.jpg", caption: "Lenia" },
+  ],
   blocks: [
     {
       kind: "text",

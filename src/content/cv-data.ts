@@ -452,7 +452,7 @@ export const cvEntries: CVEntry[] = [
     "section": "software",
     "year": "2026",
     "title": "nts desktop",
-    "detail": "Unofficial desktop player for NTS Radio.",
+    "detail": "Unofficial desktop player for NTS Radio, for Mac and Windows.",
     "place": "Desktop app",
     "link": {
       "href": "https://github.com/nicholaspjm/nts-desktop",

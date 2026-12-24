@@ -14,6 +14,7 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   links: [{ href: "https://youtu.be/SLvYbaZUn-Y?t=3885", label: "watch" }],
   images: [
+    { src: "/images/projects/its-murph-weightless-tour/01.jpg", caption: "Weightless Tour" },
     {
       youtube: "SLvYbaZUn-Y",
       start: 3885,

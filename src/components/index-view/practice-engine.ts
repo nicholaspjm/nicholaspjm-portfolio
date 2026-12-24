@@ -38,6 +38,8 @@ export interface MapInput {
   /** The ring: 1 a circle of short names, 2 the wide one with the names in full. Slime mould: what is behind the names, 1 blocks, 2 the mould keeps off them, 3 all solid. */
   shape?: number;
   pick(id: string | null): void; over?(id: string | null): void;
+  /** Slime mould: pictures open beside the names pointed at, and the rest step aside for them, as in the network. */
+  opens?: boolean;
 }
 interface Box { tx: number; ty: number; rx: number; ry: number }
 /** hx, hy is a name's own place; tx, ty where it is asked to be; x, y where it is */
@@ -56,13 +58,14 @@ const seeded = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imu
 
 export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, input: MapInput): MapHandle {
   const { look, joins, links = {}, inside } = input, gE = svg.querySelector("[data-lines]")!, gN = svg.querySelector("[data-names]")!, gP = svg.querySelector("[data-pics]")!;
+  const opens = look === "network" || (look === "mould" && !!input.opens);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new AbortController(), signal = off.signal, frame = svg.parentElement!;
   const pen = document.createElement("canvas").getContext("2d")!;
   const wide = (t: string, size: number, bold = false) => { pen.font = `${bold ? "bold " : ""}${size}px ${FACE}`; return pen.measureText(t).width; };
   const make = (tag: string, attrs: Record<string, string | number>, to: Element) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); to.append(e); return e; };
 
   let W = 0, H = 0, K = 1, foot = FOOT, nodes: N[] = [], edges: E[] = [], by: Record<string, N> = {}, over: N | null = null, line: E | null = null, held: string | null = null;
-  let unseen = false, raf = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
+  let unseen = false, raf = 0, stir = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
 
   const node = (m: MapNode): N => { const el = make("g", { class: `n ${m.type}${m.id === HUB ? " hub" : ""}`, "data-id": m.id, ...(inside ? {} : { tabindex: 0, role: "button", "aria-label": m.label }) }, gN) as SVGElement; return { ...m, tx: 0, ty: 0, rx: 0, ry: 0, hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, near: new Set(), el }; };
   function gather(list: MapNode[], pairs: [string, string][]) {
@@ -90,6 +93,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       const size = n.type === "w" ? small : large;
       make("rect", { class: "hit", x: f(n.x - n.rx), y: f(n.y - n.ry), width: f(n.rx * 2), height: f(n.ry * 2) }, n.el); make("text", { x: f(n.x), y: f(n.y), "font-size": size }, n.el).textContent = n.label;
     }
+    for (const n of nodes) { n.hx = n.tx = n.x; n.hy = n.ty = n.y; }
+    if (opens) { onLight = scene; ahead(1500, 50); }
     for (const e of edges) e.el.setAttribute("d", "M" + points(plan.routes[`${e.s.id}>${e.t.id}`]).map(([x, y]) => `${f(x * kx)},${f(y * ky)}`).join("L"));
 
     let T = new Float32Array(S), U = new Float32Array(S); const food = new Float32Array(S), uses = new Float32Array(S), dist = new Float32Array(S), veins: number[] = [];
@@ -155,10 +160,10 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
     for (const n of nodes) { n.x = n.tx = n.hx; n.y = n.ty = n.hy; }
-    place(); onLight = scene; plansOf.clear();
-    // while nothing else is going on, so that pointing never waits for it
-    const ahead = nodes.slice(), next = () => { const n = ahead.pop(); if (!n) return; if (!plansOf.has(n)) plansOf.set(n, solve(n)); idle = setTimeout(next, 4); }; idle = setTimeout(next, 120);
+    place(); onLight = scene; ahead(120, 4);
   }
+  /** Works out every scene while nothing else is going on, so that pointing never waits for it. */
+  function ahead(first: number, then: number) { plansOf.clear(); const left = nodes.slice(), next = () => { const n = left.pop(); if (!n) return; if (!plansOf.has(n)) plansOf.set(n, solve(n)); idle = setTimeout(next, then); }; idle = setTimeout(next, first); }
   /** What is written under a work's picture: what it was and when, then a sentence on it. */
   function saying(c: N, w: number) { const { note, text } = links[c.id], out = [note]; let l = ""; for (const t of text.split(" ")) { if (l && wide(l + " " + t, 12) > w - 4) { out.push(l); l = t; } else l = l ? l + " " + t : t; } return [...out, l]; }
   interface Scene { set: [N, Box][]; to: number[][]; away: Set<N> }
@@ -167,13 +172,15 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   function solve(c: N): Scene {
     const was = nodes.map((n) => [n.tx, n.ty]); for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; }
     const own = c.type === "w", on = new Set<N>([c, ...c.near]), rest = nodes.filter((n) => !on.has(n)), end = H - foot, says = (w: number) => (own ? saying(c, w).length * 15 + 9 : c.near.size < 14 ? 17 : 0);
+    // the mould leaves more room than the network, and its pictures say whose they are
+    const far = look === "mould";
     const from = (own ? [c] : [...c.near]).filter((n) => links[n.id] && (own || links[n.id].still)), many = from.length, tight = (n: N) => [...on].filter((m) => Math.hypot(m.hx - n.hx, (m.hy - n.hy) * 2) < 200).length;
     from.sort((a, b) => tight(b) - tight(a)); // the ones with least room round them choose first
     const attempt = (w: number) => {
       const under = says(w), h = own && !links[c.id].still ? 0 : Math.round(w / 1.5), set: [N, Box][] = [];
       for (const n of from) {
         const rx = w / 2, ry = (h + under) / 2, down = n.ry + 3 + ry, side = n.rx + 4 + rx, slip = Math.max(0, rx - n.rx), drop = Math.max(0, ry - n.ry); let best: Box | null = null, least = Infinity;
-        [[0, down], [0, -down], [slip, down], [-slip, down], [slip, -down], [-slip, -down], [side, 0], [-side, 0], [side, drop], [-side, drop], [side, -drop], [-side, -drop], [slip / 2, down], [-slip / 2, down], [slip / 2, -down], [-slip / 2, -down], [side, drop / 2], [-side, drop / 2], [side, -drop / 2], [-side, -drop / 2]].forEach(([dx, dy], i) => {
+        [[0, down], [0, -down], [slip, down], [-slip, down], [slip, -down], [-slip, -down], [side, 0], [-side, 0], [side, drop], [-side, drop], [side, -drop], [-side, -drop], [slip / 2, down], [-slip / 2, down], [slip / 2, -down], [-slip / 2, -down], [side, drop / 2], [-side, drop / 2], [side, -drop / 2], [-side, -drop / 2], ...(far ? [34, 70, 110].flatMap((m) => [[0, down + m], [0, -down - m], [side + m, 0], [-side - m, 0], [slip + m, down + m / 2], [-slip - m, down + m / 2], [slip + m, -down - m / 2], [-slip - m, -down - m / 2]]) : [])].forEach(([dx, dy], i) => {
           const b = { tx: n.hx + dx, ty: n.hy + dy, rx, ry }; if (b.tx - rx < 8 || b.tx + rx > W - 8 || b.ty - ry < 8 || b.ty + ry > end) return;
           if (set.some(([, p]) => clash(b, p, 6)) || [...on].some((m) => clash(b, m, 2) > (own ? 400 : 1))) return;
           const cost = rest.filter((m) => clash(b, m, 4)).length * 2 + i * 0.4; if (cost < least) { least = cost; best = b; }
@@ -184,7 +191,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     };
     // the largest size at which every one finds a place, or else the most that do
     let set: [N, Box][] = [];
-    for (const w of own ? [290, 250, 210] : many < 5 ? [190, 158, 132, 112, 96] : many < 9 ? [138, 114, 96, 84] : [108, 90, 76, 66]) { for (let go = 0; go < 4 && set.length < many; go++) { const t = attempt(w), had = new Set(t.map(([n]) => n)); if (t.length > set.length) set = t; from.sort((a, b) => Number(had.has(a)) - Number(had.has(b))); } if (set.length === many) break; }
+    for (const w of own ? [290, 250, 210] : many < 5 ? [190, 158, 132, 112, 96] : many < 9 ? [...(far ? [172, 154] : []), 138, 114, 96, 84] : [...(far ? [136, 122] : []), 108, 90, 76, 66]) { for (let go = 0; go < (far ? 8 : 4) && set.length < many; go++) { const t = attempt(w), had = new Set(t.map(([n]) => n)); if (t.length > set.length) set = t; from.sort((a, b) => Number(had.has(a)) - Number(had.has(b))); } if (set.length === many) break; }
     const pics = set.map(([, b]) => b);
     const all: Box[] = [...nodes, ...pics], firm = new Set<Box>([...on, ...pics]);
     for (let go = 0; go < 160 && pics.length; go++) {
@@ -198,7 +205,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     const to = nodes.map((n) => [n.tx, n.ty]); nodes.forEach((n, i) => { [n.tx, n.ty] = was[i]; });
     return { set, to, away };
   }
-  const cutTo = (t: string, w: number) => { if (wide(t, 11.5) <= w) return t; const year = t.slice(-6); while (t && wide(t + "…" + year, 11.5) > w) t = t.slice(0, -1); return t.length > 3 ? t.trimEnd() + "…" + year : year.slice(2); };
+  const cutTo = (t: string, w: number, dated = true) => { if (wide(t, 11.5) <= w) return t; const year = dated ? t.slice(-6) : ""; while (t && wide(t + "…" + year, 11.5) > w) t = t.slice(0, -1); return t.length > 3 ? t.trimEnd() + "…" + year : year.slice(2); };
   function scene() {
     gP.replaceChildren(); pics = []; const c = lit();
     if (!c) { for (const n of nodes) { n.tx = n.hx; n.ty = n.hy; n.el.classList.remove("away"); } return move(); }
@@ -207,7 +214,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     for (const [n, b] of plan.set) {
       const { rx, ry } = b, g = make("g", { class: "pic", "data-id": n.id, transform: `translate(${f(b.tx)},${f(b.ty)})` }, gP), pop = make("g", {}, g) as SVGGElement, still = links[n.id].still, tall = still ? Math.round((rx * 2) / 1.5) : 0;
       make("rect", { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }, pop); if (still) make("image", { href: still, x: -rx, y: -ry, width: rx * 2, height: tall, preserveAspectRatio: "xMidYMid slice" }, pop);
-      const lines = own ? saying(n, rx * 2) : ry * 2 > tall ? [cutTo(links[n.id].note, rx * 2)] : [];
+      const lines = own ? saying(n, rx * 2) : ry * 2 > tall ? [look === "mould" ? cutTo(n.label, rx * 2, false) : cutTo(links[n.id].note, rx * 2)] : [];
       lines.forEach((l, i) => { make("text", { x: -rx, y: -ry + tall + 11 + i * 15, class: i || !own ? "" : "first" }, pop).textContent = l; });
       // it opens out of its name
       if (!calm) pop.animate([{ transform: `translate(${f(n.hx - b.tx)}px,${f(n.hy - b.ty)}px) scale(.12)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 110, easing: "cubic-bezier(.2,.8,.25,1)" });
@@ -215,6 +222,8 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     move();
   }
   function place(moved?: Set<N>) {
+    // the names of the mould are drawn where they belong, and its veins stay where they are
+    if (look === "mould") { for (const n of moved ?? nodes) n.el.setAttribute("transform", `translate(${f(n.x - n.hx)},${f(n.y - n.hy)})`); return; }
     for (const n of moved ?? nodes) n.el.setAttribute("transform", `translate(${f(n.x)},${f(n.y)})`);
     for (const { s, t, el, bend } of edges) {
       if (moved && !moved.has(s) && !moved.has(t)) continue;
@@ -225,9 +234,9 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const ease = 34; let last = 0;
   function move() {
     if (calm) { for (const n of nodes) { n.x = n.tx; n.y = n.ty; } return place(); }
-    if (raf) return; last = performance.now();
-    const tick = (t: number) => { const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * ease); last = t; const moved = new Set<N>(); let more = false; for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (dx || dy) moved.add(n); if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; more = true; } else { n.x = n.tx; n.y = n.ty; } } place(moved); raf = more ? requestAnimationFrame(tick) : 0; };
-    raf = requestAnimationFrame(tick);
+    if (stir) return; last = performance.now();
+    const tick = (t: number) => { const k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * ease); last = t; const moved = new Set<N>(); let more = false; for (const n of nodes) { const dx = n.tx - n.x, dy = n.ty - n.y; if (dx || dy) moved.add(n); if (Math.abs(dx) + Math.abs(dy) > 0.15) { n.x += dx * k; n.y += dy * k; more = true; } else { n.x = n.tx; n.y = n.ty; } } place(moved); stir = more ? requestAnimationFrame(tick) : 0; };
+    stir = requestAnimationFrame(tick);
   }
 
   /* ---------- ring ---------- */
@@ -293,11 +302,11 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     for (const e of edges) e.el.classList.toggle("on", e === line || (!!c && (e.s === c || e.t === c))); onLight?.();
   }
   let wait: ReturnType<typeof setTimeout> | undefined, mx = -1, my = -1;
-  const point = (n: N | null) => { clearTimeout(wait); if (n === over && !line) return; line = null; over = n; input.over?.(n?.id ?? null); light(); if (!n && free) wait = setTimeout(again, 160); };
+  const point = (n: N | null) => { clearTimeout(wait); if (n === over && !line) return; line = null; over = n; input.over?.(n?.id ?? null); light(); if (!n && opens) wait = setTimeout(again, 160); };
   // once the names are back in their places, the one the cursor is resting on is being pointed at after all
   const again = () => { const n = mx < 0 ? null : find(document.elementFromPoint(mx, my)); if (n && !over) point(n); };
   // the network waits a moment before it closes, so that crossing a gap does not set everything moving
-  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over || line) wait = setTimeout(() => point(n), look === "network" && !n ? 90 : 0); };
+  const soon = (n: N | null) => { clearTimeout(wait); if (n !== over || line) wait = setTimeout(() => point(n), opens && !n ? 90 : 0); };
   const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
 
   /* ---------- moving about, in the network ---------- */
@@ -335,7 +344,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   on("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) point(find(e.target)); }); on("focusout", () => soon(null));
 
   /* ---------- fitting the window ---------- */
-  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = regrow = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
+  function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(stir); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = stir = 0; onLight = recolour = regrow = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
     const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.alone?.plan ?? input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
     if (!input.alone) frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;

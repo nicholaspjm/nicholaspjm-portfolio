@@ -16,9 +16,16 @@ export const project: Project = {
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { src: "/images/projects/topia-festival/01.jpg" },
+    { video: "/videos/projects/topia-festival/front-1.mp4" },
+    { src: "/images/projects/topia-festival/02.jpg" },
+    { video: "/videos/projects/topia-festival/front-3.mp4" },
+    { src: "/images/projects/topia-festival/03.jpg" },
+    { src: "/images/projects/topia-festival/04.jpg" },
+    { video: "/videos/projects/topia-festival/front-2.mp4" },
+    { src: "/images/projects/topia-festival/05.jpg" },
     { video: "/videos/projects/topia-festival/fabric-1.mp4" },
     { video: "/videos/projects/topia-festival/main-stage.mp4" },
+    { src: "/images/projects/topia-festival/01.jpg" },
   ],
   blocks: [
     {
