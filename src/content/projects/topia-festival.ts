@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/topia-festival/.
 export const project: Project = {
   slug: "topia-festival",
+  soon: true,
   title: "TOPIA Festival, Main Stage",
   section: "installation",
   year: "2025",

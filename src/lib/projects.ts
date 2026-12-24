@@ -31,6 +31,8 @@ function applyStructure(p: Project): Project {
     section: e.section ?? p.section,
     unlisted: e.hidden,
     blocks,
+    // what a search engine or a shared link is told, while the write-up waits
+    summary: p.soon ? `${[p.role, p.date ?? p.year].filter(Boolean).join(". ")}.` : p.summary,
   };
 }
 

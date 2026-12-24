@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/commissions/avenged-sevenfold-world-tour/.
 export const project: Project = {
   slug: "avenged-sevenfold-world-tour",
+  soon: true,
   title: "Avenged Sevenfold World Tour",
   year: "2026",
   date: "2026",

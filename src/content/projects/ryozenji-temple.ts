@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/ryozenji-temple/.
 export const project: Project = {
   slug: "ryozenji-temple",
+  soon: true,
   title: "Ryozenji Temple",
   section: "installation",
   year: "2026",

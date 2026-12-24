@@ -17,7 +17,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Stage visual design for Ravyn Lenae's set at Sips & Sounds Music Festival, Auditorium Shores, Austin, on 13 March 2026. Built in collaboration with the artist's management and creative direction.",
+        "Stage visual design for Ravyn Lenae's set at Sips & Sounds Music Festival in Austin, Texas. Built in collaboration with the artist's management and creative direction.",
       ],
     },
   ],

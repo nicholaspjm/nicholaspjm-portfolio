@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/thread-asia-tour/.
 export const project: Project = {
   slug: "thread-asia-tour",
+  soon: true,
   title: "Thread Asia Tour",
   section: "installation",
   year: "2026",

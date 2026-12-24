@@ -17,7 +17,7 @@ export function WorkCell({ work, size = "" }: { work: Work; size?: string }) {
       <i>
         {work.role}, {yearOf(work)}
       </i>
-      <span>{work.text}</span>
+      {work.text && <span>{work.text}</span>}
     </WorkLink>
   );
 }

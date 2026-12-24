@@ -38,7 +38,7 @@ export function ToolDesk({ tools }: { tools: DeskTool[] }) {
             onPointerDown={(e) => { lift(i); if (e.pointerType !== "mouse") return; held.current = { i, x: e.clientX, y: e.clientY, from: spot(i) }; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={(e) => { const h = held.current, b = desk.current; if (!h || h.i !== i || !b) return; setAt((a) => ({ ...a, [i]: [Math.max(-8, Math.min(82, h.from[0] + ((e.clientX - h.x) / b.clientWidth) * 100)), Math.max(-4, Math.min(88, h.from[1] + ((e.clientY - h.y) / b.clientHeight) * 100))] })); }}
             onPointerUp={() => { held.current = null; }} onPointerCancel={() => { held.current = null; }}>
-            {t.picture ? <img src={t.picture} alt="" draggable={false} /> : <p>{t.name}<small>No image yet</small></p>}
+            {t.picture ? <img src={t.picture} alt="" draggable={false} /> : <p>{t.name}<small>Picture coming soon</small></p>}
           </div>
         ))}
       </div>

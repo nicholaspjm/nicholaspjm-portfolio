@@ -188,7 +188,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
               {work.still && look !== "network" && !world && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
-              <p>{work.text}</p>
+              {work.text && <p>{work.text}</p>}
               {!world && nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}
               <p><WorkLink href={work.url}>{work.url.startsWith("/") ? "Open the project" : "Visit the site"}</WorkLink></p>
             </>

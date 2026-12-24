@@ -27,7 +27,7 @@ export interface PhoneWork {
 /** A word anyone would know, and the works under it. */
 export interface PhoneWord { id: string; name: string; works: string[] }
 
-/** The front pages to compare on a phone before one is chosen: the mould, and the lines in a few ways. */
+/** The mould is the phone's front page. The lines are kept to go on with, and only show on the test address and at home. */
 const WAYS = [["A", "mould"], ...NETS.map((n, i) => [`C${i + 1}`, n])], KEEP = "npjm-phone";
 const trying = () => /^(localhost|127\.0\.0\.1)$|^nicholaspjm-test\./.test(location.hostname);
 
@@ -36,7 +36,7 @@ export function PhoneIndex({ works, words }: { works: PhoneWork[]; words: PhoneW
   const [way, setWay] = useState(0), [tries, setTries] = useState(false), [only, setOnly] = useState<PhoneWord | null>(null);
   useEffect(() => {
     if (!trying()) return;
-    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 2); if (n > 1 && n <= WAYS.length) setWay(n - 1); });
+    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n > 1 && n <= WAYS.length) setWay(n - 1); });
     return () => clearTimeout(t);
   }, []);
   useEffect(() => films(root.current!), [way]);
@@ -55,7 +55,7 @@ export function PhoneIndex({ works, words }: { works: PhoneWork[]; words: PhoneW
         {(only ? only.works.map((id) => works.find((w) => w.id === id)!) : works).map((w) => (
           <WorkLink key={w.id} href={w.url} data-id={w.id} className="row">
             {w.pic && <img src={w.pic} alt="" loading="lazy" decoding="async" />}
-            <span><b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span></span>
+            <span><b>{w.name}</b><i>{w.year}</i><span className="says">{w.text || w.role}</span></span>
           </WorkLink>
         ))}
       </div>

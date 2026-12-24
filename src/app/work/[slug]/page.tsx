@@ -54,7 +54,8 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
     (b) => !(b.kind === "embed" && galleryYt.some((id) => b.url.includes(id))),
   );
   const mediaBlocks = blocks.filter((b) => b.kind !== "text");
-  let textBlocks = blocks.filter((b) => b.kind === "text");
+  // while the write-up waits, a list of dates or places under its own heading still counts as details
+  let textBlocks = blocks.filter((b) => b.kind === "text" && (!project.soon || b.heading));
 
   // Many pages open their longer text with a fuller version of the summary.
   // Showing both reads as the same sentence twice, so when the first
@@ -65,6 +66,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
   const firstPara =
     textBlocks[0]?.kind === "text" ? textBlocks[0].paragraphs[0] : undefined;
   const covered =
+    !project.soon &&
     firstPara !== undefined &&
     sumWords.size > 0 &&
     [...sumWords].filter((w) => words(firstPara).has(w)).length / sumWords.size >= 0.6;
@@ -100,7 +102,9 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
         </Editable>
 
         <div className="prose">
-          {covered ? (
+          {project.soon ? (
+            <p className="soon">Write-up coming soon</p>
+          ) : covered ? (
             <p dangerouslySetInnerHTML={{ __html: firstPara! }} />
           ) : (
             <p>
@@ -172,7 +176,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
         {mediaBlocks.length === 0 && !project.images?.length && (
           <p className="plate no-picture">
             <span>{project.title}</span>
-            <small>No image yet</small>
+            <small>Pictures coming soon</small>
           </p>
         )}
       </div>

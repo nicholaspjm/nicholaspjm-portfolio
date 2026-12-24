@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/nabii-asia-tour/.
 export const project: Project = {
   slug: "nabii-asia-tour",
+  soon: true,
   title: "Nabii Asia Tour",
   section: "installation",
   year: "2026",

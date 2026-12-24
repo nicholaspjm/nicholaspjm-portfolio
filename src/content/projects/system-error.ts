@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/system-error/.
 export const project: Project = {
   slug: "system-error",
+  soon: true,
   title: "SYS_ERROR",
   section: "installation",
   year: "2026",

@@ -16,7 +16,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Album artwork and visual identity for releases by cheahdx and the Purespace label, including the artwork for cheahdx's debut EP, <i>Visage</i>. The images were made in TouchDesigner.",
+        "Album artwork and visual identity for releases by cheahdx and the Purespace label.",
       ],
     },
   ],

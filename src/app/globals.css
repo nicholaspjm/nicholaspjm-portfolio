@@ -148,7 +148,7 @@ html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .b img, .f img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
 .film { position: absolute; left: 50%; top: 50%; max-width: none; border: 0; pointer-events: none; }
 .iv video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.cap { margin: 9px 0 0; min-height: 64px; max-width: 78ch; font-size: calc(15px * var(--z)); }
+.cap { margin: 9px 0 0; min-height: 76px; max-width: 78ch; font-size: calc(15px * var(--z)); }
 .cap span { color: var(--soft); white-space: pre-wrap; }
 .cap button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .list { display: none; }

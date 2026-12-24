@@ -99,6 +99,8 @@ export interface Project {
   credits?: string[];
   /** One-liner shown in the index list. */
   summary: string;
+  /** The write-up is still to be approved: the page gives the details without it. */
+  soon?: true;
   /** Free-form role / credit. */
   role?: string;
   /** Categories used for filtering on /work. */

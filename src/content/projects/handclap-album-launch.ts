@@ -25,7 +25,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visuals for the launch of “Upon Reflection”, the album by Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Nicholas Building, Naarm / Melbourne.",
+        "Visuals for the album launch of Hand Clap, whose practice sits at the crossroads of ambient music, electronic experimentation, string composition, and visual art. Naarm / Melbourne.",
       ],
     },
   ],

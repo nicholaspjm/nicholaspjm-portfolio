@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/reptant/.
 export const project: Project = {
   slug: "reptant",
+  soon: true,
   title: "Reptant",
   section: "installation",
   year: "2025",

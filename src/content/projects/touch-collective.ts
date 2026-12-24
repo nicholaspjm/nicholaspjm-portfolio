@@ -2,6 +2,7 @@ import type { Project } from "@/types/content";
 
 export const project: Project = {
   slug: "touch-collective",
+  soon: true,
   title: "Touch Collective",
   section: "sketch",
   year: "2026",

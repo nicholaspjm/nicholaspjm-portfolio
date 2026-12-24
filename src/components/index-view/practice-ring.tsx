@@ -59,7 +59,7 @@ export function PracticeRing({ nodes, joins, shots, children }: { nodes: MapNode
   // the largest size at which all of them fit
   let across = 1; const wide = (n: number) => (on!.w - GAP * (n - 1)) / n;
   if (list.length) while (across < 8 && Math.ceil(list.length / across) * (wide(across) / 1.5 + NAME + GAP) > on!.h - 34) across++;
-  const face = (s: Shot) => s.still ? <img src={s.still} alt="" className={s.whole ? "all" : undefined} /> : <span className="none">No image yet</span>;
+  const face = (s: Shot) => s.still ? <img src={s.still} alt="" className={s.whole ? "all" : undefined} /> : <span className="none">Picture coming soon</span>;
   return (
     <div className={`joined${on ? " live" : ""}${shape === 2 ? " was" : ""}`}>
       <div className={`ringed map-ring${shape === 2 ? " was" : ""}`} aria-hidden>

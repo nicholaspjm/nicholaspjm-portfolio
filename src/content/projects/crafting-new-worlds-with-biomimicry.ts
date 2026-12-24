@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Clips auto-associate from public/videos/projects/crafting-new-worlds-with-biomimicry/.
 export const project: Project = {
   slug: "crafting-new-worlds-with-biomimicry",
+  soon: true,
   title: "Crafting New Worlds with Biomimicry",
   section: "sketch",
   year: "2026",

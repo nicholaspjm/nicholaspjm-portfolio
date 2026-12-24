@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/a3-festival-2026/.
 export const project: Project = {
   slug: "a3-festival-2026",
+  soon: true,
   title: "A3 Festival 2026",
   section: "installation",
   year: "2026",

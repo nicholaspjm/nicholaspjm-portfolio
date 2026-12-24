@@ -19,7 +19,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "A large-scale reactive light environment for Chadstone, Naarm / Melbourne, made with Dean Norton and Studio John Fish. It was shown in the centre from 11 June to 12 July 2026 as part of the Light to Night festival.",
+        "A large-scale reactive light environment for Chadstone, Naarm / Melbourne.",
       ],
     },
   ],

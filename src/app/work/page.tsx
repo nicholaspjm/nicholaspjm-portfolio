@@ -33,7 +33,7 @@ function rows(): ListRow[] {
   const own = new Set(works.map((w) => w.slug));
   const list = [
     ...works.map((w) => ({
-      name: w.name, text: w.text, url: urlOf(w), year: String(yearOf(w)),
+      name: w.name, text: w.text || w.role, url: urlOf(w), year: String(yearOf(w)),
       month: monthOf(w.slug && getProjectBySlug(w.slug)?.date), kind: shelvesOf.find((s) => s.works.includes(w.id))!.title,
     })),
     ...getListedProjects().filter((p) => !own.has(p.slug)).map((p) => ({ name: p.title, text: p.summary, url: `/work/${p.slug}/`, year: p.year, month: monthOf(p.date), kind: performance.title })),

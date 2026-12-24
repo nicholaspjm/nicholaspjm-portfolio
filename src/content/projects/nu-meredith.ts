@@ -3,6 +3,7 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/nu-meredith/.
 export const project: Project = {
   slug: "nu-meredith",
+  soon: true,
   title: "Nū at Meredith Music Festival",
   section: "installation",
   year: "2026",
