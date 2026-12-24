@@ -7,7 +7,6 @@ import { asset } from "@/lib/asset";
 import { getProjectBySlug } from "@/lib/projects";
 import { Figure } from "./figure";
 import { PhoneIndex, type PhoneWord } from "./phone-index";
-import type { Graph } from "./phone-lines";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
 import { WorkCell } from "./work-cell";
@@ -170,23 +169,11 @@ const phoneWords: PhoneWord[] = [
   { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];
 
-/** The figure for a phone (phone-lines.tsx): fourteen rows of a work, a word and a work. Names are as short as they can be and still be names. */
-const titles: Record<string, string> = { threadtour: "Thread", chadstone: "Looking Glass", nu: "Nū", meredith: "Nū at Meredith", pitchffg: "Far from God", pitch26: "Pitch 2026", ftc26: "For The Cause", topia: "TOPIA", a326: "A3 Festival", ryozenji: "Ryozenji Temple", nike: "Nike", odetari: "Odetari", cheahdx: "cheahdx", mach1: "Mach1 Festival", organica: "Organica", autumn: "Autumn Studies", live: "Live AV performances", gum: "Biomimicry talk" };
-const title = (id: string) => ({ id, name: titles[id] ?? byId[id].name.split(", ")[0] });
-const graph: Graph = {
-  // in the order of the words they are joined to, so that few lines cross
-  left: "a7x xx threadtour murph nin smoke odetari nike cheahdx cuecue dream patchplot gobo touchco".split(" ").map(title),
-  right: "a326 meredith topia ftc26 nu pitch26 pitchffg ryozenji hybrid chadstone autumn mach1 organica woven".split(" ").map(title),
-  names: Object.fromEntries(works.map((w) => [w.id, title(w.id).name])),
-  words: Object.entries({ "tour-visuals": "Tours", "festival-stage-visuals": "Festivals", "stage-lighting-design": "Lighting", "music-videos-and-vfx": "Music videos", "commercial-and-brand-work": "Brands", "album-artwork": "Artwork", "live-audiovisual-performance": "Live sets", installations: "Installations", "interactive-art": "Interactive", "generative-art": "Generative", "app-development": "Apps", "web-development": "Web", "software-for-artists": "Artists’ tools", "workshops-and-talks": "Teaching" })
-    .map(([id, short]) => { const w = words.find((o) => o.id === id)!; return { id, short, name: w.name, works: w.works }; }),
-};
-
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
-      <PhoneIndex works={onPhone} words={phoneWords} graph={graph} />
+      <PhoneIndex works={onPhone} words={phoneWords} />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
         <Wall />
       </PracticeRing>

@@ -2,8 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PhoneLines, type Graph } from "./phone-lines";
 import { PhoneMould } from "./phone-mould";
+import { NETS, PhoneNet } from "./phone-net";
 import { WorkLink } from "./work-link";
 
 export interface PhoneWork {
@@ -27,16 +27,16 @@ export interface PhoneWork {
 /** A word anyone would know, and the works under it. */
 export interface PhoneWord { id: string; name: string; works: string[] }
 
-/** Two front pages, to compare on a phone before one is chosen. */
-const WAYS = ["mould", "lines"], KEEP = "npjm-phone";
+/** The front pages to compare on a phone before one is chosen: the mould, and the lines in a few ways. */
+const WAYS = [["A", "mould"], ...NETS.map((n, i) => [`C${i + 1}`, n])], KEEP = "npjm-phone";
 const trying = () => /^(localhost|127\.0\.0\.1)$|^nicholaspjm-test\./.test(location.hostname);
 
-export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words: PhoneWord[]; graph: Graph }) {
+export function PhoneIndex({ works, words }: { works: PhoneWork[]; words: PhoneWord[] }) {
   const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const [way, setWay] = useState(0), [tries, setTries] = useState(false), [only, setOnly] = useState<PhoneWord | null>(null);
   useEffect(() => {
     if (!trying()) return;
-    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n === 2) setWay(1); });
+    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 2); if (n > 1 && n <= WAYS.length) setWay(n - 1); });
     return () => clearTimeout(t);
   }, []);
   useEffect(() => films(root.current!), [way]);
@@ -45,25 +45,21 @@ export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words:
   const go = (n: number) => { sessionStorage.setItem(KEEP, String(n + 1)); setOnly(null); scrollTo(0, 0); setWay(n); };
   const word = (name: string, on: boolean, press: () => void) => <button key={name} type="button" aria-pressed={on} onClick={press}>{name}</button>;
   return (
-    <div className="list" data-list data-way={WAYS[way]} ref={root}>
-      {way === 0 ? (
-        <>
-          <PhoneMould works={works} words={words} see={see} cut={setOnly} />
-          <div className="works" ref={list}>
-            <p className="sorts">
-              {word("everything", !only, () => setOnly(null))}
-              {words.map((w) => word(w.name, only?.id === w.id, () => setOnly(w)))}
-            </p>
-            {(only ? only.works.map((id) => works.find((w) => w.id === id)!) : works).map((w) => (
-              <WorkLink key={w.id} href={w.url} data-id={w.id} className="row">
-                {w.pic && <img src={w.pic} alt="" loading="lazy" decoding="async" />}
-                <span><b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span></span>
-              </WorkLink>
-            ))}
-          </div>
-        </>
-      ) : <PhoneLines works={works} graph={graph} />}
-      {tries && <p className="ways">{WAYS.map((w, i) => <button type="button" key={w} aria-pressed={i === way} onClick={() => go(i)}>{"AC"[i]} {w}</button>)}</p>}
+    <div className="list" data-list data-way={way ? "net" : "mould"} ref={root}>
+      {way === 0 ? <PhoneMould works={works} words={words} see={see} cut={setOnly} /> : <PhoneNet key={way} net={NETS[way - 1]} works={works} words={words} see={see} cut={setOnly} />}
+      <div className="works" ref={list}>
+        <p className="sorts">
+          {word("everything", !only, () => setOnly(null))}
+          {words.map((w) => word(w.name, only?.id === w.id, () => setOnly(w)))}
+        </p>
+        {(only ? only.works.map((id) => works.find((w) => w.id === id)!) : works).map((w) => (
+          <WorkLink key={w.id} href={w.url} data-id={w.id} className="row">
+            {w.pic && <img src={w.pic} alt="" loading="lazy" decoding="async" />}
+            <span><b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span></span>
+          </WorkLink>
+        ))}
+      </div>
+      {tries && <p className="ways">{WAYS.map(([letter, name], i) => <button type="button" key={name} aria-pressed={i === way} onClick={() => go(i)}>{letter}{i === way && ` ${name}`}</button>)}</p>}
     </div>
   );
 }
@@ -86,12 +82,13 @@ function films(root: HTMLElement) {
   const look = () => {
     if (!root.offsetParent || document.hidden) return stop();
     const mid = innerHeight * 0.5;
-    const far = (e: HTMLElement) => { const b = e.getBoundingClientRect(); return b.top > -b.height * 0.3 && b.bottom < innerHeight + b.height * 0.3 ? Math.abs((b.top + b.bottom) / 2 - mid) : Infinity; };
+    const far = (e: HTMLElement) => { const b = e.getBoundingClientRect(); return b.top > -b.height * 0.3 && b.bottom < innerHeight + b.height * 0.3 && b.right > 40 && b.left < innerWidth - 40 ? Math.hypot((b.top + b.bottom) / 2 - mid, ((b.left + b.right - innerWidth) / 2) * 0.5) : Infinity; };
     const best = [...root.querySelectorAll<HTMLElement>("[data-clip]")].map((e) => ({ e, d: far(e) })).filter((x) => x.d < Infinity).sort((a, b) => a.d - b.d)[0]?.e ?? null;
     if (best === on && v?.isConnected) return; stop(); if (!best) return;
     on = best; const film = (v = document.createElement("video")); film.muted = film.loop = film.playsInline = true; film.style.opacity = "0"; film.onplaying = () => { film.style.opacity = ""; }; film.src = on.dataset.clip!; on.append(film); film.play().catch(() => {});
   };
   const soon = () => { clearTimeout(t); t = setTimeout(look, 400); };
-  addEventListener("scroll", soon, { passive: true }); document.addEventListener("visibilitychange", soon); soon();
-  return () => { removeEventListener("scroll", soon); document.removeEventListener("visibilitychange", soon); clearTimeout(t); stop(); };
+  // caught on the way down, so that a row of pictures counts as well as the page
+  addEventListener("scroll", soon, { passive: true, capture: true }); document.addEventListener("visibilitychange", soon); soon();
+  return () => { removeEventListener("scroll", soon, { capture: true }); document.removeEventListener("visibilitychange", soon); clearTimeout(t); stop(); };
 }

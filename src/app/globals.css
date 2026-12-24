@@ -714,37 +714,63 @@ body:has(.web) .foot-nav { display: none; }
   .look i { font-style: normal; font-size: 13px; line-height: 16px; color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-  /* C: the figure from the desktop, stood on end: the stack, what is open in it, then works, words and works in even rows, joined by lines (phone-lines.tsx) */
-  .topnav:has(~ .page-frame .lines) { padding-left: 22px; padding-right: 22px; }
-  .lines { position: relative; display: flex; flex-direction: column; padding: 4px 0 10px; overflow: hidden; }
-  .lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .lines path { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.22; transition: opacity 0.15s; }
-  .lines path.on { stroke-width: 1.2; opacity: 1; }
-  html[data-theme="dark"] .lines path:not(.on) { opacity: 0.4; }
-  .lines .pile { position: relative; flex: 1; min-height: 0; margin: 0 22px; overflow: hidden; touch-action: none; cursor: pointer; }
-  .lines .pile .b.plate span { left: 10px; top: 4px; font-size: 17px; line-height: 20px; }
-  .lines .tell { flex: none; height: 62px; margin: 10px 22px 12px; overflow: hidden; font-size: 15px; line-height: 19px; }
-  .lines .tell p { margin: 2px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .lines .tell .top { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; line-height: 22px; color: var(--soft); }
-  .lines .tell .top :is(b, a) { margin-right: 9px; font-size: 19px; font-weight: 400; }
-  .lines .tell .top b { color: var(--ink); }
-  .lines .tell p a { text-decoration: none; }
-  .lines .graph { flex: none; height: clamp(230px, 46%, 400px); display: grid; grid-template-columns: 1fr auto 1fr; grid-auto-flow: column; align-items: center; margin: 0 22px; touch-action: none; user-select: none; -webkit-user-select: none; font-size: clamp(11px, min(3.65vw, 2.2dvh), 17px); line-height: 1.15; }
-  .graph a, .graph button { white-space: nowrap; pointer-events: none; -webkit-touch-callout: none; text-decoration: none; transition: color 0.15s; }
-  .graph button { justify-self: center; text-align: center; }
-  .graph a { justify-self: start; }
-  .graph a.out { justify-self: end; }
-  .graph .on.on { color: var(--bg); background: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
-  .graph .kin.kin { color: var(--ink); }
-  .lines .more { flex: none; margin: 9px 22px 0; font-size: 14px; line-height: 18px; color: var(--soft); }
-  .lines .more a { margin-left: 11px; }
-
-  /* it never scrolls */
-  html:has(.still) { overflow: hidden; }
-  body:has(.still) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
-  body:has(.still) .foot-nav { display: none; }
-  body:has(.still) .page-frame { flex: 1; min-height: 0; padding: 0; }
-  body:has(.still) .iv, .list:has(.still), .still { height: 100%; }
+  /* C: a few sections, lines from them to some projects, then the list (phone-net.tsx) */
+  .net { position: relative; margin: 0 -14px; overflow-x: clip; }
+  .net .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .wires path { fill: none; stroke: var(--ink); stroke-width: 0.7; opacity: 0.26; stroke-dasharray: 1; animation: wire 0.9s cubic-bezier(0.3, 0, 0.2, 1) backwards; transition: opacity 0.2s; }
+  .wires path.on { stroke-width: 1.3; opacity: 1; }
+  html[data-theme="dark"] .wires path:not(.on) { opacity: 0.45; }
+  @keyframes wire { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .net [data-word], .opens li button { position: relative; padding: 5px 7px 6px; font-size: min(4.6vw, 24px); line-height: 1.17; white-space: nowrap; }
+  .net button.lit { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .net button[aria-pressed="true"] { background: var(--ink); color: var(--bg); text-decoration: none; }
+  .card { display: block; color: var(--ink); text-decoration: none; }
+  .card .shot { aspect-ratio: var(--shape); margin-bottom: 5px; }
+  .card b { display: block; font-size: 17px; font-weight: 400; line-height: 20px; color: var(--link); }
+  .card i { display: block; font-style: normal; font-size: 14px; line-height: 17px; color: var(--soft); }
+  .pair, .strip, .run { animation: come 0.5s 0.15s backwards; }
+  @keyframes come { from { opacity: 0; } }
+  .net .all { position: relative; margin: 0; padding: 0 14px; font-size: 16px; line-height: 22px; }
+  .net .all button { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; background: var(--bg); padding: 4px 0; }
+  .trunk .words, .swipe .words { position: relative; z-index: 1; padding: 4px 7px 0; }
+  .net .words p { display: flex; justify-content: space-between; margin: 0 0 12px; }
+  /* the second row stands in the gaps of the first, which the lines come down through */
+  .net .words p + p { position: relative; height: 1.9em; margin: 0; }
+  .net .words p + p button { position: absolute; transform: translateX(-50%); }
+  .net .words p + p button:nth-child(1) { left: 18%; }
+  .net .words p + p button:nth-child(2) { left: 42.4%; }
+  .net .words p + p button:nth-child(3) { left: 70.4%; }
+  /* trunk */
+  .trunk .pair { position: relative; display: flex; justify-content: space-between; padding: 100px 14px 0; }
+  .trunk .pair > div { width: calc(50% - 25px); }
+  .trunk .pair > div + div { padding-top: 58px; }
+  .trunk .card { margin-bottom: 34px; }
+  .trunk .all { text-align: center; }
+  /* swipe */
+  .swipe .strip { padding: 112px 15vw 0; }
+  .strip { position: relative; display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip .card { flex: none; scroll-snap-align: center; }
+  .swipe .card { width: 70vw; }
+  .swipe .card .shot, .opens .card .shot { width: 100%; }
+  .swipe .strip { align-items: flex-start; }
+  .swipe .all { margin-top: 20px; text-align: center; }
+  /* opens */
+  .opens ul { list-style: none; margin: 0; padding: 0; }
+  .opens li p { display: flex; align-items: baseline; margin: 0; padding: 5px 14px 5px 19px; }
+  .opens li small { margin-left: 6px; font-size: 14px; color: var(--soft); }
+  .opens .strip { padding: 60px 19px 18px; scroll-padding-left: 19px; animation: come 0.4s, drop 0.4s cubic-bezier(0.3, 0, 0.2, 1); }
+  @keyframes drop { from { max-height: 0; padding-top: 0; padding-bottom: 0; } to { max-height: 420px; } }
+  .opens .card { width: 58vw; scroll-snap-align: start; }
+  .opens .all { padding: 16px 19px 0; }
+  /* follows */
+  .follows { display: flex; align-items: flex-start; }
+  .follows .words { position: sticky; top: 10px; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 15px; padding: 2px 0 0 7px; }
+  .follows [data-word] { font-size: min(4.3vw, 22px); }
+  .follows .run { position: relative; flex: 1; min-width: 0; margin-left: 38px; padding-top: 4px; }
+  .follows .card { margin-bottom: 26px; }
+  .follows .card b, .follows .card i { padding-right: 14px; }
+  .follows .all { padding-left: 0; }
 
   /* and under it all of the work */
   .works { padding-top: 26px; }

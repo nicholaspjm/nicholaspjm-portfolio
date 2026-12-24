@@ -37,7 +37,7 @@ const onward = (a: number, b: number, c: number, d: number) => curve(a, b, c, d)
 
 /** A closed strip is the whole picture pressed flat, made ahead of time and shown
  *  behind; the picture itself takes over as it opens and comes back into proportion. */
-export function press(img: HTMLElement, full: number, h: number) {
+function press(img: HTMLElement, full: number, h: number) {
   let m = Math.max(0, Math.min(1, (h - 14) / 76));
   m = m * m * (3 - 2 * m);
   const shown = full + (Math.min(h, full) - full) * m;
