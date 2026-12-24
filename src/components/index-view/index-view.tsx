@@ -1,7 +1,7 @@
-import { mapJoins, mapNodes } from "@/content/map";
+import { homeNodes, mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
-import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
+import { byId, figureData, hrefOf, strip, urlOf, yearOf } from "./data";
 import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
 import { Figure } from "./figure";
@@ -138,13 +138,18 @@ function Wall() {
 const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
 
 /** The same works for a phone, which has its own front page. */
-const onPhone = phoneShelves.map((s) => ({ short: s.short, title: s.title, works: s.works.map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, short: mapNodes.find((n) => n.id === w.id)!.label, shape: (shapes as Record<string, number>)[w.id] ?? 1, strip: w.still ? strip(w.id, "strip") : null, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, whole: w.whole, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null })) }));
+const onPhone = shelvesOf.flatMap((s) => s.wall).map((id) => byId[id]).map((w) => ({
+  id: w.id, name: w.name.split(", ")[0], full: w.name, role: w.role, year: String(yearOf(w)), text: w.text, url: urlOf(w), shape: (shapes as Record<string, number>)[w.id] ?? 1.5,
+  pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null,
+}));
+const brief = mapNodes.map((n) => ({ ...n, label: n.short ?? n.label }));
+const kinds = words.filter((w) => w.kind !== "place").map((w) => ({ id: w.id, name: w.name, works: w.works }));
 
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
-      <PhoneIndex shelves={onPhone} />
+      <PhoneIndex works={onPhone} kinds={kinds} nodes={homeNodes} all={brief} />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
         <Wall />
       </PracticeRing>

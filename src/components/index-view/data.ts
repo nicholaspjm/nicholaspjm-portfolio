@@ -13,10 +13,6 @@ export const yearOf = (w: Work) => w.year ?? (w.slug && getProjectBySlug(w.slug)
 export const strip = (id: string, size: 720 | 1440 | 2160 | "strip") => asset(`/images/stack/${id}-${size}.webp`);
 export const picture = (path?: string) => (path ? asset(`/images/${path}`) : null);
 
-const pictured = (id: string) => !!byId[id].still;
-/** On a phone the pictures lead, so a work without one goes last in its section. */
-export const phoneShelves = shelvesOf.map((s) => ({ ...s, works: [...s.works].sort((a, b) => Number(!pictured(a)) - Number(!pictured(b))) }));
-
 export function figureData(): FigureData {
   const pick = (kind: string) => words.filter((w) => w.kind === kind).map((w) => w.id);
   return {

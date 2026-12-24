@@ -1,46 +1,62 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef } from "react";
-import { PhonePile } from "./phone-pile";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { MapNode } from "@/content/map";
+import { PhoneMap } from "./phone-map";
 import { WorkLink } from "./work-link";
 
 export interface PhoneWork {
   id: string; name: string;
-  /** a name that fits where there is little room */
-  short: string;
-  about: string; text: string; url: string;
-  pic: string | null; set: string; strip: string | null;
+  /** with what it was, for where there is no sentence beside it */
+  full: string;
+  role: string; year: string; text: string; url: string;
+  pic: string | null; set: string;
   /** width over height */
   shape: number;
-  whole?: boolean; clip: string | null;
+  clip: string | null;
 }
-export interface PhoneShelf { short: string; title: string; works: PhoneWork[] }
+export interface PhoneKind { id: string; name: string; works: string[] }
 
-/** The front page on a phone: the pile, and under it all of the work. */
-export function PhoneIndex({ shelves }: { shelves: PhoneShelf[] }) {
-  const root = useRef<HTMLDivElement>(null);
+/** The words over the pictures, and the kinds of work under each. */
+const WORDS: [string, string[]][] = [
+  ["tours", ["tour-visuals"]], ["festivals", ["festival-stage-visuals"]], ["music videos", ["music-videos-and-vfx"]],
+  ["installations", ["installations", "interactive-art"]], ["live sets", ["live-audiovisual-performance"]],
+  ["software", ["app-development", "web-development", "software-for-artists"]], ["teaching", ["workshops-and-talks"]],
+];
+
+/** The front page on a phone: the map, and under it all of the work. */
+export function PhoneIndex({ works, kinds, nodes, all }: { works: PhoneWork[]; kinds: PhoneKind[]; nodes: MapNode[]; all: MapNode[] }) {
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
+  // what the list is cut down to: a word, and the works under it
+  const [only, setOnly] = useState<{ word: string; ids: string[] } | null>(null);
   useEffect(() => films(root.current!), []);
+  useEffect(() => { dispatchEvent(new Event("scroll")); }, [only]);
+  const under = (ids: string[]) => kinds.filter((k) => ids.includes(k.id)).flatMap((k) => k.works);
+  const cut = useCallback((k: PhoneKind | null) => {
+    if (!k) return setOnly(null); const same = WORDS.find(([, ids]) => ids.length === 1 && ids[0] === k.id);
+    setOnly({ word: same ? same[0] : k.name.toLowerCase(), ids: k.works });
+  }, []);
+  const see = useCallback((k: PhoneKind) => {
+    cut(k); list.current!.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+  }, [cut]);
+  const extra = only && !WORDS.some(([w]) => w === only.word);
+  const word = (name: string, on: boolean, press: () => void) => <button key={name} type="button" aria-pressed={on} onClick={press}>{name}</button>;
   return (
     <div className="list" data-list ref={root}>
-      <PhonePile works={shelves.flatMap((s) => s.works)} />
-      <div className="works" id="all">
-        {shelves.map((s) => {
-          const pics = s.works.filter((w) => w.pic).length;
-          // one large and the rest in pairs; when one is left over it is large too
-          const wide = (i: number) => i === 0 || i >= pics || (pics % 2 === 0 && i === pics - 1);
-          return (
-            <section key={s.short}>
-              <h2>{s.title}</h2>
-              {s.works.map((w, i) => (
-                <WorkLink key={w.id} href={w.url} data-id={w.id} className={`row${wide(i) ? " wide" : ""}${w.pic ? "" : " bare"}`}>
-                  {w.pic && <span className="pic" data-clip={w.clip ?? undefined} style={wide(i) ? { aspectRatio: Math.max(1.33, w.shape) } : undefined}><img src={w.pic} srcSet={w.set} sizes={wide(i) ? "100vw" : "48vw"} alt="" loading="lazy" decoding="async" /></span>}
-                  <b>{w.name}</b><i>{w.about}</i>
-                </WorkLink>
-              ))}
-            </section>
-          );
-        })}
+      <PhoneMap nodes={nodes} all={all} works={works} kinds={kinds} see={see} cut={cut} />
+      <div className="works" ref={list}>
+        <p className="sorts">
+          {word("everything", !only, () => setOnly(null))}
+          {WORDS.map(([name, ids]) => word(name, only?.word === name, () => setOnly({ word: name, ids: under(ids) })))}
+          {extra && word(only.word, true, () => setOnly(null))}
+        </p>
+        {works.filter((w) => !only || only.ids.includes(w.id)).map((w) => (
+          <WorkLink key={w.id} href={w.url} data-id={w.id} className="row">
+            {w.pic && <span className="shot" data-clip={w.clip ?? undefined} style={{ aspectRatio: Math.max(1.33, w.shape) }}><img src={w.pic} srcSet={w.set} sizes="100vw" alt="" loading="lazy" decoding="async" /></span>}
+            <b>{w.name}</b><i>{w.year}</i><span className="says">{w.text}</span>
+          </WorkLink>
+        ))}
       </div>
     </div>
   );

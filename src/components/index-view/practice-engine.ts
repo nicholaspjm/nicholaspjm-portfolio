@@ -9,8 +9,7 @@
  *
  * Network: every name in a place worked out ahead of time, beside what it has
  * most to do with, in lots with open space between them. Pointing at one opens pictures beside
- * it; everything else steps aside for them, lines and all, and steps back. A phone
- * has a tall one, where pressing a name lights it and the page still scrolls.
+ * it; everything else steps aside for them, lines and all, and steps back.
  *
  * Ring: every name the same distance from the next, every join across the
  * middle, and the words with most work under them in bold. There are two for now. On its own it turns
@@ -24,7 +23,7 @@ export type Look = keyof typeof LOOKS;
 export interface MapLink { still: string | null; note: string; text: string }
 /** scripts/make-map.mjs: where the names sit in a W by H space, and the route of every join */
 export interface Plan { W: number; H: number; at: Record<string, number[]>; routes: Record<string, string> }
-export type Plans = Record<"wide" | "tall" | "net" | "netTall", Plan>;
+export type Plans = Record<"wide" | "tall" | "net" | "home" | "kinds", Plan>;
 export interface MapHandle { hold(id: string | null): void; point(id: string | null): void; closer(by: number): void; whole(): void; stop(): void;
   /** The ring: what stays lit while nothing is pointed at. */
   rest(ids: string[]): void }
@@ -32,6 +31,8 @@ export interface MapInput {
   nodes: MapNode[]; joins: [string, string][]; look: Look; plans?: Plans | null; links?: Record<string, MapLink>;
   /** Part of another page: nothing below it to keep clear, and not in the tab order. */
   inside?: boolean;
+  /** The front page of a phone: one arrangement, the sizes of its works and words, and the name it grows out of. */
+  alone?: { plan: Plan; sizes: [number, number]; from: string };
   /** The ring: 1 a circle of short names, 2 the wide one with the names in full. Slime mould: what is behind the names, 1 blocks, 2 the mould keeps off them, 3 all solid. */
   shape?: number;
   pick(id: string | null): void; over?(id: string | null): void;
@@ -59,7 +60,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const make = (tag: string, attrs: Record<string, string | number>, to: Element) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); to.append(e); return e; };
 
   let W = 0, H = 0, K = 1, foot = FOOT, nodes: N[] = [], edges: E[] = [], by: Record<string, N> = {}, over: N | null = null, line: E | null = null, held: string | null = null;
-  let raf = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
+  let unseen = false, raf = 0, slide = 0, timer: ReturnType<typeof setInterval> | undefined, onLight: (() => void) | null = null;
 
   const node = (m: MapNode): N => { const el = make("g", { class: `n ${m.type}${m.id === HUB ? " hub" : ""}`, "data-id": m.id, ...(inside ? {} : { tabindex: 0, role: "button", "aria-label": m.label }) }, gN) as SVGElement; return { ...m, tx: 0, ty: 0, rx: 0, ry: 0, hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, near: new Set(), el }; };
   function gather(list: MapNode[], pairs: [string, string][]) {
@@ -69,7 +70,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
 
   /* ---------- slime mould ---------- */
   function mould(plan: Plan, phone: boolean) {
-    const rnd = seeded(7), s = 2, end = phone ? H : H - 6, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, small = phone ? 11.5 : 12, large = phone ? 14 : 16;
+    const rnd = seeded(7), s = 2, end = phone ? H : H - 6, gw = (W / s) | 0, gh = (end / s) | 0, S = gw * gh, kx = (W - (phone ? 0 : 10)) / plan.W, ky = (end - 6) / plan.H, [small, large] = input.alone?.sizes ?? (phone ? [11.5, 14] : [12, 16]);
     gather(input.nodes.filter((n) => plan.at[n.id]), Object.keys(plan.routes).map((k) => k.split(">") as [string, string]));
     const back = input.shape ?? 1, points = (d: string) => d.slice(1).split("L").map((p) => p.split(",").map(Number));
     for (const n of nodes) {
@@ -98,7 +99,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     if (ring) for (let i = gw; i < S - gw; i++) { if (clear[i] > 3 && clear[i] < 5.4) { food[i] = Math.max(food[i], 0.75); veins.push(i); } else if (clear[i] <= 3) food[i] = 0; }
     // once it has settled, a walker this far from any vein is lost
     const land = new Uint8Array(S); for (const q of veins) for (let y = -4; y < 5; y++) for (let x = -4; x < 5; x++) { const i = q + y * gw + x; if (i >= 0 && i < S) land[i] = 1; }
-    const M = phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = 210, pace = Math.max(W, end) / 170;
+    const M = phone ? 3200 : 9000, px = new Float32Array(M), py = new Float32Array(M), pa = new Float32Array(M), GAP = input.alone ? 90 : 210, STAY = input.alone ? 620 : 150, pace = Math.max(W, end) / 170;
     let first = true, reach = 0, age = 0, far = 0, order: string[] = [];
     // the walkers gather in one place and run outwards; what grew before is eaten ahead of them
     function burst(id: string) {
@@ -117,7 +118,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       }
       for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) { const i = y * gw + x, on = fed(i); U[i] = (T[i] * 0.7 + (T[i - 1] + T[i + 1] + T[i - gw] + T[i + gw] + T[i - gw - 1] + T[i - gw + 1] + T[i + gw - 1] + T[i + gw + 1]) * 0.0375) * (on || first ? 0.86 : 0.72); if (food[i] && on) U[i] += food[i]; }
       [T, U] = [U, T];
-      if (reach > far + 60 && age > far / pace + 150 && !held && !over) { if (!order.length) order = nodes.filter((n) => n.type === "d").map((n) => n.id).sort(() => rnd() - 0.5); first = false; burst(order.pop()!); }
+      if (reach > far + 60 && age > far / pace + STAY && !held && !over) { if (!order.length) order = nodes.filter((n) => n.type === "d").map((n) => n.id).sort(() => rnd() - 0.5); first = false; burst(order.pop()!); }
     }
     // drawn small, in one colour, with an even grain for a threshold
     canvas!.width = gw; canvas!.height = gh; canvas!.style.width = gw * s + "px"; canvas!.style.height = gh * s + "px";
@@ -125,12 +126,12 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     for (let i = 0; i < S; i++) grain[i] = clear[i] < (ring ? 2.4 : 0.5) ? 99 : 0.62 + 0.85 * (0.06 + 0.94 * ((52.9829189 * ((0.06711056 * (i % gw) + 0.00583715 * ((i / gw) | 0)) % 1)) % 1));
     const ink = () => { const [r, g, b] = getComputedStyle(svg).color.match(/\d+/g)!.map(Number); for (let i = 0; i < S; i++) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; } }, show = () => { for (let i = 0; i < S; i++) d[i * 4 + 3] = T[i] > grain[i] ? 255 : 0; c.putImageData(img, 0, 0); };
     recolour = () => { ink(); show(); };
-    burst(HUB);
+    burst(input.alone?.from ?? HUB);
     if (calm) for (let n = far / pace + 130; n > 0; n--) step();
     else for (const n of nodes) n.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: ((dist[Math.min(gh - 1, (n.y / s) | 0) * gw + ((n.x / s) | 0)] || 0) / pace) * 17 + 120, fill: "backwards" });
     recolour(); if (calm) return;
     let last = 0, odd = 0;
-    const tick = (t: number) => { raf = requestAnimationFrame(tick); if (document.hidden || t - last < 15) return; last = t; if (reach > far + 300 && ++odd % 3) return; step(); show(); };
+    const tick = (t: number) => { raf = requestAnimationFrame(tick); if (document.hidden || unseen || t - last < 15) return; last = t; if (reach > far + 300 && ++odd % 3) return; step(); show(); };
     raf = requestAnimationFrame(tick);
   }
   let recolour: (() => void) | null = null;
@@ -151,9 +152,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
       for (const n of nodes) { n.hx = clamp(n.hx, n.rx + 8, W - n.rx - 8); n.hy = clamp(n.hy, n.ry + 6, end - n.ry); }
     }
     for (const n of nodes) { n.x = n.tx = n.hx; n.y = n.ty = n.hy; }
-    place(); plansOf.clear();
-    // a phone has no room for pictures between the names: what is pressed is told below
-    if (!free) return; onLight = scene;
+    place(); onLight = scene; plansOf.clear();
     // while nothing else is going on, so that pointing never waits for it
     const ahead = nodes.slice(), next = () => { const n = ahead.pop(); if (!n) return; if (!plansOf.has(n)) plansOf.set(n, solve(n)); idle = setTimeout(next, 4); }; idle = setTimeout(next, 120);
   }
@@ -299,7 +298,7 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   const find = (t: EventTarget | null) => { const id = (t as Element | null)?.closest?.<SVGElement>(".n, .pic")?.dataset.id; return id ? by[id] : null; };
 
   /* ---------- moving about, in the network ---------- */
-  let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false, free = look === "network";
+  let view = [0, 0, 1, 1], drag: { x: number; y: number; v: number[]; on: boolean } | null = null, dragged = false; const free = look === "network";
   const put = (v: number[]) => { view = v; svg.setAttribute("viewBox", v.map(f).join(" ")); };
   function glide(to: number[]) { cancelAnimationFrame(slide); if (calm) return put(to); const a = view, t0 = performance.now(), t = (n: number) => { const k = Math.min(1, (n - t0) / 380), z = 1 - (1 - k) ** 3; put(a.map((p, i) => p + (to[i] - p) * z)); if (k < 1) slide = requestAnimationFrame(t); }; slide = requestAnimationFrame(t); }
   function zoom(by: number, x = 0.5, y = 0.5, now = false) { const w = clamp(view[2] / by, W / 4, W * 1.15), z = w / view[2], ax = view[0] + x * view[2], ay = view[1] + y * view[3], to = [ax - (ax - view[0]) * z, ay - (ay - view[1]) * z, w, view[3] * z]; if (now) { cancelAnimationFrame(slide); put(to); } else glide(to); }
@@ -335,13 +334,14 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
   /* ---------- fitting the window ---------- */
   function clear() { cancelAnimationFrame(raf); cancelAnimationFrame(slide); clearInterval(timer); clearTimeout(wait); clearTimeout(idle); raf = 0; onLight = recolour = null; pics = []; over = null; line = null; runs = []; for (const g of [gE, gN, gP]) g.replaceChildren(); svg.classList.remove("turning"); }
   function draw() {
-    const w = frame.clientWidth, phone = look !== "ring" && w < 700, net = look === "network", plan = input.plans?.[net ? (phone ? "netTall" : "net") : phone ? "tall" : "wide"]; clear(); if (w < 50) return;
-    frame.style.height = phone && plan ? `${Math.round(plan.H * (net ? Math.max(w / plan.W, plan.W / w) : w / plan.W))}px` : ""; const h = frame.clientHeight; if (h < 50) return;
+    const w = frame.clientWidth, phone = look === "mould" && w < 700, plan = input.alone?.plan ?? input.plans?.[phone ? "tall" : "wide"]; clear(); if (w < 50) return;
+    frame.style.height = phone && plan ? `${Math.round((plan.H * w) / plan.W)}px` : ""; const h = frame.clientHeight; if (h < 50) return;
     // names have a size below which they cannot be read, so a small window is drawn larger and scaled
-    free = net && !phone; const q = net ? phone ? 1 : Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
-    if (net) { if (plan) network(plan); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
+    const q = look === "network" ? Math.max(1, 1150 / w, 760 / h) : look === "ring" ? (input.shape === 2 ? Math.max(1, 900 / w, (inside ? 740 : 810) / h) : Math.max(1, (inside ? 600 : 700) / w, (inside ? 640 : 700) / h)) : 1; K = 1 / q; W = w * q; H = h * q; foot = free ? FOOT * q : 0; put([0, 0, W, H]);
+    if (look === "network") { if (input.plans) network(input.plans.net); } else if (look === "ring") ring(); else if (plan) mould(plan, phone);
     svg.classList.add("ready"); light();
   }
+  const seen = new IntersectionObserver(([e]) => { unseen = !e.isIntersecting; }); seen.observe(frame);
   let was = "", rz: ReturnType<typeof setTimeout> | undefined;
   const size = () => `${frame.clientWidth}x${frame.clientWidth < 700 ? "" : frame.clientHeight}`; // a phone's bars come and go
   const sized = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (size() !== was) { was = size(); draw(); if (free && held && by[held]) show(by[held]); } }, was ? 160 : 0); }); sized.observe(frame);
@@ -354,6 +354,6 @@ export function mountMap(svg: SVGSVGElement, canvas: HTMLCanvasElement | null, i
     rest,
     closer: (by) => zoom(by),
     whole: () => glide([0, 0, W, H]),
-    stop() { off.abort(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); clear(); svg.classList.remove("ready"); frame.classList.remove("busy"); frame.style.height = ""; },
+    stop() { off.abort(); seen.disconnect(); sized.disconnect(); theme.disconnect(); clearTimeout(rz); clear(); svg.classList.remove("ready"); frame.classList.remove("busy"); frame.style.height = ""; },
   };
 }

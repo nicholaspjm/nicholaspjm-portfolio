@@ -11,17 +11,17 @@ import { writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // the content files name each other without an ending
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
-const { mapNodes, mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
+const { mapNodes, mapJoins, mouldNodes, mouldJoins, homeNodes, homeJoins, HUB } = await import("../src/content/map.ts");
 const E = mouldJoins;
 /** Set by hand, in a space of 1300 by 840. Anything new starts beside what it is joined to. */
 const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-visuals": [150, 165], "festival-stage-visuals": [345, 150] };
 
-function arrange(W, H, seed) {
+function arrange(W, H, seed, names = mouldNodes, E = mouldJoins, type) {
 const tall = H > W;
 let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-const N = mouldNodes.map(m => {
-  const big = m.type !== "w", c = tall ? (big ? 6.9 : 5.6) : (big ? 7.9 : 6.1);
-  return { o: m.id, w: m.label.length * c + (m.id === HUB ? 20 : 10), h: tall ? 17 : 22, t: m.id === HUB ? "t" : "",
+const N = names.map(m => {
+  const big = m.type !== "w", c = type ? type[big ? 0 : 1] : tall ? (big ? 6.9 : 5.6) : (big ? 7.9 : 6.1);
+  return { o: m.id, w: m.label.length * c + (m.id === HUB ? 20 : 10), h: type ? type[2] : tall ? 17 : 22, t: m.id === HUB ? "t" : "",
     x: W / 2 + (rnd() - .5) * W * .8, y: H / 2 + (rnd() - .5) * H * .8, vx: 0, vy: 0 };
 });
 const at = Object.fromEntries(N.map(n => [n.o, n]));
@@ -51,7 +51,7 @@ run(0, 1500);
 // two names of a kind change places whenever that brings them nearer what they are joined to
 const links = Object.fromEntries(N.map(n => [n.o, E.filter(e => e.includes(n.o)).map(e => [e[0] === n.o ? e[1] : e[0], e.includes(HUB) ? .15 : 1])]));
 const cost = n => links[n.o].reduce((s, [o, k]) => s + k * Math.hypot(n.x - at[o].x, n.y - at[o].y), 0), swap = (a, b) => { [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; };
-const kindsOf = mouldNodes.map(m => m.type);
+const kindsOf = names.map(m => m.type);
 for (let round = 0; round < 4; round++) {
   for (let more = true, go = 0; more && go < 30; go++) { more = false; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { if (kindsOf[i] !== kindsOf[j]) continue; const a = N[i], b = N[j], was = cost(a) + cost(b); swap(a, b); if (cost(a) + cost(b) < was - 1) more = true; else swap(a, b); } }
   run(round < 3 ? 1500 : 1900, round < 3 ? 1640 : 2600);
@@ -63,10 +63,10 @@ let over = 0; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.lengt
 const cx = tall ? 3 : 6, cy = tall ? 8 : 4, c = new Float32Array(cx * cy);
 N.forEach(n => { for (let u = -.4; u < .5; u += .2) c[Math.min(cy - 1, n.y / H * cy | 0) * cx + Math.max(0, Math.min(cx - 1, (n.x + n.w * u) / W * cx | 0))] += n.w * n.h / 5; });
 const a = c.reduce((s, v) => s + v, 0) / c.length, own = E.filter(e => e[1] !== HUB), far = own.reduce((s, [p, q]) => s + Math.hypot(at[p].x - at[q].x, at[p].y - at[q].y), 0) / own.length / Math.hypot(W, H);
-return { N, at, W, H, rnd, over, score: Math.sqrt(c.reduce((s, v) => s + (v - a) ** 2, 0) / c.length) / a + far * 9 + over * 2 };
+return { N, E, at, W, H, rnd, over, score: Math.sqrt(c.reduce((s, v) => s + (v - a) ** 2, 0) / c.length) / a + far * 9 + over * 2 };
 }
 
-function grow({ N, at, W, H, rnd }) {
+function grow({ N, E, at, W, H, rnd }) {
 // --- routes
 const G = 8, gw = Math.ceil(W / G), gh = Math.ceil(H / G), own = new Int16Array(gw * gh).fill(-1), flow = new Float32Array(gw * gh), rough = new Float32Array(gw * gh);
 N.forEach((n, i) => { for (let y = Math.floor((n.y - n.h / 2 - 3) / G); y <= (n.y + n.h / 2 + 3) / G; y++) for (let x = Math.floor((n.x - n.w / 2 - 3) / G); x <= (n.x + n.w / 2 + 3) / G; x++) if (x >= 0 && y >= 0 && x < gw && y < gh) own[y * gw + x] = i; });
@@ -134,9 +134,9 @@ function even(N, W, H, pairs, { seed = 1, pull = .16, wide = .62, pad = 12 } = {
  * works pull each other, and lots that share nothing push apart. Nothing evens
  * it out afterwards; names are only kept from touching.
  */
-function network(seed, W = 1180, H = 800) {
-  const tall = H > W; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * (tall ? 260 : 700), y: (rnd() - .5) * (tall ? 800 : 460), vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
+function network(seed) {
+  const W = 1180, H = 800; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * 700, y: (rnd() - .5) * 460, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
   for (const [a, b] of mapJoins) { by[a].near.push(by[b]); by[b].near.push(by[a]); }
   const own = mapJoins.filter(j => !j.includes(HUB)), count = n => n.near.filter(o => o !== hub).length;
   const apart = (p, g = 1) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = (a.rx + b.rx + 14) * g - Math.abs(a.x - b.x), oy = (a.ry + b.ry + 9) * g - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; if (ox < oy * 1.6) { const d = Math.sign(b.x - a.x || 1) * ox / 2; a.x -= d; b.x += d; } else { const d = Math.sign(b.y - a.y || 1) * oy / 2; a.y -= d; b.y += d; } } } };
@@ -148,7 +148,7 @@ function network(seed, W = 1180, H = 800) {
     for (const [p, q] of own) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy * 1.5) || 1, k = (l - 46) / l * al * .62 / Math.min(count(a), count(b)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
     // nearly everything is made in TouchDesigner, so it belongs to no lot and stays in the thick of them
     for (const n of hub.near) { hub.vx += (n.x - hub.x) * .02 * al; hub.vy += (n.y - hub.y) * .02 * al; }
-    for (const n of N) { n.vx = (n.vx - n.x * (tall ? .05 : .010) * al) * .6; n.vy = (n.vy - n.y * (tall ? .006 : .022) * al) * .6; n.x += n.vx; n.y += n.vy; }
+    for (const n of N) { n.vx = (n.vx - n.x * .010 * al) * .6; n.vy = (n.vy - n.y * .022 * al) * .6; n.x += n.vx; n.y += n.vy; }
     apart(1, .4 + .6 * (1 - al));
   }
   // to the size of the sheet, the same amount each way
@@ -176,10 +176,15 @@ for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
+// the front page of a phone, one screen of it: with the best known works, and the kinds of work alone
+plans.home = grow(Array.from({ length: 60 }, (_, i) => arrange(390, 540, 77 + i * 131, homeNodes, homeJoins, [7.4, 6.8, 20])).sort((a, b) => a.score - b.score)[0]);
+// these are set by hand, and joined to each other where they have works in common
+const KINDS = { "tour-visuals": [72, 32], "music-videos-and-vfx": [262, 24], "festival-stage-visuals": [128, 92], "commercial-and-brand-work": [322, 84], "stage-lighting-design": [72, 156], "album-artwork": [276, 146], "live-audiovisual-performance": [106, 222], "generative-art": [314, 212], touchdesigner: [206, 282], installations: [72, 326], "interactive-art": [312, 346], "web-development": [128, 392], "app-development": [292, 416], "software-for-artists": [104, 460], "workshops-and-talks": [262, 508] };
+const words = homeNodes.filter(n => n.type !== "w"), under = id => mapJoins.filter(j => j[1] === id).map(j => j[0]), pairs = homeJoins.filter(j => j.every(id => words.some(n => n.id === id)));
+words.forEach((a, i) => words.slice(i + 1).forEach(b => { if (a.id !== HUB && b.id !== HUB && under(a.id).some(w => under(b.id).includes(w))) pairs.push([a.id, b.id]); }));
+{ let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, N = words.map(n => ({ o: n.id, w: n.label.length * 8.8 + 10, h: 26, x: KINDS[n.id][0], y: KINDS[n.id][1] }));
+  plans.kinds = grow({ N, E: pairs, at: Object.fromEntries(N.map(n => [n.o, n])), W: 390, H: 540, rnd }); }
 const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
 console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
-const small = Array.from({ length: 60 }, (_, i) => network(101 + i * 977, 390, 1120)).sort((a, b) => a.score - b.score)[0];
-console.log("network, tall", small.score.toFixed(2), "crossings", small.cross, "overlaps", small.over, "uneven", small.uneven.toFixed(2));
-plans.netTall = { W: small.W, H: small.H, at: small.at, routes: {} };
 plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");
