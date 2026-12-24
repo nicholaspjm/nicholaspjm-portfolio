@@ -11,10 +11,10 @@ const choices = {
   names: ["blocks", "grown", "solid"],
   world: ["both", "round"],
   /** the front page on a phone */
-  phone: ["pictures", "stack", "list"],
+  phone: ["figure", "grown", "vine"],
 } as const;
 export type Tried = keyof typeof choices;
-const tried: Record<Tried, number> = { ring: 1, radial: 2, names: 1, world: 1, phone: 2 };
+const tried: Record<Tried, number> = { ring: 1, radial: 2, names: 1, world: 1, phone: 1 };
 const listen = (f: () => void) => { window.addEventListener("tried", f); return () => window.removeEventListener("tried", f); };
 /** Which one is on, counted from 1. */
 export const useTried = (what: Tried) => { const first = begin[what]; return useSyncExternalStore(listen, () => tried[what], () => first); };

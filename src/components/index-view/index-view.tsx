@@ -2,6 +2,7 @@ import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
 import { groups, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, phoneShelves, strip, urlOf, yearOf } from "./data";
+import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
 import { Figure } from "./figure";
 import { PhoneIndex } from "./phone-index";
@@ -137,7 +138,7 @@ function Wall() {
 const shots = works.map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), still: w.still ? strip(w.id, 720) : null, whole: w.whole }));
 
 /** The same works for a phone, which has its own front page. */
-const onPhone = phoneShelves.map((s) => ({ short: s.short, title: s.title, works: s.works.map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, whole: w.whole, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null })) }));
+const onPhone = phoneShelves.map((s) => ({ short: s.short, title: s.title, works: s.works.map((id) => byId[id]).map((w) => ({ id: w.id, name: w.name, short: mapNodes.find((n) => n.id === w.id)!.label, shape: (shapes as Record<string, number>)[w.id] ?? 1, strip: w.still ? strip(w.id, "strip") : null, about: `${w.role}, ${yearOf(w)}`, text: w.text, url: urlOf(w), pic: w.still ? strip(w.id, 720) : null, set: `${strip(w.id, 720)} 720w, ${strip(w.id, 1440)} 1440w`, whole: w.whole, clip: w.clip ? asset(`/videos/projects/${w.clip}`) + (w.start ? `#t=${w.start}` : "") : null })) }));
 
 export function IndexView() {
   return (
