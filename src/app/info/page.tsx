@@ -53,9 +53,9 @@ export default function InfoPage() {
           <p>
             <Link href="/cv/">CV</Link>
           </p>
-          <h2>Statement</h2>
+          <h2 className="statement">Statement</h2>
           {statement.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p} className="statement">{p}</p>
           ))}
         </section>
 

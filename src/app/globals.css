@@ -345,19 +345,31 @@ body:has(.web) .foot-nav { display: none; }
   .zoom, .looks { display: none; }
   .web-map { flex: none; width: 100%; margin: 0; }
   .about-this { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 42dvh; }
-  /* the tours above the map, the places by country under it */
+  /* the places by country, under the map */
   .web .web-list { display: contents; }
   .web-list > div { order: 2; padding: 0 14px; font: 16px/26px var(--font-body); }
-  .web-list > div:first-child { order: 0; padding: 8px 14px 6px; }
+  .web .web-list > div:first-child { display: none; }
   .web-side { order: 1; }
-  .web-list > div:first-child h2, .web-list > div:first-child span + span { display: none; }
   .web-list > div + div h2 { margin-top: 16px; font-weight: 700; }
   .web .web-list button { display: inline-block; width: auto; margin: 0 10px 0 -4px; text-decoration: underline; }
   .web .web-list button.on { text-decoration: none; }
   .web:not(.web-world) .web-list { display: none; }
   body:has(.web) .foot-nav { display: flex; }
   .about-this img { float: left; width: 112px; height: 84px; margin: 2px 12px 6px 0; }
+  /* the work at a place: one picture with its name beside it, or a row of them to swipe through */
+  .seen { list-style: none; margin: 0 0 8px; padding: 0; clear: both; }
+  .seen img { width: 58%; height: auto; margin: 0 12px 0 0; background: var(--fill); }
+  .seen li { overflow: hidden; }
+  .seen button { display: block; margin-top: 6px; text-align: left; }
+  .seen.many { display: flex; gap: 10px; margin-right: -12px; overflow-x: auto; scrollbar-width: none; }
+  .seen.many li { flex: none; width: 56%; }
+  .seen.many li:last-child { margin-right: 12px; }
+  .seen.many img { float: none; width: 100%; margin: 0 0 6px; }
+  .seen .bare { box-sizing: border-box; aspect-ratio: 3 / 2; align-self: flex-start; border: 1px solid; padding: 8px 10px; }
+  .info .statement { display: none; }
 }
+/* on its side there is no height for a box under the map, so it is over the flat one */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) { .about-this { left: auto; top: 50px; bottom: auto; width: 46%; max-height: calc(100dvh - 62px); } }
 @media (min-width: 900px) and (max-width: 960px) and (max-height: 500px) { .web .web-list > div { padding-left: var(--edge); padding-right: var(--edge); } }
 @media (max-width: 899px) {
   body:has(.web) .topnav { height: 43px; }

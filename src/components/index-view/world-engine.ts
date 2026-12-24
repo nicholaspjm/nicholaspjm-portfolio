@@ -215,7 +215,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   function size() {
     const w = frame.clientWidth; phone = matchMedia(PHONE).matches; let h = frame.clientHeight; const now = `${w}x${phone ? "" : h}`; if (w < 50 || now === was) return; was = now; const flat = TALL / 360;
     // no wider than leaves both of them on the screen, where there is height for that
-    const s = Math.min(w, Math.max(320, (innerHeight - 96) / (0.94 + flat))), side = phone && way === 1 && w > innerHeight * 1.2;
+    const s = Math.min(w, Math.max(320, (innerHeight - 62) / (0.94 + flat))), side = phone && way === 1 && w > innerHeight * 1.2;
     if (phone) { h = side ? Math.max(230, innerHeight - 92) : way !== 1 ? w : Math.round(s * 0.94 + s * flat + 14); frame.style.height = `${h}px`; } else frame.style.height = "";
     W = w; H = h; D = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); canvas.style.width = W + "px"; canvas.style.height = H + "px";
     if (way === 1) {
@@ -226,7 +226,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     } else if (way === 3) panes = [globe(W / 2, H / 2 + 8, Math.min(H / 2 - 36, phone ? W / 2 - 14 : W / 2 - 200))]; else panes = [round(W / 2, H / 2, Math.min(H / 2 - 10, phone ? W / 2 - 8 : W / 2 - 190))];
     painted = ""; go();
   }
-  const colour = () => { ink = getComputedStyle(canvas).color; bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff"; rgb = ink.match(/\d+/g)!.map(Number); painted = ""; go(); };
+  const colour = () => { if (!canvas.isConnected) return; ink = getComputedStyle(canvas).color; bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff"; rgb = ink.match(/\d+/g)!.map(Number); painted = ""; go(); };
   let rz: ReturnType<typeof setTimeout> | undefined;
   const sized = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(size, was ? 160 : 0); }); sized.observe(frame);
   const theme = new MutationObserver(colour); theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
