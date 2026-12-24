@@ -11,7 +11,7 @@ const choices = {
   names: ["blocks", "grown", "solid"],
   world: ["both", "round"],
   /** the front page on a phone */
-  phone: ["words", "zoom", "fall", "gif"],
+  phone: ["film", "mould", "strings"],
 } as const;
 export type Tried = keyof typeof choices;
 const tried: Record<Tried, number> = { ring: 1, radial: 2, names: 1, world: 1, phone: 1 };
