@@ -34,7 +34,7 @@ export function PhoneReel({ works }: { works: PhoneWork[] }) {
   const level = (y: number) => { const all = [...names.current!.children]; let best = 0, d = Infinity; all.forEach((e, i) => { const b = e.getBoundingClientRect(), k = Math.abs((b.top + b.bottom) / 2 - y); if (k < d) { d = k; best = i; } }); return best; };
   const draw = (e: React.PointerEvent) => { const i = level(e.clientY); if (i === held) return; setHeld(i); run.current(i); };
   return (
-    <div className="reel">
+    <div className="reel still">
       <ol
         ref={names}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); draw(e); }}

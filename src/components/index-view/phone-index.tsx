@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PhoneLines, type Graph } from "./phone-lines";
 import { PhoneMould } from "./phone-mould";
 import { PhoneReel } from "./phone-reel";
 import { WorkLink } from "./work-link";
@@ -25,18 +26,18 @@ export interface PhoneWork {
   first: boolean;
 }
 /** A word anyone would know, and the works under it. */
-export interface PhoneWord { id: string; name: string; works: string[]; /** on the mould as well as over the list */ front: boolean }
+export interface PhoneWord { id: string; name: string; works: string[] }
 
-/** Two front pages, to compare on a phone before one is chosen. */
-const WAYS = ["mould", "reel"], KEEP = "npjm-phone";
+/** Three front pages, to compare on a phone before one is chosen. */
+const WAYS = ["mould", "reel", "lines"], KEEP = "npjm-phone";
 const trying = () => /^(localhost|127\.0\.0\.1)$|^nicholaspjm-test\./.test(location.hostname);
 
-export function PhoneIndex({ works, words }: { works: PhoneWork[]; words: PhoneWord[] }) {
+export function PhoneIndex({ works, words, graph }: { works: PhoneWork[]; words: PhoneWord[]; graph: Graph }) {
   const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const [way, setWay] = useState(0), [tries, setTries] = useState(false), [only, setOnly] = useState<PhoneWord | null>(null);
   useEffect(() => {
     if (!trying()) return;
-    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n === 2) setWay(1); });
+    const t = setTimeout(() => { setTries(true); const n = Number(new URLSearchParams(location.search).get("way") ?? sessionStorage.getItem(KEEP) ?? 1); if (n === 2 || n === 3) setWay(n - 1); });
     return () => clearTimeout(t);
   }, []);
   // on the reel, the film is the one at the top
@@ -63,8 +64,8 @@ export function PhoneIndex({ works, words }: { works: PhoneWork[]; words: PhoneW
             ))}
           </div>
         </>
-      ) : <PhoneReel works={works} />}
-      {tries && <p className="ways">{WAYS.map((w, i) => <button type="button" key={w} aria-pressed={i === way} onClick={() => go(i)}>{"AB"[i]} {w}</button>)}</p>}
+      ) : way === 1 ? <PhoneReel works={works} /> : <PhoneLines works={works} graph={graph} />}
+      {tries && <p className="ways">{WAYS.map((w, i) => <button type="button" key={w} aria-pressed={i === way} onClick={() => go(i)}>{"ABC"[i]} {w}</button>)}</p>}
     </div>
   );
 }

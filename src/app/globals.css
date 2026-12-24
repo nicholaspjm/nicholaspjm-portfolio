@@ -685,34 +685,66 @@ body:has(.web) .foot-nav { display: none; }
   /* A: the whole first screen is the mould, so the menu is on it and not above it (phone-mould.tsx) */
   html:has([data-way="mould"]) .topnav { display: none; }
   html:has([data-way="mould"]) .page-frame { padding-top: 0; }
-  .land { height: 100svh; min-height: 480px; margin: 0 -14px; overflow: hidden; }
+  .land { --screen: max(100svh, 480px); --u: min(1vw, 5.6px); height: calc(var(--screen) + var(--u) * 158); margin: 0 -14px; overflow: hidden; }
+  .land.one { height: var(--screen); }
+  .land .screen { position: absolute; width: 0; height: var(--screen); }
   .land > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
   .land > svg { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
   .land nav { position: absolute; left: 14px; right: 14px; top: 7px; z-index: 2; display: flex; justify-content: space-between; }
   .land nav a { padding: 7px 3px; font: 15px/20px var(--font-data); }
   .near b { font-weight: 400; }
   .near > * { position: absolute; }
-  .me-name, .under { left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+  .me-name, .under { left: 50%; top: calc(var(--screen) / 2); transform: translate(-50%, -50%); margin: 0; }
   .me-name { padding: 2px 6px; font-size: 31px; line-height: 33px; }
   .me-name span { display: block; white-space: nowrap; }
   .word { transform: translate(-50%, -50%); padding: 7px 11px 8px; white-space: nowrap; background: var(--ink); color: var(--bg); font-size: 18px; line-height: 20px; }
   .word:active { background: var(--bg); color: var(--ink); }
-  .under { top: calc(50% + 10px); text-align: center; }
+  .under { top: calc(var(--screen) / 2 + 10px); text-align: center; }
+  .plain { transform: translate(-50%, -50%); padding: 5px 3px; white-space: nowrap; font-size: 15px; line-height: 18px; text-decoration: none; }
   .under b { display: inline-block; padding: 7px 11px 8px; background: var(--ink); color: var(--bg); font-size: 18px; line-height: 20px; white-space: nowrap; }
   .under p { margin: 0; display: flex; justify-content: center; }
   .under button { padding: 9px 9px 10px; font-size: 15px; line-height: 18px; white-space: nowrap; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .look { color: var(--ink); text-decoration: none; font-size: 14px; line-height: 17px; height: calc(var(--h) + 54px); }
   .look .shot { aspect-ratio: auto; height: var(--h); margin-bottom: 3px; }
+  .look.on { transform: translateX(-50%); }
   .look b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .look i { font-style: normal; font-size: 13px; line-height: 16px; color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
+  /* C: the figure from the desktop, stood on end: the stack, what is open in it, then words and works joined by lines (phone-lines.tsx) */
+  .lines { position: relative; display: flex; flex-direction: column; padding: 2px 0 12px; overflow: hidden; }
+  .lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .lines path { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.2; }
+  .lines path.on { stroke-width: 1.1; opacity: 1; }
+  html[data-theme="dark"] .lines path:not(.on) { opacity: 0.42; }
+  .lines .pile { position: relative; flex: 1; min-height: 0; margin: 0 16px; overflow: hidden; touch-action: none; cursor: pointer; }
+  .lines .pile .b.plate span { left: 10px; top: 4px; font-size: 17px; line-height: 20px; }
+  .lines .tell { flex: none; height: 70px; margin: 7px 16px 0; overflow: hidden; font-size: 14.5px; line-height: 18px; }
+  .lines .tell p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .lines .tell .top { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; line-height: 20px; color: var(--soft); }
+  .lines .tell .top b { font-weight: 400; color: var(--ink); margin-right: 7px; }
+  .lines .tell .top a { margin-right: 7px; }
+  .lines .graph { flex: none; height: min(380px, 50%); display: flex; justify-content: space-between; margin: 0 16px; touch-action: none; user-select: none; -webkit-user-select: none; font-size: clamp(10.5px, calc((100dvh - 60px) * 0.0195), 14px); line-height: 1; }
+  .graph > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+  .list:has(.ways) .lines { padding-bottom: 32px; }
+  .graph .mid { text-align: center; align-items: center; }
+  .graph .out { text-align: right; align-items: flex-end; }
+  .graph a, .graph button { display: block; white-space: nowrap; pointer-events: none; -webkit-touch-callout: none; }
+  .graph a { text-underline-offset: 1px; }
+  .graph .soft { color: var(--soft); }
+  .graph .gap { flex: 0 1 5px; }
+  .graph .on.on { color: var(--bg); background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); text-decoration: none; }
+  .graph .kin.kin { color: var(--ink); text-decoration-color: var(--ink); }
+  .graph.busy :is(a, button):not(.on, .kin) { color: var(--off); }
+  .graph.busy a:not(.on, .kin) { color: var(--link-off); }
+  .lines .tag { position: absolute; z-index: 4; transform: translate(-50%, -100%); padding: 6px 10px 7px; background: var(--ink); color: var(--bg); font-size: 20px; line-height: 21px; white-space: nowrap; pointer-events: none; }
+
   /* B: names down the left, pictures on a reel beside them, and nothing else to scroll (phone-reel.tsx) */
-  html:has([data-way="reel"]) { overflow: hidden; }
-  body:has([data-way="reel"]) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
-  body:has([data-way="reel"]) .foot-nav { display: none; }
-  body:has([data-way="reel"]) .page-frame { flex: 1; min-height: 0; padding: 0; }
-  body:has([data-way="reel"]) .iv, [data-way="reel"], .reel { height: 100%; }
+  html:has(.still) { overflow: hidden; }
+  body:has(.still) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  body:has(.still) .foot-nav { display: none; }
+  body:has(.still) .page-frame { flex: 1; min-height: 0; padding: 0; }
+  body:has(.still) .iv, .list:has(.still), .still { height: 100%; }
   .reel { display: flex; container-type: size; }
   .reel ol { flex: none; display: flex; flex-direction: column; margin: 0; padding: 0 10px 12px 14px; list-style: none; touch-action: none; user-select: none; -webkit-user-select: none; cursor: ns-resize; }
   .reel li { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; }

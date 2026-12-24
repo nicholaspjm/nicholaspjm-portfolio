@@ -7,6 +7,7 @@ import { asset } from "@/lib/asset";
 import { getProjectBySlug } from "@/lib/projects";
 import { Figure } from "./figure";
 import { PhoneIndex, type PhoneWord } from "./phone-index";
+import type { Graph } from "./phone-lines";
 import { PracticeMap } from "./practice-map";
 import { PracticeRing } from "./practice-ring";
 import { WorkCell } from "./work-cell";
@@ -154,23 +155,34 @@ const gigs = under("tour-visuals", "festival-stage-visuals", "live-audiovisual-p
 
 /** What a phone calls things: plain words anyone would know. */
 const phoneWords: PhoneWord[] = [
-  { id: "recent-gigs", name: "recent gigs", works: gigs, front: true },
+  { id: "recent-gigs", name: "recent gigs", works: gigs },
   // made for someone else's stage, screen or record, or for its own sake
-  { id: "recent-visuals", name: "recent visuals", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" "), front: true },
-  { id: "tours", name: "tours", works: under("tour-visuals"), front: true },
-  { id: "festivals", name: "festivals", works: under("festival-stage-visuals"), front: true },
-  { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx"), front: true },
-  { id: "installations", name: "installations", works: under("installations", "interactive-art"), front: true },
-  { id: "live-sets", name: "live sets", works: under("live-audiovisual-performance"), front: false },
-  { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists"), front: true },
-  { id: "teaching", name: "teaching", works: under("workshops-and-talks"), front: false },
+  { id: "recent-visuals", name: "recent visuals", works: "a7x organica nike xx odetari murph nin smoke cheahdx".split(" ") },
+  { id: "tours", name: "tours", works: under("tour-visuals") },
+  { id: "festivals", name: "festivals", works: under("festival-stage-visuals") },
+  { id: "music-videos", name: "music videos", works: under("music-videos-and-vfx") },
+  { id: "installations", name: "installations", works: under("installations") },
+  { id: "interactive-art", name: "interactive art", works: under("interactive-art") },
+  { id: "lighting", name: "lighting", works: under("stage-lighting-design") },
+  { id: "live-sets", name: "live sets", works: under("live-audiovisual-performance") },
+  { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists") },
+  { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];
+
+/** The figure for a phone (phone-lines.tsx): works down both sides, and the words between them. Names are as short as they can be and still be names. */
+const titles: Record<string, string> = {
+  cheahdx: "cheahdx", threadtour: "Thread, Asia", chadstone: "The Looking Glass", forgotten: "Forgotten", nu: "Nū, Saul Williams", meredith: "Nū at Meredith", pitchffg: "Far from God", pitch26: "Pitch 2026", thread: "Thread & Congee", live: "Live AV sets", gum: "Biomimicry talk", ryozenji: "Ryozenji Temple", autumn: "Autumn studies", odetari: "Odetari", nike: "Nike",
+};
+const graph: Graph = {
+  sides: [["Visual design", "Software", "Teaching"], ["Installation & performance", "Generative & interactive"]].map((side) => side.map((t) => shelvesOf.find((s) => s.title === t)!.works.map((id) => ({ id, name: titles[id] ?? byId[id].name.split(", ")[0] })))),
+  words: groups.filter((g) => g.kind !== "place").map((g) => g.words.map((w) => ({ id: w.id, name: w.name, short: ({ "Festival stage visuals": "Festival visuals", "Stage lighting design": "Stage lighting", "Music videos and VFX": "Music videos", "Commercial and brand work": "Brand work", "Live audiovisual performance": "Live performance", "Software for artists": "Artists' software", "Workshops and talks": "Workshops, talks", "3D scans and splats": "3D scans", "Audio-reactive visuals": "Audio-reactive" } as Record<string, string>)[w.name] ?? w.name, works: w.works, soft: g.kind === "technique" }))),
+};
 
 export function IndexView() {
   return (
     <Figure data={figureData()}>
       <Plate />
-      <PhoneIndex works={onPhone} words={phoneWords} />
+      <PhoneIndex works={onPhone} words={phoneWords} graph={graph} />
       <PracticeRing nodes={mapNodes} joins={mapJoins} shots={shots}>
         <Wall />
       </PracticeRing>
