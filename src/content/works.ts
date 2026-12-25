@@ -84,7 +84,7 @@ const all: Work[] = [
 /** What Touch Collective has put on, beside its own page in its section of the
  *  front page. One without a page of its own opens that page; none are on the maps. */
 export const events: Work[] = [
-  { id: "tc-altar", slug: "touch-collective-altar", name: "Touch Collective × Altar, Talks and Workshop", role: "Organiser", year: "2026", text: "", still: "projects/touch-collective-altar/01.jpg" },
+  { id: "tc-altar", slug: "touch-collective-altar", name: "Touch Collective × Altar, Talks and Workshop", role: "Organiser", year: "2026", text: "", still: "posters/touch-collective-altar/talk.jpg" },
   { id: "tc-meetup", slug: "touch-collective", name: "Touch Collective Meetup", role: "April", year: "2026", text: "", still: "projects/touch-collective/03.jpg" },
 ];
 
