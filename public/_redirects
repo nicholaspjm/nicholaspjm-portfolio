@@ -53,3 +53,7 @@
 /commissions-1 /work/ 301
 /commissions-grouped /work/ 301
 /visuals-for-rent /work/ 301
+
+# The icon, where some apps look for it.
+/apple-touch-icon.png /apple-icon.png 301
+/apple-touch-icon-precomposed.png /apple-icon.png 301
