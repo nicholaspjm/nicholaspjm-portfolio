@@ -34,7 +34,7 @@ Locally the country can be set with an `x-country` header, or `?country=DE` on `
 
 ## Which map view works best
 
-The map can be drawn three ways, and on a wide screen each visitor is given one of them by chance. The choice lives in
+The map can be drawn two ways, and on a wide screen each visitor is given one of them by chance. The choice lives in
 the page's memory and is never stored, so a reload draws again. Someone who picks a view keeps it, and a link with
 `?look=` in it is not part of the comparison. Compare visits by the first `arm` row that says `chance`: did they go on
 to open a work, did they press a name, did they change to another view. Phones have the world alone and are left out.

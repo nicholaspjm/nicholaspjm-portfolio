@@ -16,13 +16,13 @@ import { WorldMap } from "./world-map";
 
 export interface MapWork { id: string; name: string; role: string; year: string; text: string; url: string; still: string | null; small: string | null }
 
-/** The three ways of drawing the practice, and the world it has been shown in. */
+/** The two ways of drawing the practice, and the world it has been shown in. */
 type View = Look | "world";
 const VIEWS: Record<View, string> = { ...LOOKS, world: "world" };
 
 const tourIds = Object.keys(tours);
 
-/** Each of the three has the same chance of being the first one seen, so that
+/** Each of the two has the same chance of being the first one seen, so that
  *  they can be compared (measure/README.md). It is kept for as long as the site is open
  *  in the tab, and nothing is stored: a view the visitor chose stays chosen. */
 const small = () => matchMedia(PHONE).matches;
@@ -33,11 +33,11 @@ let previewed = false;
 const openWith = (look: View, by: "chance" | "choice") => (opening = { look, by });
 
 /**
- * The map: the whole practice, with every work listed beside it, in three ways.
+ * The map: the whole practice, with every work listed beside it, in two ways.
  * Pointing at a name, on the map or in the list, lights what it is joined to;
  * pressing it says what it is. A phone has the world alone, open on one
  * place and still until it is touched, with the places listed under it: its front page is already the slime
- * mould, and the others need a wide window.
+ * mould, and the ring needs a wide window.
  */
 export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: [string, string][]; works: MapWork[] }) {
   const svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), handle = useRef<MapHandle | null>(null);
@@ -86,12 +86,12 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   useEffect(() => { handle.current?.hold(held); }, [held, look, drawn]);
 
   // The box goes where it covers fewest of the names it is about, the right
-  // hand side first. The network moves its names clear of it instead.
+  // hand side first.
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     const b = box.current, map = b?.parentElement?.querySelector<HTMLElement>(".web-map"); if (!b || !map) return;
     b.style.left = b.style.top = b.style.right = b.style.bottom = "";
-    if (small() || look === "network" || look === "world") return;
+    if (small() || look === "world") return;
     const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit, .pic")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
     for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
@@ -186,11 +186,6 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         </svg>
         {look === "ring" && <TryBar what="radial" />}
         {look === "mould" && <><TryBar what="organic" /><TryBar what="names" /></>}
-        {look === "network" && <p className="zoom">
-          <button type="button" onClick={() => handle.current?.closer(1.4)}>closer</button>
-          <button type="button" onClick={() => handle.current?.closer(1 / 1.4)}>further</button>
-          <button type="button" onClick={() => { if (held) pick(null); else handle.current?.whole(); }}>whole map</button>
-        </p>}
       </div>}
       </div>
       {world && (
@@ -230,7 +225,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
           {work ? (
             <>
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
-              {work.still && look !== "network" && !(look === "mould" && organic === 2) && (!world || small()) && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
+              {work.still && !(look === "mould" && organic === 2) && (!world || small()) && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
               {work.text && <p className="says">{work.text}</p>}
               {!world && nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}

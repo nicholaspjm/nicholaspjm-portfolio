@@ -240,30 +240,17 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 .busy .e { opacity: 0.06; }
 .busy .e.on { opacity: 1; stroke-width: 1.4; }
 /* slime mould: its lines are the routes, shown only when asked for */
-/* behind the names: blocks as in the diagram, the mould grown round them, or every one solid */
+/* behind the names: kinds of work as solid blocks, the mould grown round them, or every one solid */
 .map-mould .hit { fill: var(--bg); }
 [data-names="1"] .d .hit, [data-names="1"] .hub .hit, [data-names="3"] .hit, [data-names="2"] .hub .hit { fill: var(--ink); }
 [data-names="1"] .d text, [data-names="1"] .hub text, [data-names="3"] .n text, [data-names="2"] .hub text { fill: var(--bg); }
 .map-mould .e { opacity: 0; }
 .map-mould.busy .e.on { opacity: 1; stroke-width: 3; }
 .map-mould.busy > canvas { opacity: 0.24; }
-/* network: kinds of work are solid, techniques outlined, works plain */
-.map-network > svg { cursor: grab; touch-action: none; }
-.map-network > svg.drag, .map-network > svg.drag .n { cursor: grabbing; }
-.map-network .hit { fill: var(--bg); }
-.map-network .d .hit, .map-network .hub .hit { fill: var(--ink); }
-.map-network .k:not(.hub) .hit { stroke: var(--ink); stroke-width: 1; }
-.map-network .d text, .map-network .hub text { fill: var(--bg); }
-.map-network .e.many { opacity: 0; }
-.map-network.busy .e:not(.on, .many) { opacity: 0.09; }
-.map-network.busy .e.on { opacity: 1; }
-.map-network .away.away { opacity: 0 !important; pointer-events: none; }
 .pic { cursor: pointer; }
 .pic rect { fill: var(--bg); }
 .pic text { font-size: 11.5px; }
 .pic text.first { fill: var(--soft); }
-/* the network answers at once */
-.map-network .n, .map-network .e { transition-duration: 0.09s; }
 /* world */
 .world-list { display: none; }
 .map-world > canvas { image-rendering: auto; pointer-events: auto; touch-action: pan-y; }
@@ -338,8 +325,6 @@ body:has(.web) .foot-nav { display: none; }
 .web .looks button { margin: 0 -1px -1px 0; padding: 5px 14px 4px; border: 1px solid var(--hair); border-bottom-color: var(--ink); text-decoration: none; }
 .web .looks button:hover { text-decoration: underline; }
 .web .looks button[aria-pressed="true"] { position: relative; border-color: var(--ink); border-bottom-color: var(--bg); color: var(--ink); font-weight: 700; text-decoration: none; }
-.zoom { font-size: 13px; position: absolute; right: 14px; bottom: 9px; padding: 3px 6px; background: var(--bg); }
-.zoom button { margin-left: 10px; }
 .about-this { border: 1px solid; font-family: var(--font-data); font-size: 13px; line-height: 17px; position: absolute; right: var(--edge); top: 53px; width: 270px; max-height: calc(100% - 100px); overflow-y: auto; background: var(--bg); color: var(--ink); padding: 10px 12px 4px; }
 .about-this h2 { font-size: 16px; line-height: 20px; margin: 0 0 8px; }
 .about-this img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 8px; }
@@ -349,7 +334,7 @@ body:has(.web) .foot-nav { display: none; }
 @media (max-width: 699px), (max-width: 960px) and (max-height: 500px) {
   .web.web { height: auto; padding-bottom: 20px; flex-direction: column; }
   .web-side { flex: none; width: 100%; }
-  .zoom, .looks { display: none; }
+  .looks { display: none; }
   .web-map { flex: none; width: 100%; margin: 0; }
   .about-this { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 34dvh; z-index: 3; font-size: 12px; line-height: 16px; }
   .about-this .says { display: none; }

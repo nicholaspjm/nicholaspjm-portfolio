@@ -1,19 +1,19 @@
 // Works out where the names of the maps sit: the slime mould for a wide window
-// (by hand, then kept apart) and for a phone, with the routes between its names,
-// and the network. Run after changing src/content/works.ts or map.ts:
+// (by hand, then kept apart) and for a phone, with the routes between its names.
+// Run after changing src/content/works.ts or map.ts:
 //   npm run make-map
 // or, when only a word was renamed, added or merged, with every other name left where it is:
 //   npm run make-map -- --keep
 // Writes src/content/map.json, which is committed.
 //
 // Where there is no arrangement by hand, several are tried and the most even
-// one is kept; the network is the other way about, in lots. Routes follow the slime-mould rule: a path that is already used
+// one is kept. Routes follow the slime-mould rule: a path that is already used
 // is cheaper to use again.
 import { readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // the content files name each other without an ending
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
-const { mapNodes, mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
+const { mapJoins, mouldNodes, mouldJoins, HUB } = await import("../src/content/map.ts");
 const E = mouldJoins;
 /** Set by hand, in a space of 1300 by 840. Anything new starts beside what it is joined to. */
 const HAND = { "live-audiovisual-performance": [637, 123], "stage-lighting-design": [100, 534], "music-videos-and-vfx": [1031, 726], "commercial-and-brand-work": [946, 821], "album-artwork": [1227, 604], installations: [686, 773], "interactive-art": [481, 734], "generative-art": [1141, 498], "app-development": [165, 821], "web-development": [295, 757], "software-for-artists": [102, 773], "workshops-and-talks": [1202, 115], touchdesigner: [650, 420], a7x: [152, 210], nabii: [157, 114], threadtour: [69, 162], xx: [104, 19], murph: [214, 66], ravyn: [53, 66], nu: [723, 210], meredith: [385, 25], a3: [417, 219], a326: [472, 121], topia: [417, 73], ryozenji: [654, 258], syserror: [504, 19], pitch26: [495, 171], ftc26: [92, 344], ftc25: [145, 392], thread: [718, 66], handclap: [650, 19], live: [830, 19], cat: [804, 162], pitchffg: [843, 114], nin: [1097, 678], odetari: [1221, 726], smoke: [1177, 821], nike: [1158, 774], cheahdx: [1221, 546], chadstone: [605, 821], hybrid: [763, 821], mach1: [916, 649], forgotten: [547, 468], atmos: [994, 19], organica: [1221, 384], autumn: [1215, 450], cuecue: [37, 821], dream: [438, 805], patchplot: [84, 689], gobo: [172, 693], woven: [310, 821], gum: [1201, 19], touchco: [1231, 67], "tour-and-festival-visuals": [248, 158] };
@@ -129,49 +129,6 @@ function even(N, W, H, pairs, { seed = 1, pull = .16, wide = .62, pad = 12 } = {
   }
 }
 
-/* ---------- network ---------- */
-/**
- * Things that belong together lie together, with open space between one lot and
- * the next. Every kind of work pulls its own works in close, words that share
- * works pull each other, and lots that share nothing push apart. Nothing evens
- * it out afterwards; names are only kept from touching.
- */
-function network(seed) {
-  const W = 1180, H = 800; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const N = mapNodes.map(m => ({ id: m.id, w: m.type === "w", rx: m.label.length * (m.id === HUB ? 4.3 : 2.9) + (m.type === "w" ? 4 : 8), ry: m.id === HUB ? 14 : 10, x: (rnd() - .5) * 700, y: (rnd() - .5) * 460, vx: 0, vy: 0, near: [] })), by = Object.fromEntries(N.map(n => [n.id, n])), hub = by[HUB];
-  for (const [a, b] of mapJoins) { by[a].near.push(by[b]); by[b].near.push(by[a]); }
-  const own = mapJoins.filter(j => !j.includes(HUB)), count = n => n.near.filter(o => o !== hub).length;
-  const apart = (p, g = 1) => { while (p--) { for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const a = N[i], b = N[j], ox = (a.rx + b.rx + 14) * g - Math.abs(a.x - b.x), oy = (a.ry + b.ry + 9) * g - Math.abs(a.y - b.y); if (ox <= 0 || oy <= 0) continue; if (ox < oy * 1.6) { const d = Math.sign(b.x - a.x || 1) * ox / 2; a.x -= d; b.x += d; } else { const d = Math.sign(b.y - a.y || 1) * oy / 2; a.y -= d; b.y += d; } } } };
-  for (let al = 1; al > .004; al *= .988) {
-    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
-      // two words push hard, which is what opens the space between the lots
-      const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.3, q = al * (a.w && b.w ? 34 : a.w || b.w || a === hub || b === hub ? 60 : 210) / Math.max(400, dx * dx + dy * dy) * 6; a.vx -= dx * q; a.vy -= dy * q; b.vx += dx * q; b.vy += dy * q;
-    }
-    for (const [p, q] of own) { const a = by[p], b = by[q], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy * 1.5) || 1, k = (l - 46) / l * al * .62 / Math.min(count(a), count(b)); a.vx += dx * k * .5; a.vy += dy * k * .5; b.vx -= dx * k * .5; b.vy -= dy * k * .5; }
-    // nearly everything is made in TouchDesigner, so it belongs to no lot and stays in the thick of them
-    for (const n of hub.near) { hub.vx += (n.x - hub.x) * .02 * al; hub.vy += (n.y - hub.y) * .02 * al; }
-    for (const n of N) { n.vx = (n.vx - n.x * .010 * al) * .6; n.vy = (n.vy - n.y * .022 * al) * .6; n.x += n.vx; n.y += n.vy; }
-    apart(1, .4 + .6 * (1 - al));
-  }
-  // to the size of the sheet, the same amount each way
-  for (const [k, r, size] of [["x", "rx", W], ["y", "ry", H]]) { const lo = Math.min(...N.map(n => n[k] - n[r])), hi = Math.max(...N.map(n => n[k] + n[r])), z = (size - 16) / (hi - lo); N.forEach(n => { n[k] = 8 + (n[k] - lo) * z; }); }
-  // and part of the way to being evenly spread, so that no side of the sheet is left bare
-  for (const [k, r, size] of [["x", "rx", W], ["y", "ry", H]]) [...N].sort((a, b) => a[k] - b[k]).forEach((n, i) => { n[k] = n[k] * .62 + (n[r] + 8 + (size - 2 * n[r] - 16) * i / (N.length - 1)) * .38; });
-  const keep = () => N.forEach(n => { n.x = Math.max(n.rx + 6, Math.min(W - n.rx - 6, n.x)); n.y = Math.max(n.ry + 4, Math.min(H - n.ry - 4, n.y)); });
-  for (let i = 0; i < 160; i++) { apart(1); keep(); }
-  // short joins, few of them crossing, and room left over
-  let cross = 0; const L = own.map(([p, q]) => [by[p], by[q]]), side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
-  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [a, b] = L[i], [c, d] = L[j]; if (a === c || a === d || b === c || b === d) continue; if (side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b)) cross++; }
-  const far = L.reduce((s, [a, b]) => s + Math.hypot(a.x - b.x, a.y - b.y), 0) / L.length, free = (() => { let e = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { const cx = (x + .5) * W / 9, cy = (y + .5) * H / 8; if (!N.some(n => Math.abs(n.x - cx) < n.rx + W / 18 && Math.abs(n.y - cy) < n.ry + H / 16)) e++; } return e; })();
-  const over = N.reduce((s, a, i) => s + N.slice(i + 1).filter(b => Math.abs(a.x - b.x) < a.rx + b.rx && Math.abs(a.y - b.y) < a.ry + b.ry).length, 0);
-  const mid = N.reduce((p, n) => [p[0] + n.x * n.rx, p[1] + n.y * n.rx, p[2] + n.rx], [0, 0, 0]), off = Math.hypot(mid[0] / mid[2] - W / 2, mid[1] / mid[2] - H / 2);
-  // how unevenly the names lie over sixteen parts of the sheet
-  const part = Array(16).fill(0); N.forEach(n => { part[Math.min(3, n.y / H * 4 | 0) * 4 + Math.min(3, n.x / W * 4 | 0)] += n.rx * n.ry; }); const mean = part.reduce((a, b) => a + b) / 16, uneven = Math.sqrt(part.reduce((s, v) => s + (v - mean) ** 2, 0) / 16) / mean;
-  // kinds with no work in common should not look as if they had
-  const D = N.filter(n => !n.w && n !== hub); let odd = 0; for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) if (!D[i].near.includes(D[j]) && !D[i].near.some(o => o !== hub && D[j].near.includes(o))) odd += Math.max(0, 1 - Math.hypot(D[i].x - D[j].x, (D[i].y - D[j].y) * 1.4) / 190);
-  return { odd, score: odd * 1.6 + cross / 20 + far / 40 + off / 40 + over * 5 + uneven * 5 + free / 8, uneven, cross, far, free, over, W, H, at: Object.fromEntries(N.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
-}
-
 const plans = {};
 if (process.argv.includes("--keep")) {
   const old = JSON.parse(readFileSync("src/content/map.json", "utf8"));
@@ -192,16 +149,11 @@ if (process.argv.includes("--keep")) {
     const moved = N.filter(n => at[n.o] && Math.hypot(n.x - at[n.o][0], n.y - at[n.o][1]) > 3).map(n => n.o); console.log("moved", moved.length, moved.join(" "));
   };
   for (const name of ["wide", "tall"]) { const best = arrange(old[name].W, old[name].H, 77); settle(best.N, old[name], name === "tall" ? 3 : 6); plans[name] = grow(best); }
-  const N = mapNodes.map(m => ({ o: m.id, w: m.label.length * (m.id === HUB ? 8.6 : 5.8) + (m.type === "w" ? 8 : 16), h: m.id === HUB ? 28 : 20 })); settle(N, old.net, 4);
-  plans.net = { ...old.net, at: Object.fromEntries(N.map(n => [n.o, [Math.round(n.x), Math.round(n.y)]])) };
 } else {
 for (const [name, W, H, tries] of [["wide", 1300, 840, 8], ["tall", 390, 1080, 8]]) {
   const best = Array.from({ length: tries }, (_, i) => arrange(W, H, 77 + i * 131)).sort((a, b) => a.score - b.score)[0];
   plans[name] = grow(best);
   console.log(name, best.N.length, "names,", E.length, "links,", best.over, "overlaps, evenness", best.score.toFixed(2));
 }
-const net = Array.from({ length: 90 }, (_, i) => network(101 + i * 977)).sort((a, b) => a.score - b.score);
-console.log("network", net[0].score.toFixed(2), "of", net.at(-1).score.toFixed(2), "crossings", net[0].cross, "strangers", net[0].odd.toFixed(1), "length", net[0].far | 0, "uneven", net[0].uneven.toFixed(2), "empty", net[0].free, "of 72, overlaps", net[0].over);
-plans.net = { W: net[0].W, H: net[0].H, at: net[0].at, routes: {} };
 }
 writeFileSync("src/content/map.json", JSON.stringify(plans) + "\n");
