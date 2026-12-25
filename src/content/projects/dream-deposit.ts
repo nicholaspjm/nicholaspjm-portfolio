@@ -15,19 +15,21 @@ export const project: Project = {
   tags: ["JavaScript", "Cloudflare Workers"],
   links: [
     { href: "https://nicholaspjm.github.io/dream-deposit-live/", label: "open" },
-    { href: "https://nicholaspjm.github.io/dream-deposit-live/jar.html", label: "dream jar" },
   ],
   images: [
-    { src: "/images/projects/dream-deposit/01.jpg" },
-    { src: "/images/projects/dream-deposit/02.jpg" },
-    { src: "/images/projects/dream-deposit/03.jpg" },
+    { src: "/images/projects/dream-deposit/03.jpg", caption: "Opening window" },
+    { src: "/images/projects/dream-deposit/01.jpg", caption: "The site" },
+    { video: "/videos/projects/dream-deposit/ticket-printer.mp4", caption: "A dream is sent and its ticket prints" },
+    { src: "/images/projects/dream-deposit/04.jpg", caption: "Printed ticket" },
+    { src: "/images/projects/dream-deposit/05.jpg", caption: "Printed ticket" },
+    { src: "/images/projects/dream-deposit/06.jpg", caption: "Printed tickets" },
   ],
   blocks: [
     {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Website and projection for Nabii's installation. Visitors type in a dream and it joins a shared archive: it runs across the site, drops into a jar projected in the room, and prints on a receipt.",
+        "Website and projection for Nabii's installation. Visitors type in a dream and it joins a shared archive: it runs across the site and prints on a ticket.",
       ],
     },
   ],

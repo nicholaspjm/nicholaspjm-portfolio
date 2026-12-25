@@ -18,6 +18,9 @@ export const project: Project = {
       youtube: "h3FZlwFDwy4",
       caption: "DON'T DIE, official music video",
     },
+    { src: "/images/projects/odetari-dont-die/01.jpg", caption: "Particle render from a 3D scan" },
+    { src: "/images/projects/odetari-dont-die/02.jpg", caption: "Particle render from a 3D scan" },
+    { src: "/images/projects/odetari-dont-die/03.jpg", caption: "Particle render from a 3D scan" },
   ],
   blocks: [
     {

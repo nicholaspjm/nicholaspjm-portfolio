@@ -17,8 +17,15 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { src: "/images/projects/thread-asia-tour/01.jpg", caption: "Projection, Chengdu" },
-    { src: "/images/projects/thread-asia-tour/02.jpg", caption: "Chengdu" },
-    { video: "/videos/projects/thread-asia-tour/club.mp4", caption: "Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/club.mp4", caption: "Lighting, Chengdu" },
+    { src: "/images/projects/thread-asia-tour/03.jpg", caption: "Lighting desk, Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/purple.mp4", caption: "Lighting, Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/teal.mp4", caption: "Lighting, Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/projection.mp4", caption: "Projection, Chengdu" },
+    { src: "/images/projects/thread-asia-tour/04.jpg", caption: "The room before opening" },
+    { src: "/images/projects/thread-asia-tour/05.jpg", caption: "Lighting, Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/red.mp4", caption: "Lighting, Chengdu" },
+    { video: "/videos/projects/thread-asia-tour/morning.mp4", caption: "Lighting, Chengdu" },
   ],
   blocks: [
     {
