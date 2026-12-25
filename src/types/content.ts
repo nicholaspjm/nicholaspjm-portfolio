@@ -82,6 +82,7 @@ export type ProjectSection =
   | "commissioned"
   | "installation"
   | "sketch"
+  | "software"
   | "teaching";
 
 /** A portfolio project. */

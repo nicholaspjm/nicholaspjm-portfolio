@@ -11,8 +11,8 @@ export const project: Project = {
   credits: ["Client: Thread"],
   weight: 0.6,
   summary:
-    "Visual and lighting design for Thread's Asia dates, including Chengdu.",
-  role: "Visual and lighting design",
+    "Visual design and lighting for Thread's Asia dates, including Chengdu.",
+  role: "Visual design and lighting",
   categories: ["Tour", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
@@ -25,7 +25,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visual and lighting design for Thread's Asia dates in 2026, including Chengdu in October.",
+        "Visual design and lighting for Thread's Asia dates in 2026, including Chengdu in October.",
       ],
     },
   ],

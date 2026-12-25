@@ -17,7 +17,8 @@ export default function VisualPage() {
   // One list per work, then round-robined, so a project's images are spread
   // through the field instead of sitting together in a block.
   const items: VisualItem[] = interleave(
-    getListedProjects().map((p) =>
+    // pictures of the work, not of screens: the software is in the list
+    getListedProjects().filter((p) => p.section !== "software").map((p) =>
       (p.images ?? [])
         .filter((img) => img.src || img.video || img.youtube)
         .map((img) => ({

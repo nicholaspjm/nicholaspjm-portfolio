@@ -7,11 +7,11 @@ export const project: Project = {
   section: "installation",
   year: "2026",
   date: "March 2026, Boonwurrung Country",
-  credits: ["Client: For The Cause", "Lighting design and main-stage visuals"],
+  credits: ["Client: For The Cause", "Lighting and main-stage visuals"],
   weight: 0.85,
   summary:
-    "Lighting design and main-stage visuals for the festival For The Cause 2026, Boonwurrung Country.",
-  role: "Lighting design, visual design, live performance",
+    "Lighting and main-stage visuals for the festival For The Cause 2026, Boonwurrung Country.",
+  role: "Lighting, visual design, live performance",
   categories: ["Festival", "Lighting", "Live Visuals"],
   tags: ["TouchDesigner", "DMX", "GLSL"],
   blocks: [

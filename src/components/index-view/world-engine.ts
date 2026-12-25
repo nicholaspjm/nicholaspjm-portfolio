@@ -17,7 +17,7 @@
  */
 import { land, places, tours, water, whereNow } from "@/content/world";
 
-export interface WorldInput { way: number; /** the place it is turned to when it appears */ from?: string | null; pick(id: string | null): void; over(id: string | null): void }
+export interface WorldInput { way: number; /** the place it is turned to when it appears */ from?: string | null; pick(id: string | null): void; over(id: string | null): void; /** on a phone, where the place that is open is on the globe, each time it moves */ beside?(x: number, y: number, seen: boolean): void }
 export interface WorldHandle { light(ids: string[], tour: string | null, alone?: boolean): void; centre(id: string | null): void; stop(): void }
 
 /** A phone, either way up. The same is in globals.css, for what is round the map. */
@@ -59,6 +59,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
   let W = 0, H = 0, D = 1, phone = false, panes: Pane[] = [], raf = 0, was = "", painted = "", gone = 0, lit = new Set<number>(), tour: number[] = [], drawn = 0, turned = -1e9, grab: { x: number; y: number; lon: number; lat: number; pane: Pane; on: boolean } | null = null, ink = "#1d2ad8", bg = "#fff", rgb = [0, 0, 0];
   /** where the globe and the round one are seen from */
   const [lon0, lat0] = (places.find((p) => p.id === input.from) ?? places[0]).at, view = { lon: lon0, lat: lat0, to: null as number[] | null, quick: 0.1 };
+  let open = -1; // the place whose work is showing
   let alone = false, clock = 0, speed = 0, blink = 0, trail = 0, ends: number[] = [];
   const cell = (lon: number, lat: number) => clamp(((90 - lat) * 4) | 0, 0, RH - 1) * RW + ((((lon + 180) * 4) | 0) + RW) % RW;
   /** latitude for a height on the sheet, looked up */
@@ -201,7 +202,10 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
     for (const p of panes) { edges(p); joins(p); } pairs();
     const last = panes[panes.length - 1]; if (!phone) { if (sides(last)) more = true; } else {
       // on a phone the name goes on the globe, clear of the panel, unless the place has been turned out of sight
-      const n = tour.length ? tour[Math.round(drawn * (tour.length - 1))] : [...lit][0]; names(n !== undefined && panes[0].spot(places[n].at)[2] ? panes[0] : last);
+      const n = tour.length ? tour[Math.round(drawn * (tour.length - 1))] : [...lit][0], [x, y, seen] = open < 0 ? [0, 0, false] : panes[0].spot(places[open].at);
+      if (open >= 0) input.beside?.(x, y, seen);
+      // the panel beside it says its name already
+      if (seen && n === open) boxes = []; else names(n !== undefined && panes[0].spot(places[n].at)[2] ? panes[0] : last);
     }
     if (more) go(); else clock = 0;
   }
@@ -256,7 +260,7 @@ export function mountWorld(canvas: HTMLCanvasElement, input: WorldInput): WorldH
       // the globe turns to what is pointed at, unless it was found on the globe itself
       if (way !== 2 && lit.size && !tour.length && !alone && pointed < 0) { view.to = [...places[[...lit][0]].at]; view.quick = 0.07; } go();
     },
-    centre(id) { if (way !== 2 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.06; go(); },
+    centre(id) { open = id ? index(id) : -1; if (way !== 2 && !id) return; view.to = [...places[Math.max(0, index(id ?? HOME))].at]; view.quick = 0.06; go(); },
     stop() { off.abort(); clearInterval(beat); sized.disconnect(); theme.disconnect(); clearTimeout(rz); cancelAnimationFrame(raf); frame.style.height = ""; },
   };
 }

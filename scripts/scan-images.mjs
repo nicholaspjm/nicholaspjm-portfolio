@@ -92,6 +92,7 @@ function sectionRole(name) {
   if (n.startsWith("installation")) return "installation";
   if (n === "sketches" || n === "sketch" || n === "personal explorations")
     return "sketch";
+  if (n === "software") return "software";
   if (n === "hidden" || n === "unlisted") return "hidden";
   if (n === "tools") return "tools"; // handled separately, not a project section
   return null;
@@ -569,7 +570,7 @@ writeFileSync(
 // Derived from the content/ folder tree; see that folder to reorganize the site.
 export interface StructureEntry {
   /** Section from the folder's location; null = keep the code-defined one. */
-  section: "commissioned" | "installation" | "sketch" | null;
+  section: "commissioned" | "installation" | "sketch" | "software" | null;
   /** In content/hidden: page exists but is left off the index. */
   hidden: boolean;
   /** Fallback page title (from the folder name) for folders with no code file. */

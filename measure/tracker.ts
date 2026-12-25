@@ -236,7 +236,8 @@
     let k = name(el), live = !!el.closest(PRESS) || k === "world" || getComputedStyle(el).cursor === "pointer";
     if (k === "map") { live = !!from?.panel; k = live ? "map:clear" : "map:blank"; }
     const how = !e.detail ? "k" : (e as PointerEvent).pointerType === "touch" ? "t" : "m";
-    row = put("clk", k, live ? 1 : 0, Math.round((e.clientX / innerWidth) * 1000), Math.round(e.clientY + scrollY), how);
+    // the menu stays at the top of the window, so a press on it is counted there and not wherever the page had got to
+    row = put("clk", k, live ? 1 : 0, Math.round((e.clientX / innerWidth) * 1000), Math.round(e.clientY + (el.closest(".topnav, .land nav") ? 0 : scrollY)), how);
     const mine = row; setTimeout(() => { if (row === mine) row = null; });
     // three presses on one spot within a second or so
     burst = [...burst.filter((b) => last - b.t < 1200 && Math.hypot(b.x - e.clientX, b.y - e.clientY) < 40), { t: last, x: e.clientX, y: e.clientY }];

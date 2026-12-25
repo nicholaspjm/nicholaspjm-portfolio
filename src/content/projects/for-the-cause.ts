@@ -10,7 +10,7 @@ export const project: Project = {
   weight: 0.75,
   summary:
     "Main-stage visual design for the festival For The Cause 2025, Boonwurrung Country.",
-  role: "Visual and lighting design",
+  role: "Visual design",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner", "GLSL"],
   images: [

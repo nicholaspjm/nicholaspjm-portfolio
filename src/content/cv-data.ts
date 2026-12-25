@@ -31,7 +31,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Thread, Asia tour",
-    "detail": "Visual and lighting design for Thread's dates in Asia.",
+    "detail": "Visual design and lighting for Thread's dates in Asia.",
     "place": "Chengdu, China, October",
     "link": {
       "href": "/work/thread-asia-tour/",
@@ -46,6 +46,17 @@ export const cvEntries: CVEntry[] = [
     "place": "From Naarm / Melbourne, 10 September, to Tokyo",
     "link": {
       "href": "/work/nabii-asia-tour/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "tour",
+    "year": "2026",
+    "title": "Pure Space 10th Anniversary × Step Count",
+    "detail": "Lighting for an all-night warehouse event.",
+    "place": "Naarm / Melbourne, 12 September",
+    "link": {
+      "href": "/work/pure-space-step-count/",
       "label": "project"
     }
   },
@@ -97,7 +108,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "For The Cause 2026",
-    "detail": "Lighting design and operation, and main-stage visuals.",
+    "detail": "Lighting and main-stage visuals.",
     "place": "Boonwurrung Country, Victoria, March",
     "link": {
       "href": "/work/for-the-cause-2026/",

@@ -91,9 +91,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   useEffect(() => {
     const b = box.current, map = b?.parentElement?.querySelector<HTMLElement>(".web-map"); if (!b || !map) return;
     b.style.left = b.style.top = b.style.right = b.style.bottom = "";
-    // on a phone it is at the foot of the screen, or at the head when the name pressed is lower down
-    if (small()) { const n = map.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(); if (n && n.bottom > innerHeight * 0.52) { b.style.top = "12px"; b.style.bottom = "auto"; } return; }
-    if (look === "network" || look === "world") return;
+    if (small() || look === "network" || look === "world") return;
     const m = map.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, lit = [...map.querySelectorAll(".n.on .hit, .pic")].map((e) => e.getBoundingClientRect());
     let best = [0, 0], least = Infinity;
     for (let x = m.right - 20 - w; x >= m.left + 8; x -= 20) for (let y = m.top + 14; y <= m.bottom - 44 - h; y += 24) {
@@ -101,6 +99,16 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
     }
     const web = b.offsetParent!.getBoundingClientRect(); b.style.right = "auto"; b.style.left = `${best[0] - web.left}px`; b.style.top = `${best[1] - web.top}px`;
   }, [held, look, drawn]);
+
+  /** On a phone the work at a place is beside it on the globe, and goes with it when that is turned. */
+  const beside = useCallback((x: number, y: number, seen: boolean) => {
+    const b = box.current, map = b?.parentElement?.querySelector(".map-world"); if (!b || !map || !small()) return;
+    const m = map.getBoundingClientRect(), web = b.offsetParent!.getBoundingClientRect(), w = b.offsetWidth, gap = 13, left = b.dataset.side === "left";
+    // to the right of it, unless there is no room; not to and fro when it is about halfway
+    const side = x > m.width / 2 + (left ? 4 : 16) && x - gap - w > 0 ? "left" : "right"; b.dataset.side = side;
+    b.style.left = `${Math.round(m.left - web.left + (side === "left" ? x - gap - w : x + gap))}px`; b.style.top = `${Math.round(m.top - web.top + Math.max(18, y) - 18)}px`;
+    b.style.visibility = seen && (side === "left" || x + gap + w < m.width + 1) ? "" : "hidden";
+  }, []);
 
   const place = world ? places.find((p) => p.id === held) : undefined;
   // on a phone a place shows its work as a row of pictures, with whatever has none at the end of it
@@ -169,7 +177,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
       <div className="looks" role="group" aria-label="Ways of drawing the map">
         {(Object.keys(VIEWS) as View[]).map((l) => <button key={l} type="button" data-look={l} aria-pressed={l === look} onClick={() => choose(l)}>{VIEWS[l]}</button>)}
       </div>
-      {world ? <><WorldMap lit={lights} tour={shown} alone={alone} held={place?.id ?? null} pick={pick} over={setOver} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
+      {world ? <><WorldMap lit={lights} tour={shown} alone={alone} held={place?.id ?? null} pick={pick} over={setOver} beside={beside} /><TryBar what="world" /></> : <div className={`web-map map-${look}${look === "ring" && radial === 2 ? " was" : ""}`}>
         <canvas ref={canvas} aria-hidden />
         <svg ref={svg} role="group" aria-label="Map of the practice: works joined to kinds of work and techniques">
           <g data-lines />
@@ -199,7 +207,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
         </dl>
       )}
       {place && (
-        <aside ref={box} className="about-this" aria-live="polite">
+        <aside ref={box} className="about-this beside" aria-live="polite">
           <button type="button" className="shut" onClick={() => pick(null)}>close</button>
           <h2>{place.name}</h2>
           {pictured && (
@@ -224,7 +232,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
               <h2><WorkLink href={work.url}>{work.name}</WorkLink></h2>
               {work.still && look !== "network" && !(look === "mould" && organic === 2) && (!world || small()) && <WorkLink href={work.url} tabIndex={-1} aria-hidden><img src={work.still} alt="" /></WorkLink>}
               <p className="soft">{work.role}. {work.year}</p>
-              {work.text && <p>{work.text}</p>}
+              {work.text && <p className="says">{work.text}</p>}
               {!world && nearRest.length > 0 && <p>Joined to {names(nearRest)}</p>}
               <p><WorkLink href={work.url}>{work.url.startsWith("/") ? "Open the project" : "Visit the site"}</WorkLink></p>
             </>

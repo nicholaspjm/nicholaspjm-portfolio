@@ -175,10 +175,15 @@ function network(seed) {
 const plans = {};
 if (process.argv.includes("--keep")) {
   const old = JSON.parse(readFileSync("src/content/map.json", "utf8"));
-  // a new name starts where the ones that went were, and only what it touches makes way
+  // a new name starts where the ones that went were, or if none did beside the kinds it belongs to, and only what it touches makes way
   const settle = (N, { W, H, at }, gap) => {
-    const gone = Object.keys(at).filter(o => !N.some(n => n.o === o)).map(o => at[o]), from = gone.length ? [0, 1].map(k => gone.reduce((t, p) => t + p[k], 0) / gone.length) : [W / 2, H / 2];
-    N.forEach(n => { [n.x, n.y] = at[n.o] ?? from; });
+    const gone = Object.keys(at).filter(o => !N.some(n => n.o === o)).map(o => at[o]), from = gone.length ? [0, 1].map(k => gone.reduce((t, p) => t + p[k], 0) / gone.length) : null;
+    // the nearest open ground to the kinds it belongs to
+    const open = n => { const to = mapJoins.filter(j => j.includes(n.o)).map(j => at[j[0] === n.o ? j[1] : j[0]]).filter(Boolean); if (!to.length) return [W / 2, H / 2]; let best = null, least = Infinity;
+      for (let y = n.h / 2 + 8; y < H - n.h / 2 - 8; y += 4) for (let x = n.w / 2 + 8; x < W - n.w / 2 - 8; x += 4) { const d = to.reduce((s, p) => s + Math.hypot(p[0] - x, p[1] - y), 0); if (d >= least) continue;
+        if (N.every(o => !at[o.o] || Math.abs(at[o.o][0] - x) > (o.w + n.w) / 2 + gap + 4 || Math.abs(at[o.o][1] - y) > (o.h + n.h) / 2 + gap + 4)) { best = [x, y]; least = d; } }
+      return best ?? to[0]; };
+    N.forEach(n => { [n.x, n.y] = at[n.o] ?? from ?? open(n); });
     for (let r = 0; r < 400; r++) for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
       const a = N[i], b = N[j], ox = (a.w + b.w) / 2 + gap - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + gap - Math.abs(a.y - b.y); if (ox <= 0.01 || oy <= 0.01) continue;
       if (ox < oy) { const d = Math.sign(a.x - b.x || 1) * ox / 2; a.x += d; b.x -= d; } else { const d = Math.sign(a.y - b.y || 1) * oy / 2; a.y += d; b.y -= d; }

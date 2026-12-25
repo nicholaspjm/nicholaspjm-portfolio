@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { MapNode } from "@/content/map";
 import { calm, whenSmall } from "./phone-index";
 import { mountMap, type MapHandle } from "./practice-engine";
@@ -18,7 +18,7 @@ const SEAM = 0.5;
  * it that is whatever is nearest. It is worked out shortly before it comes into view and
  * grows once it does. A press on open ground sets it growing again from there.
  */
-export function MouldPatch({ now, joins, above, below, className = "", style, children }: { now: string; joins?: [string, string][]; above?: boolean; below?: boolean; className?: string; style?: CSSProperties; children: ReactNode }) {
+export function MouldPatch({ now, joins, menu: bar, above, below, className = "", style, children }: { now: string; joins?: [string, string][]; /** the menu, which stays at the top of the window and so is not inside */ menu?: RefObject<HTMLElement | null>; above?: boolean; below?: boolean; className?: string; style?: CSSProperties; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), canvas = useRef<HTMLCanvasElement>(null), map = useRef<MapHandle | null>(null), given = useRef(joins);
   useEffect(() => { given.current = joins; });
 
@@ -28,8 +28,8 @@ export function MouldPatch({ now, joins, above, below, className = "", style, ch
       if (!close || !box.clientWidth || box.clientWidth === had) return; // not when a phone's bars come and go
       had = box.clientWidth; map.current?.stop(); seen?.disconnect();
       const W = had, H = box.clientHeight, frame = box.getBoundingClientRect(), at: Record<string, Spot> = {}, sizes: Record<string, [number, number]> = {}, all: [string, string][] = [];
-      const things = [...box.querySelectorAll<HTMLElement>("[data-spot]")];
-      for (const e of things) { const b = e.getBoundingClientRect(), id = e.dataset.spot!; at[id] = { x: b.x - frame.x + b.width / 2, y: b.y - frame.y + b.height / 2, w: b.width, h: b.height }; sizes[id] = [b.width + 6, b.height + 6]; }
+      const head = bar?.current, top = head?.getBoundingClientRect(), things = [...box.querySelectorAll<HTMLElement>("[data-spot]"), ...(head?.querySelectorAll<HTMLElement>("[data-spot]") ?? [])];
+      for (const e of things) { const b = e.getBoundingClientRect(), id = e.dataset.spot!; at[id] = { x: b.x - frame.x + b.width / 2, y: b.y - (top && head!.contains(e) ? top.y : frame.y) + b.height / 2, w: b.width, h: b.height }; sizes[id] = [b.width + 6, b.height + 6]; }
       const menu = (id: string) => id.startsWith("/"), inner = Object.keys(at).filter((id) => !menu(id)), own = things.find((e) => e.dataset.from !== undefined)!.dataset.spot!, from = above ? "head" : below ? "foot" : own;
       const nearest = (x: number, y: number, n: number, but = "") => inner.filter((id) => id !== but).map((id) => ({ id, d: Math.hypot(Math.max(0, Math.abs(at[id].x - x) - at[id].w / 2), Math.max(0, Math.abs(at[id].y - y) - at[id].h / 2)) })).sort((a, b) => a.d - b.d).slice(0, n).map((n) => n.id);
       if (given.current) all.push(...given.current.filter((j) => j.every((id) => at[id]))); else for (const id of inner) all.push([id, nearest(at[id].x, at[id].y, 1, id)[0]]);
@@ -51,7 +51,7 @@ export function MouldPatch({ now, joins, above, below, className = "", style, ch
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { close = true; near.disconnect(); grow(); } }, { rootMargin: "500px 0px" }); near.observe(box);
     const sized = new ResizeObserver(grow); sized.observe(box); dispatchEvent(new Event("scroll"));
     return () => { near.disconnect(); sized.disconnect(); seen?.disconnect(); map.current?.stop(); map.current = null; };
-  }), [now, above, below]);
+  }), [now, above, below, bar]);
 
   return (
     <div className={`patch ${className}`} style={style} ref={root} onClick={(e) => { if ((e.target as Element).closest("a, button")) return; const b = root.current!.getBoundingClientRect(); map.current?.grow?.(e.clientX - b.x, e.clientY - b.y); }}>

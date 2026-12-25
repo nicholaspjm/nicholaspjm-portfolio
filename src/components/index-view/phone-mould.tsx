@@ -25,7 +25,8 @@ const CALLED: Record<string, string> = { hybrid: "hybrid 1.0" };
 /** What it grows on into, further down: the selected works, then every other work once, under what it is best known as. Those without a picture yet are names. */
 const PARTS: [word: string, works: string][] = [
   ["selected", "xx a7x nin nike hybrid a326 organica woven"],
-  ["visual-design", "nabii murph threadtour ravyn a3 topia pitch26 ftc26 ftc25 cheahdx"],
+  ["visual-design", "nabii murph threadtour ravyn a3 topia pitch26 ftc25 cheahdx"],
+  ["lighting", "purespace ftc26"],
   ["live-sets", "meredith ryozenji syserror nu handclap cat live thread pitchffg"],
   ["music-videos", "odetari smoke"],
   ["installations", "mach1 chadstone forgotten atmos"],
@@ -81,7 +82,7 @@ function Shown({ w, what, style }: { w: PhoneWork; what: string; style?: CSSProp
  * work, a kind at a time, as each stretch is reached.
  */
 export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; words: PhoneWord[]; see(w: PhoneWord | null): void; cut(w: PhoneWord | null): void }) {
-  const screen = useRef<HTMLElement>(null), was = useRef(0);
+  const screen = useRef<HTMLElement>(null), menu = useRef<HTMLElement>(null), was = useRef(0);
   const [open, setOpen] = useState<{ word: PhoneWord; from: number } | null>(null), [size, setSize] = useState<[number, number] | null>(null);
   const get = (id: string) => works.find((w) => w.id === id)!;
   const shown = open ? open.word.works.map(get).filter((w) => w.pic) : [], many = shown.length;
@@ -94,8 +95,8 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
   return (
     <div className="land">
       <i className="screen" ref={screen} aria-hidden />
-      <MouldPatch now={open ? `${open.word.id} ${open.from}` : "name"} joins={open ? [...few.map((w): [string, string] => [w.id, "under"])] : JOINS} below={!open} className="top">
-        <nav aria-label="Main"><span aria-current="page">index</span>{NAV.map(([to, name]) => <Link key={to} href={to} data-spot={to}>{name}</Link>)}</nav>
+      <nav aria-label="Main" ref={menu}><span aria-current="page">index</span>{NAV.map(([to, name]) => <Link key={to} href={to} data-spot={to}>{name}</Link>)}</nav>
+      <MouldPatch now={open ? `${open.word.id} ${open.from}` : "name"} menu={menu} joins={open ? [...few.map((w): [string, string] => [w.id, "under"])] : JOINS} below={!open} className="top">
         {open ? (
           <>
             <div className="under" data-spot="under" data-from="">

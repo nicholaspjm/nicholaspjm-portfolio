@@ -221,7 +221,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     again.forEach((b) => { b.classList.toggle("held", b.dataset.word === held); b.setAttribute("aria-pressed", String(b.dataset.word === held)); });
   }
   const drop = () => { over = held; hold(null); aim(); };
-  const showWall = () => scrollBy({ top: wall!.getBoundingClientRect().top - 10, behavior: calm ? "auto" : "smooth" });
+  const showWall = () => scrollBy({ top: wall!.getBoundingClientRect().top - 56, behavior: calm ? "auto" : "smooth" });
   on(cap, "click", (e) => { if (!(e.target as Element).closest("[data-more]")) return; if (over && !isWork(over) && held !== over) { hold(over); aim(); } showWall(); });
   if (only) on(only.querySelector("button")!, "click", drop);
   again.forEach((b) => on(b, "click", () => {

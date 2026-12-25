@@ -37,6 +37,12 @@ import { project as topiaFestival } from "./topia-festival";
 import { project as pitch2026 } from "./pitch-2026";
 import { project as reptant } from "./reptant";
 import { project as touchCollective } from "./touch-collective";
+import { project as pureSpace } from "./pure-space-step-count";
+import { project as cueCue } from "./cuecue";
+import { project as dreamDeposit } from "./dream-deposit";
+import { project as patchplot } from "./patchplot";
+import { project as gobo } from "./gobo";
+import { project as ntsDesktop } from "./nts-desktop";
 
 export const projects: Project[] = [
   theXxFestivalTour,
@@ -76,4 +82,10 @@ export const projects: Project[] = [
   pitch2026,
   reptant,
   touchCollective,
+  pureSpace,
+  cueCue,
+  dreamDeposit,
+  patchplot,
+  gobo,
+  ntsDesktop,
 ];

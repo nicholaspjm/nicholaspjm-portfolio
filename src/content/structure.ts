@@ -2,7 +2,7 @@
 // Derived from the content/ folder tree; see that folder to reorganize the site.
 export interface StructureEntry {
   /** Section from the folder's location; null = keep the code-defined one. */
-  section: "commissioned" | "installation" | "sketch" | null;
+  section: "commissioned" | "installation" | "sketch" | "software" | null;
   /** In content/hidden: page exists but is left off the index. */
   hidden: boolean;
   /** Fallback page title (from the folder name) for folders with no code file. */
@@ -136,6 +136,12 @@ export const structure: {
       "title": "Pitch Far From God",
       "text": null
     },
+    "pure-space-step-count": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Pure Space Step Count",
+      "text": null
+    },
     "reptant": {
       "section": "installation",
       "hidden": false,
@@ -248,6 +254,36 @@ export const structure: {
       "section": null,
       "hidden": false,
       "title": "Through The Looking Glass Chadstone",
+      "text": null
+    },
+    "cuecue": {
+      "section": "software",
+      "hidden": false,
+      "title": "Cuecue",
+      "text": null
+    },
+    "dream-deposit": {
+      "section": "software",
+      "hidden": false,
+      "title": "Dream Deposit",
+      "text": null
+    },
+    "gobo": {
+      "section": "software",
+      "hidden": false,
+      "title": "Gobo",
+      "text": null
+    },
+    "nts-desktop": {
+      "section": "software",
+      "hidden": false,
+      "title": "Nts Desktop",
+      "text": null
+    },
+    "patchplot": {
+      "section": "software",
+      "hidden": false,
+      "title": "Patchplot",
       "text": null
     }
   }

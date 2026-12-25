@@ -156,8 +156,8 @@ const phoneWords: PhoneWord[] = [
   { id: "installations", name: "installations", works: under("installations") },
   { id: "interactive-art", name: "interactive art", works: under("interactive-art") },
   { id: "generative-art", name: "generative art", works: under("generative-art") },
-  { id: "lighting", name: "lighting design", works: under("stage-lighting-design") },
-  { id: "software", name: "software design", works: under("app-development", "web-development", "software-for-artists") },
+  { id: "lighting", name: "lighting", works: under("stage-lighting-design") },
+  { id: "software", name: "software", works: under("app-development", "web-development", "software-for-artists") },
   { id: "teaching", name: "teaching", works: under("workshops-and-talks") },
 ];
 
