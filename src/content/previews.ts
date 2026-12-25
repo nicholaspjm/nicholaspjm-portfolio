@@ -46,5 +46,12 @@ export const previews: Record<string, Preview> = {
     "still": "projects/its-murph-weightless-tour/IMG_0448.JPEG",
     "clip": "its-murph-weightless-tour/murphv2.mp4",
     "start": 17.6
+  },
+  "topia": {
+    "clip": "topia-festival/front-3.mp4",
+    "start": 1.2
+  },
+  "cat": {
+    "clip": "cat-among-animals/tdmovieout-7-1.mp4"
   }
 };
