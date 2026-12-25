@@ -8,8 +8,8 @@ export const project: Project = {
   credits: ["Client: smokedope2016", "Released via Lyrical Lemonade", "Official music video"],
   weight: 0.75,
   summary:
-    "Visual design for smokedope2016's official music video “2016LYFE”, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.",
-  role: "Visual design",
+    "Visual effects for smokedope2016's official music video “2016LYFE”, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.",
+  role: "VFX",
   categories: ["Music Video", "VFX"],
   tags: ["TouchDesigner", "Gaussian Splat", "3D Scan"],
   links: [
@@ -26,7 +26,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "For Lyrical Lemonade's premiere of smokedope2016's “2016LYFE”, I created a series of Gaussian splat visuals built from 3D scans in TouchDesigner. Working with 3D artists, we turned entire scenes into splats that grow, dissolve, and morph between moments.",
+        "For Lyrical Lemonade's premiere of smokedope2016's “2016LYFE”, I created Gaussian splat visual effects built from 3D scans in TouchDesigner. Working with 3D artists, we turned entire scenes into splats that grow, dissolve, and morph between moments.",
       ],
     },
     {

@@ -18,12 +18,7 @@ export const project: Project = {
   images: [
     { video: "/videos/projects/crafting-new-worlds-with-biomimicry/lenia-growth.mp4", caption: "Lenia" },
     { video: "/videos/projects/crafting-new-worlds-with-biomimicry/lenia-arms.mp4", caption: "Lenia" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/01.jpg", caption: "Title slide" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/02.jpg", caption: "Slide: nature in code" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/03.jpg", caption: "Slide: how Lenia works" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/04.jpg", caption: "Slide: Lenia, from numbers to material" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/05.jpg", caption: "Slide: how the slime mould model works" },
-    { src: "/images/projects/crafting-new-worlds-with-biomimicry/06.jpg", caption: "Slide: slime mould, from numbers to material" },
+    { src: "/images/projects/crafting-new-worlds-with-biomimicry/room-1.jpg" },
   ],
   blocks: [
     {

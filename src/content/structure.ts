@@ -178,6 +178,12 @@ export const structure: {
       "title": "Topia Festival",
       "text": null
     },
+    "worm": {
+      "section": "installation",
+      "hidden": false,
+      "title": "Worm",
+      "text": null
+    },
     "autumn-contemplations": {
       "section": "sketch",
       "hidden": false,

@@ -46,7 +46,7 @@ const all: Work[] = [
   { id: "meredith", slug: "nu-meredith", name: "Nū at Meredith Music Festival, Visual Design", role: "Concert visual design", text: "", still: "projects/nu-meredith/01.jpg", clip: "nu-meredith/stage-1.mp4" },
   { id: "a3", slug: "a3-festival", name: "A3 Festival 2025, Visual Design", role: "Visual design, live performance", text: "Main-stage visual design and live performance for A3 Festival 2025, Lardner Park, Victoria.", wide: "frames/hd/a3.jpg", clip: "a3-festival/img-5261.mp4", start: 12.6 },
   { id: "a326", slug: "a3-festival-2026", name: "A3 Festival 2026, Visual Design", role: "Visual design, live performance", text: "", still: "thumbs/a3-festival-2026/01.jpg", wide: "projects/a3-festival-2026/01.jpg" },
-  { id: "topia", slug: "topia-festival", name: "TOPIA Festival, Visual Design", role: "Visual design, live performance", text: "", still: "projects/topia-festival/02.jpg", clip: "topia-festival/front-1.mp4" },
+  { id: "topia", slug: "topia-festival", name: "TOPIA Festival, Visual Design", role: "Visual design, live performance", text: "", still: "projects/topia-festival/02.jpg", clip: "topia-festival/front-3.mp4" },
   { id: "ryozenji", slug: "ryozenji-temple", name: "Ryozenji Temple, Visual Performance", role: "Live visual performance", text: "", still: "projects/ryozenji-temple/01.jpg", clip: "ryozenji-temple/during-the-set.mp4" },
   { id: "syserror", slug: "system-error", name: "SYS_ERROR, Visual Design", role: "Lead visual and spatial design", text: "", still: "projects/system-error/01.jpg", clip: "system-error/stage.mp4" },
   { id: "pitch26", slug: "pitch-2026", name: "Pitch Music & Arts 2026, Visual Design", role: "Visual design, live performance", text: "", still: "projects/pitch-2026/02.jpg", clip: "pitch-2026/installation.mp4" },
@@ -58,13 +58,14 @@ const all: Work[] = [
   { id: "live", slug: "live-coding", name: "Live Audiovisual Performances", role: "Audiovisual performance", text: "A series of live audiovisual performances at dshut, Six12 and Oddany Gallery, 2024 to 2025, with sound and visuals composed in front of the audience.", still: "thumbs/live-coding/02.jpg", wide: "projects/live-coding/02.jpg" },
   { id: "cat", slug: "cat-among-animals", name: "Cat Among Animals, Audiovisual Performance", role: "Live coding, audiovisual performance", text: "Live-coded audiovisual performance with Steve Pan, curated by Chloé at Oddany Gallery, Naarm / Melbourne.", clip: "cat-among-animals/01.mp4", start: 2 },
   { id: "pitchffg", slug: "pitch-far-from-god", name: "Pitch Music & Arts 2025, Visual Performance", role: "Visual design, live performance", text: "A three-hour improvised audiovisual performance with Far from God, Close to Heaven at Pitch Music & Arts, Grampian Plains, Victoria.", still: "thumbs/pitch-far-from-god/01.jpg" },
-  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, Music Video VFX", role: "Music video VFX", text: "Visual design for Nine Inch Nails' official music video “As Alive As You Need Me To Be”, developed in TouchDesigner.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", yt: { id: "SnMyroAH0rg", start: 40 } },
+  { id: "nin", slug: "nin-as-alive-as-you-need-me-to-be", name: "Nine Inch Nails, Music Video VFX", role: "Music video VFX", text: "Visual effects for Nine Inch Nails' official music video “As Alive As You Need Me To Be”, developed in TouchDesigner.", still: "thumbs/nin-as-alive-as-you-need-me-to-be/01.jpg", wide: "projects/nin-as-alive-as-you-need-me-to-be/01.jpg", yt: { id: "SnMyroAH0rg", start: 40 } },
   { id: "odetari", slug: "odetari-dont-die", name: "Odetari ft. SOYEON, Music Video VFX", role: "Visual effects", text: "Visual effects for Odetari's official music video “DON'T DIE”, featuring SOYEON of (G)I-DLE.", still: "covers/odetari-dont-die.jpg", yt: { id: "h3FZlwFDwy4", start: 30 } },
-  { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016 “2016LYFE”, Music Video VFX", role: "Music video VFX", text: "Visual design for the official music video, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.", wide: "frames/hd/smoke.jpg", clip: "smokedope2016-2016lyfe/04.mp4" },
+  { id: "smoke", slug: "smokedope2016-2016lyfe", name: "smokedope2016 “2016LYFE”, Music Video VFX", role: "Music video VFX", text: "Visual effects for the official music video, premiered by Lyrical Lemonade. Gaussian splat environments built from 3D scans.", wide: "frames/hd/smoke.jpg", clip: "smokedope2016-2016lyfe/04.mp4" },
   { id: "nike", slug: "nike-air-liquid-max", name: "Nike Air Liquid Max, Commercial VFX", role: "Visual effects, visual design", text: "Visual effects for Nike's Air Liquid Max launch commercial, built with Gaussian splats.", still: "thumbs/nike-air-liquid-max/IMG_0125.JPEG" },
   { id: "cheahdx", slug: "cheahdx-purespace", name: "cheahdx / Pure Space, Album Artwork", role: "Album artwork, visual identity", text: "Album artwork and visual identity for releases by cheahdx and the Pure Space label.", still: "thumbs/cheahdx-purespace/IMG_0010.JPEG" },
   { id: "chadstone", slug: "through-the-looking-glass-chadstone", name: "Through the Looking Glass, Light Installation", role: "Concept, visual design", text: "A large-scale reactive light environment, Naarm / Melbourne.", wide: "frames/hd/chadstone.jpg", clip: "through-the-looking-glass-chadstone/columns.mp4", start: 0.7 },
   { id: "hybrid", slug: "hybrid-1-0", name: "Hybrid 1.0, LED Installation", role: "Concept, visual design", text: "Live audiovisual installation, 640 LEDs, acrylic, aluminium, steel wire. Presented in the Platform Presents group exhibition Hybrid 1.0, Naarm / Melbourne.", still: "thumbs/hybrid-1-0/DSC_8857.jpeg", wide: "projects/hybrid-1-0/DSC_8857.jpeg" },
+  { id: "worm", slug: "worm", name: "WORM, Interactive Installation", role: "Interactive installation", text: "", still: "projects/worm/01.jpg" },
   { id: "mach1", slug: "mach1-festival", name: "Mach1 Festival, Installation", role: "Installation and visual design", text: "Tent installation and visual design for Mach1 Festival, Victoria.", still: "projects/mach1-festival/DSCF0525.jpg", clip: "mach1-festival/tdmovieout-25.mp4", start: 4 },
   { id: "forgotten", slug: "forgotten-once-remembered", name: "Forgotten, Once Remembered, Interactive Dance", role: "Concept, interactive systems", text: "Interactive audiovisual dance work with Grace Kim (Nabii), performed by Carmen Y 易嘉敏. Presented at Pitch Music & Arts and Babie Club.", wide: "frames/hd/forgotten.jpg", clip: "forgotten-once-remembered/01.mp4", start: 6.4 },
   { id: "atmos", slug: "atmos-norla-dome", name: "Atmos at Norla Dome, Visual Design", role: "Projection mapping, live performance", text: "Projection-mapped visual design for Atmos, performed live inside the Norla Dome, Naarm / Melbourne.", wide: "frames/hd/atmos.jpg", clip: "atmos-norla-dome/img-1123.mp4" },
@@ -77,7 +78,14 @@ const all: Work[] = [
   { id: "nts", slug: "nts-desktop", name: "NTS Desktop, Unofficial Radio Player", role: "Software development", text: "An unofficial desktop player for NTS Radio, for Mac and Windows. Free, open source, and a fork of romeovs/nts-desktop. Not made or endorsed by NTS.", still: "dev/nts/01.jpg", whole: true },
   { id: "woven", slug: "woven-touch", name: "Woven Touch, Interactive Type Tool", role: "Real-time instrument, released tool", text: "A TouchDesigner instrument that weaves text, images, and 3D geometry into drooping woven thread. Real time, with gravity and click-drag interaction.", wide: "frames/hd/woven.jpg", clip: "woven-touch/thread-19.mp4" },
   { id: "gum", slug: "crafting-new-worlds-with-biomimicry", name: "Biomimicry in TouchDesigner, Talk", role: "Talk, real-time simulations", text: "", still: "frames/gum.jpg", clip: "crafting-new-worlds-with-biomimicry/lenia-growth.mp4", start: 9 },
-  { id: "touchco", slug: "touch-collective", name: "Touch Collective, Workshops", role: "Co-founder, teaching", text: "" },
+  { id: "touchco", slug: "touch-collective", name: "Touch Collective, TouchDesigner Community", role: "Co-founder", text: "", still: "projects/touch-collective/01.jpg" },
+];
+
+/** What Touch Collective has put on, beside its own page in its section of the
+ *  front page. They open that page and are not on the maps. */
+export const events: Work[] = [
+  { id: "tc-altar", slug: "touch-collective", name: "Altar Space, Talks and Workshop", role: "February", year: "2026", text: "", still: "posters/touch-collective/altar-talk.jpg" },
+  { id: "tc-meetup", slug: "touch-collective", name: "Touch Collective Meetup", role: "April", year: "2026", text: "", still: "projects/touch-collective/03.jpg" },
 ];
 
 /** A clip's picture is the frame it starts from, unless there is a sharper photograph of the same work. */
@@ -104,8 +112,8 @@ const entries: EntryGroup[] = [
   ] },
   { title: "Performance and installation", kind: "kind", words: [
     { name: "Live audiovisual performance", works: "ryozenji a326 a3 pitchffg nu meredith live cat atmos topia pitch26 forgotten syserror thread handclap" },
-    { name: "Installations", works: "chadstone hybrid mach1 dream" },
-    { name: "Interactive art", works: "forgotten chadstone dream woven" },
+    { name: "Installations", works: "chadstone hybrid worm mach1 dream" },
+    { name: "Interactive art", works: "forgotten worm chadstone dream woven" },
     { name: "Generative art", works: "organica autumn mach1 cheahdx" },
   ] },
   { title: "Software", kind: "kind", words: [
@@ -117,7 +125,7 @@ const entries: EntryGroup[] = [
     { name: "Workshops and talks", works: "gum touchco" },
   ] },
   { title: "Methods", kind: "technique", words: [
-    { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
+    { name: "TouchDesigner", works: "xx murph a3 ravyn ftc26 ftc25 nu handclap thread nin odetari smoke nike chadstone hybrid worm mach1 forgotten live cat pitchffg atmos autumn woven touchco a7x nabii threadtour meredith a326 topia ryozenji syserror pitch26 gum" },
     { name: "GLSL shaders", works: "nin ftc25 ftc26 live thread autumn woven gum" },
     { name: "3D scanning and splats", id: "3d-scans-and-splats", works: "nike smoke nin" },
     { name: "Audio-reactive visuals", works: "xx thread hybrid" },
@@ -155,10 +163,11 @@ const entries: EntryGroup[] = [
  *  Installations come first, then performances, the newest first. */
 const shelves = [
   { title: "Visual design", short: "Visual", list: "a7x xx nabii murph threadtour ravyn nin odetari smoke nike ftc25 cheahdx", wall: "xx nin a7x murph nike smoke odetari nabii ftc25 cheahdx threadtour ravyn", kinds: ["Tour and festival visuals", "VFX", "Commercial and brand work", "Album artwork"] },
-  { title: "Installation & performance", short: "Installation", list: "hybrid mach1 chadstone meredith a326 ryozenji purespace syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", wall: "hybrid mach1 chadstone meredith a326 ryozenji purespace syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Lighting"] },
+  { title: "Installation & performance", short: "Installation", list: "hybrid worm mach1 chadstone meredith a326 ryozenji purespace syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", wall: "hybrid worm mach1 chadstone meredith a326 ryozenji purespace syserror nu handclap pitch26 ftc26 a3 cat topia live thread forgotten pitchffg atmos", kinds: ["Live audiovisual performance", "Installations", "Interactive art", "Lighting"] },
   { title: "Generative & interactive", short: "Generative", list: "organica autumn woven", wall: "organica autumn woven", kinds: ["Generative art", "Interactive art"] },
   { title: "Software", short: "Software", list: "cuecue dream patchplot gobo nts", wall: "cuecue dream patchplot gobo nts", kinds: ["App development", "Web development", "Software for artists"] },
-  { title: "Teaching", short: "Teaching", list: "touchco gum", wall: "gum touchco", kinds: ["Workshops and talks"] },
+  { title: "Touch Collective", short: "Touch Collective", list: "touchco", wall: "touchco", kinds: [] },
+  { title: "Talks & workshops", short: "Talks", list: "gum", wall: "gum", kinds: ["Workshops and talks"] },
 ];
 
 export interface Word { id: string; name: string; note?: string; kind: WordKind; works: string[] }

@@ -9,13 +9,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 registerHooks({ resolve: (name, from, next) => next(/^\.\.?\/.*\/?[^.]+$/.test(name) && !/\.\w+$/.test(name) ? name + ".ts" : name, from) });
-const { works } = await import("../src/content/works.ts");
+const { works, events } = await import("../src/content/works.ts");
 
 const out = "public/images/stack";
 let n = 0;
 const shape = {};
 mkdirSync(out, { recursive: true });
-for (const w of works) {
+for (const w of [...works, ...events]) {
   if (!w.still) continue;
   const big = w.still.replace(/^thumbs\//, "projects/"), src = [w.wide, big, w.still].filter(Boolean).map((p) => `public/images/${p}`).find((p) => existsSync(p));
   for (const [size, q] of [[720, 82], [1440, 82], [2160, 78]]) execFileSync("magick", [src, "-auto-orient", "-resize", `${size}x>`, "-strip", "-quality", String(q), "-define", "webp:method=6", `${out}/${w.id}-${size}.webp`]);

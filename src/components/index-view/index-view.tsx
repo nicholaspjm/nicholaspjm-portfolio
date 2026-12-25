@@ -1,6 +1,6 @@
 import { mapJoins, mapNodes } from "@/content/map";
 import { Views } from "@/components/layout/views";
-import { groups, halves, shelvesOf, words, works, type Group } from "@/content/works";
+import { events, groups, halves, shelvesOf, words, works, type Group } from "@/content/works";
 import { byId, figureData, hrefOf, strip, urlOf, yearOf } from "./data";
 import shapes from "@/content/stack.json";
 import { asset } from "@/lib/asset";
@@ -107,7 +107,8 @@ function Wall() {
         <button type="button">Show all projects</button>
       </p>
       {shelvesOf.map((s) => {
-        const pics = s.wall.filter((id) => byId[id].still).length;
+        // Touch Collective brings its events with it
+        const all = [...s.wall.map((id) => byId[id]), ...(s.wall.includes("touchco") ? events : [])], pics = all.filter((w) => w.still).length;
         // the large one takes two rows beside two small ones; what is left over
         // after that closes the last row in halves rather than leaving a hole; four make two rows of two
         const odd = (pics - 3) % 3;
@@ -124,8 +125,8 @@ function Wall() {
               ))}
             </div>
             <div className="grid">
-              {s.wall.map((id, i) => (
-                <WorkCell key={id} work={byId[id]} size={size(i)} />
+              {all.map((w, i) => (
+                <WorkCell key={w.id} work={w} size={size(i)} of={byId[w.id] ? w.id : "touchco"} />
               ))}
             </div>
           </section>

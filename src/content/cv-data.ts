@@ -195,7 +195,7 @@ export const cvEntries: CVEntry[] = [
     "section": "video",
     "year": "2025",
     "title": "Nine Inch Nails, “As Alive As You Need Me To Be”",
-    "detail": "Visual design for the official music video, commissioned by 1080p Studios.",
+    "detail": "Visual effects for the official music video, commissioned by 1080p Studios.",
     "place": "Released September",
     "link": {
       "href": "/work/nin-as-alive-as-you-need-me-to-be/",
@@ -206,7 +206,7 @@ export const cvEntries: CVEntry[] = [
     "section": "video",
     "year": "2025",
     "title": "smokedope2016, “2016LYFE”",
-    "detail": "Visual design for the official music video, with scenes rebuilt from 3D scans.",
+    "detail": "Visual effects for the official music video, with scenes rebuilt from 3D scans.",
     "place": "Released September",
     "link": {
       "href": "/work/smokedope2016-2016lyfe/",
@@ -231,6 +231,17 @@ export const cvEntries: CVEntry[] = [
     "place": "Light to Night, Chadstone shopping centre, Naarm / Melbourne, June to July",
     "link": {
       "href": "/work/through-the-looking-glass-chadstone/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "installation",
+    "year": "2026",
+    "title": "WORM",
+    "detail": "Interactive piece that responds to a pulse sensor, shown at enter://altar by Platform Presents.",
+    "place": "Rikota, Marrickville, Sydney, 8 August",
+    "link": {
+      "href": "/work/worm/",
       "label": "project"
     }
   },
@@ -610,6 +621,17 @@ export const cvEntries: CVEntry[] = [
   },
   {
     "section": "teaching",
+    "year": "2026",
+    "title": "Touch Collective at Altar Space",
+    "detail": "A night of talks, with a TouchDesigner workshop.",
+    "place": "Altar Space, Naarm / Melbourne, 19 February",
+    "link": {
+      "href": "/work/touch-collective/",
+      "label": "project"
+    }
+  },
+  {
+    "section": "teaching",
     "year": "2025",
     "title": "Talk, Creative Technology Melbourne",
     "detail": "Artist talk introducing the practice.",
@@ -641,7 +663,7 @@ export const cvEntries: CVEntry[] = [
     "section": "award",
     "year": "2026",
     "title": "Nine Inch Nails, Grammy Award for Best Rock Song",
-    "detail": "Won by the band for “As Alive As You Need Me To Be”. Visual design for the song's official music video.",
+    "detail": "Won by the band for “As Alive As You Need Me To Be”. Visual effects for the song's official music video.",
     "place": "68th Grammy Awards, 1 February",
     "link": {
       "href": "/work/nin-as-alive-as-you-need-me-to-be/",

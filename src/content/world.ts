@@ -19,7 +19,7 @@ export interface Place {
 export const places: Place[] = [
   { id: "melbourne", name: "Naarm / Melbourne", area: "Australia", at: [144.96, -37.81], works: ["nabii", "purespace", "nu", "chadstone", "hybrid", "syserror", "topia", "handclap", "thread", "forgotten", "atmos", "live", "cat", "touchco", "a7x"] },
   { id: "victoria", name: "Victoria, festivals", area: "Australia", at: [142.7, -37.2], works: ["a326", "meredith", "a3", "pitch26", "pitchffg", "ftc26", "ftc25", "mach1"] },
-  { id: "sydney", name: "Sydney", area: "Australia", at: [151.21, -33.87], works: ["a7x"], also: ["TouchDesigner workshop with Platform Presents, 2026"] },
+  { id: "sydney", name: "Sydney", area: "Australia", at: [151.21, -33.87], works: ["worm", "a7x"], also: ["TouchDesigner workshop with Platform Presents, 2026"] },
   { id: "brisbane", name: "Brisbane", area: "Australia", at: [153.03, -27.47], works: ["a7x"] },
   { id: "aotearoa", name: "Birthplace, 1999", area: "Aotearoa New Zealand", at: [172.6, -42.2], works: [], also: ["Aotearoa New Zealand"] },
   { id: "auckland", name: "Auckland", area: "Aotearoa New Zealand", at: [174.76, -36.85], works: ["a7x"] },

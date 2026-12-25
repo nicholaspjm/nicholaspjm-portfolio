@@ -16,10 +16,11 @@ tour,2025,"For The Cause 2025, main stage",Visual design across the whole festiv
 tour,2025,Reptant and 1800Play,Live visual design.,,/work/reptant/,project
 video,2026,"Odetari ft. SOYEON, “DON'T DIE”",Visual effects for the official music video.,Released March,/work/odetari-dont-die/,project
 video,2026,"Nike, Air Liquid Max","Visual effects and visual design for the launch commercial, built from 3D scans (Gaussian splats).",Launched March,/work/nike-air-liquid-max/,project
-video,2025,"Nine Inch Nails, “As Alive As You Need Me To Be”","Visual design for the official music video, commissioned by 1080p Studios.",Released September,/work/nin-as-alive-as-you-need-me-to-be/,project
-video,2025,"smokedope2016, “2016LYFE”","Visual design for the official music video, with scenes rebuilt from 3D scans.",Released September,/work/smokedope2016-2016lyfe/,project
+video,2025,"Nine Inch Nails, “As Alive As You Need Me To Be”","Visual effects for the official music video, commissioned by 1080p Studios.",Released September,/work/nin-as-alive-as-you-need-me-to-be/,project
+video,2025,"smokedope2016, “2016LYFE”","Visual effects for the official music video, with scenes rebuilt from 3D scans.",Released September,/work/smokedope2016-2016lyfe/,project
 video,2025,"cheahdx and Pure Space, album artwork","Artwork and visual identity for the artist and the label, including cheahdx's debut EP, Visage.",,/work/cheahdx-purespace/,project
 installation,2026,Through the Looking Glass,"Large-scale reactive light installation. Concept and visual design, with Dean Norton and Studio John Fish.","Light to Night, Chadstone shopping centre, Naarm / Melbourne, June to July",/work/through-the-looking-glass-chadstone/,project
+installation,2026,WORM,"Interactive piece that responds to a pulse sensor, shown at enter://altar by Platform Presents.","Rikota, Marrickville, Sydney, 8 August",/work/worm/,project
 installation,2026,"Mach1 Festival, tent installation",Installation and visual design.,"Victoria, March",/work/mach1-festival/,project
 installation,2026,Abstracted Organica,Series of works that grow Australian landscapes with real-time biological simulation.,,/work/abstracted-organica/,project
 installation,2025,Hybrid 1.0,"Installation of 640 LEDs behind frosted acrylic, responding to sound.","Group exhibition by Platform Presents, Naarm / Melbourne, December",/work/hybrid-1-0/,project
@@ -55,10 +56,11 @@ teaching,ongoing,"YouTube, @nicholaspjm",TouchDesigner tutorials and creative co
 teaching,2026,"Talk, “Crafting New Worlds with Biomimicry”","How living systems can be simulated in TouchDesigner, with every simulation running live.","THE3.EDU meetup, Foshan, China, 7 October",/work/crafting-new-worlds-with-biomimicry/,project
 teaching,2026,TouchDesigner workshop with Platform Presents,"For beginners, on audio-reactive particles. Hosted with Jessica Dang.","Sydney, 8 August",https://derivative.ca/workshop/sydney-australia-workshop-and-meetup/75140,listing
 teaching,2026,Touch Collective online workshops,TouchDesigner workshops.,"Online, February and March",,
+teaching,2026,Touch Collective at Altar Space,"A night of talks, with a TouchDesigner workshop.","Altar Space, Naarm / Melbourne, 19 February",/work/touch-collective/,project
 teaching,2025,"Talk, Creative Technology Melbourne",Artist talk introducing the practice.,Naarm / Melbourne,,
 teaching,2025,"Workshop, Melbourne Fringe Festival","Introductory TouchDesigner workshop, taught with Minnie Park as Touch Collective.","Science Gallery Melbourne, 3 October",https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between,article
 teaching,2025,Touch Collective workshops,"Three TouchDesigner workshops for beginners, one of them with Platform Presents.","City Library, 8 June; online, 29 June; No Vacancy Gallery, 15 November",https://derivative.ca/workshop/touchcollective-workshop-1-learn-build-your-first-audio-reactive-visual/72058,listing
-award,2026,"Nine Inch Nails, Grammy Award for Best Rock Song",Won by the band for “As Alive As You Need Me To Be”. Visual design for the song's official music video.,"68th Grammy Awards, 1 February",/work/nin-as-alive-as-you-need-me-to-be/,project
+award,2026,"Nine Inch Nails, Grammy Award for Best Rock Song",Won by the band for “As Alive As You Need Me To Be”. Visual effects for the song's official music video.,"68th Grammy Awards, 1 February",/work/nin-as-alive-as-you-need-me-to-be/,project
 press,2026,"It's Nice That, “Abstracted organica: The design trend taking root in Naarm, and the designers doing it best”","One of three designers profiled, by Gabriella Brown.",16 March,https://www.itsnicethat.com/articles/the-view-from-naarm-abstracted-organica-graphic-design-160326,article
 press,2025,"Lyrical Lemonade, “2016LYFE”",Premiered the smokedope2016 music video on its YouTube channel.,13 September,https://www.youtube.com/watch?v=PXHm-sQCzko,video
 press,2025,"Rolling Stone Australia, “Nine Inch Nails Get Glitchy in ‘As Alive As You Need Me to Be’ Music Video”",Article on the music video.,4 September,https://au.rollingstone.com/music/music-news/nine-inch-nails-as-alive-as-you-need-me-to-be-music-video-82989,article

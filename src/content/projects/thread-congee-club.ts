@@ -26,7 +26,7 @@ export const project: Project = {
     {
       kind: "text",
       paragraphs: [
-        "The piece is built on a 2D physalis growth system. Reaction-diffusion shaders generate the vein-like lattices, and curl-noise advection drives the natural branching. Local density clamps act like crowding while decay erodes it in low-nutrient regions.",
+        "The piece is built on a 2D Physarum growth system. Reaction-diffusion shaders generate the vein-like lattices, and curl-noise advection drives the natural branching. Local density clamps act like crowding while decay erodes it in low-nutrient regions.",
       ],
     },
   ],
