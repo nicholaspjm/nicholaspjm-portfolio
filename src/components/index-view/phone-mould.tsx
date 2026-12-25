@@ -49,7 +49,7 @@ function lay(pics: PhoneWork[], names: PhoneWork[], turn: number) {
   return { spots, lines, height: at(4) };
 }
 /** The menu as it is at the top of every other page (site-header.tsx). */
-const NAV = [["/map/", "map"], ["/cv/", "cv"], ["/info/", "about / contact"], ["/tools/", "my tools"]];
+const NAV = [["/map/", "map"], ["/cv/", "cv"], ["/info/", "about / contact"], ["/tools/", "tools / tutorials"]];
 /** Pictures shown at once under a word. */
 const FEW = 4;
 

@@ -17,6 +17,7 @@ import {
   BreadcrumbSchema,
 } from "@/components/layout/structured-data";
 import { pageMeta, projectOgImage, projectStill } from "@/lib/seo";
+import { site } from "@/content/site";
 
 export function generateStaticParams() {
   return getAllProjectSlugs().map((slug) => ({ slug }));
@@ -179,6 +180,9 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             <small>Pictures coming soon</small>
           </p>
         )}
+        <p className="enquire">
+          Enquiries <a href={`mailto:${site.email}?subject=${encodeURIComponent(project.title)}`}>{site.email}</a>
+        </p>
       </div>
 
       {more.length > 0 ? (

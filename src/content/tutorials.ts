@@ -1,6 +1,6 @@
 /**
  * The YouTube tutorials by technique. Each technique has its own address,
- * /tutorials/#point-clouds and so on, for a video's description to link to:
+ * /tools/#point-clouds and so on, for a video's description to link to:
  * the videos on it, the tools for it and related works.
  *
  * `tools` are names from tools.ts, `works` are ids from works.ts. A video's

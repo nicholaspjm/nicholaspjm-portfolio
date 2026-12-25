@@ -11,7 +11,7 @@ const items: { href: string; label: string; last?: boolean }[] = [
   { href: "/map/", label: "map" },
   { href: "/cv/", label: "cv" },
   { href: "/info/", label: "about / contact", last: true },
-  { href: "/tools/", label: "my tools" },
+  { href: "/tools/", label: "tools / tutorials" },
 ];
 
 /**
