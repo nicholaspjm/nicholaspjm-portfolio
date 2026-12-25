@@ -52,7 +52,7 @@ const count = (v: unknown, max: number) => (typeof v === "number" && v >= 0 && v
 
 interface Batch { v?: unknown; l?: unknown; n?: unknown; c?: Record<string, unknown>; e?: unknown }
 
-async function receive(req: Req, env: Env, ctx: Context): Promise<Response> {
+async function receive(req: Req, env: Env): Promise<Response> {
   if (req.method !== "POST") return new Response(null, { status: 405 });
   let origin = "";
   try { origin = new URL(req.headers.get("origin") ?? "").host; } catch {}
@@ -72,8 +72,8 @@ async function receive(req: Req, env: Env, ctx: Context): Promise<Response> {
     c: country(req, env), d: device(ua), a: APPS.find(([re]) => re.test(ua))?.[1] ?? "", f: FARMS.test(req.cf?.asOrganization ?? "") ? 1 : 0,
   });
   // the same batch arriving twice is stored once
-  ctx.waitUntil(env.DB.prepare("INSERT OR IGNORE INTO batches (visit, load, seq, day, about, rows) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(visit, load, b.n, now.toISOString().slice(0, 10), about, JSON.stringify(rows)).run().catch((e) => console.error("store failed", String(e))));
+  await env.DB.prepare("INSERT OR IGNORE INTO batches (visit, load, seq, day, about, rows) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(visit, load, b.n, now.toISOString().slice(0, 10), about, JSON.stringify(rows)).run().catch((e) => console.error("store failed", String(e)));
   return nothing();
 }
 
@@ -87,7 +87,8 @@ const worker = {
     const url = new URL(req.url);
     switch (url.pathname) {
       case "/_m/t.js": return new Response(whyNot(req, env) ? "" : tracker, { headers: { ...NO_STORE, "content-type": "text/javascript; charset=utf-8" } });
-      case "/_m/e": return receive(req, env, ctx);
+      // a page sends its last batch as it closes: the work is promised before anything is read, or it stops when the visitor is gone
+      case "/_m/e": { const done = receive(req, env); ctx.waitUntil(done); return done; }
       case "/_m/off": return choose(url, true);
       case "/_m/on": return choose(url, false);
       case "/_m/state": return Response.json({ why: whyNot(req, env) }, { headers: NO_STORE });

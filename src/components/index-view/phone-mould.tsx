@@ -101,9 +101,9 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
             <div className="under" data-spot="under" data-from="">
               <b>{open.word.name}</b>
               <p>
-                <button type="button" onClick={back}>back</button>
-                {many > FEW && <button type="button" onClick={() => setOpen({ word: open.word, from: (open.from + FEW) % many })}>more</button>}
-                <button type="button" onClick={() => see(open.word)}>all {open.word.works.length}</button>
+                <button type="button" className="go-back" onClick={back}>back</button>
+                {many > FEW && <button type="button" className="go-more" onClick={() => setOpen({ word: open.word, from: (open.from + FEW) % many })}>more</button>}
+                <button type="button" className="go-all" onClick={() => see(open.word)}>all {open.word.works.length}</button>
               </p>
             </div>
             {few.map((w, i) => <Shown key={w.id} w={w} what={`${w.what}, ${w.year}`} style={spots[i]} />)}
@@ -113,7 +113,7 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
             <p className="me-name" data-spot="name" data-from="">{site.name.split(" ").map((n) => <span key={n}>{n}</span>)}</p>
             {Object.entries(PLACES).map(([id, p]) => {
               const style = { left: `${p.x}%`, top: `${p.y}%` }, word = words.find((w) => w.id === id);
-              return word ? <button type="button" key={id} className="word" data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
+              return word ? <button type="button" key={id} className="word" data-id={id} data-spot={id} style={style} onClick={() => press(word)}>{word.name}</button> : <WorkLink key={id} href={get(id).url} data-id={id} data-spot={id} className="plain" style={style}>{CALLED[id] ?? get(id).short}</WorkLink>;
             })}
           </>
         )}
@@ -123,10 +123,10 @@ export function PhoneMould({ works, words, see, cut }: { works: PhoneWork[]; wor
           const word = words.find((w) => w.id === id)!, under = list.split(" ").map(get), pics = under.filter((w) => w.pic), names = under.filter((w) => !w.pic), { spots, lines, height } = lay(pics, names, n), last = n === PARTS.length - 1;
           return (
             <MouldPatch key={id} now={id} above below={!last} style={{ height: last ? `calc(${height} + var(--u) * 16)` : height }}>
-              <button type="button" className="word" data-spot={id} data-from="" style={{ left: `${n % 2 ? 66 : 32}%`, top: "calc(var(--u) * 10)" }} onClick={() => see(word)}>{word.name}</button>
+              <button type="button" className="word" data-id={id} data-spot={id} data-from="" style={{ left: `${n % 2 ? 66 : 32}%`, top: "calc(var(--u) * 10)" }} onClick={() => see(word)}>{word.name}</button>
               {pics.map((w, i) => { const s = spots[i]; return <Shown key={w.id} w={w} what={`${w.what}, ${w.year}`} style={{ left: s.left, top: s.top, width: `calc(var(--u) * ${s.width})`, "--h": `calc(var(--u) * ${s.h.toFixed(1)})` } as CSSProperties} />; })}
               {names.map((w, i) => <WorkLink key={w.id} href={w.url} data-id={w.id} data-spot={w.id} className="plain" style={lines[i]}>{w.short}</WorkLink>)}
-              {last && <button type="button" className="word" data-spot="everything" style={{ left: "50%", top: "calc(100% - var(--u) * 12)" }} onClick={() => see(null)}>all work</button>}
+              {last && <button type="button" className="word" data-id="everything" data-spot="everything" style={{ left: "50%", top: "calc(100% - var(--u) * 12)" }} onClick={() => see(null)}>all work</button>}
             </MouldPatch>
           );
         })}

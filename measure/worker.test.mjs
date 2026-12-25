@@ -76,3 +76,10 @@ test("visits older than 90 days are deleted", async () => {
   wipe(); const put = db.prepare("INSERT INTO batches VALUES (?, 'abcdef', 0, date('now', ?), null, '[]')"); put.run("old", "-91 days"); put.run("new", "-89 days");
   await worker.scheduled({}, env); assert.deepEqual(all().map((r) => r.visit), ["new"]);
 });
+
+test("a batch is kept even if the visitor leaves before it has been read", async () => {
+  wipe(); let promised = null;
+  const req = new Request(SITE + "/_m/e", { method: "POST", body: JSON.stringify(batch()), headers: { "user-agent": CHROME, origin: SITE } }); Object.defineProperty(req, "cf", { value: { country: "AU" } });
+  worker.fetch(req, env, { waitUntil: (p) => { promised = p; } }).catch(() => {});
+  assert.ok(promised, "promised at once, not after reading"); await promised; assert.equal(all().length, 1);
+});
