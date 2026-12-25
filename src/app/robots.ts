@@ -7,7 +7,9 @@ export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    // Cloudflare's own addresses. It adds hidden links to one of them as a trap for
+    // bots, which only ever gets a 404, and nothing here can answer or redirect it.
+    rules: { userAgent: "*", allow: "/", disallow: "/cdn-cgi/" },
     sitemap: new URL("/sitemap.xml", site.url).href,
   };
 }

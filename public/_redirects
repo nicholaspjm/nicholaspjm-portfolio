@@ -16,3 +16,40 @@
 # Old pages that are gone.
 /preview/* / 302
 /sketches/* /work/ 302
+
+# Renamed: the work shown was Hybrid 1.0.
+/work/hybrid-2-0 /work/hybrid-1-0/ 301
+/work/hybrid-2-0/ /work/hybrid-1-0/ 301
+
+# The addresses of the site before this one, which are still asked for.
+/About /info/ 301
+/About/ /info/ 301
+/about /info/ 301
+/about/ /info/ 301
+/contact /info/ 301
+/contact-form /info/ 301
+/ftc /work/for-the-cause-25/ 301
+/live-coding /work/live-coding/ 301
+/nine-inch-nails /work/nin-as-alive-as-you-need-me-to-be/ 301
+/lyrical-lemonade-smokedope2016 /work/smokedope2016-2016lyfe/ 301
+/thread-x-congeeclub /work/thread-congee-club/ 301
+/atmos-1 /work/atmos-norla-dome/ 301
+/autumn-contemplations /work/autumn-contemplations/ 301
+/cat-among-animals /work/cat-among-animals/ 301
+/farfromheavenclosetogod /work/ 301
+/pitch-1 /work/ 301
+/pitch-x-babie /work/ 301
+/pitch-x-nabii /work/ 301
+/babie-club /work/ 301
+/astroverse /work/ 301
+/energy11 /work/ 301
+/high-note /work/ 301
+/mayari /work/ 301
+/odeodeode /work/ 301
+/order-out /work/ 301
+/order-up /work/ 301
+/tribetek /work/ 301
+/tritempo /work/ 301
+/commissions-1 /work/ 301
+/commissions-grouped /work/ 301
+/visuals-for-rent /work/ 301
