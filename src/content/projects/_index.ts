@@ -37,6 +37,7 @@ import { project as topiaFestival } from "./topia-festival";
 import { project as pitch2026 } from "./pitch-2026";
 import { project as reptant } from "./reptant";
 import { project as touchCollective } from "./touch-collective";
+import { project as touchCollectiveAltar } from "./touch-collective-altar";
 import { project as worm } from "./worm";
 import { project as pureSpace } from "./pure-space-step-count";
 import { project as cueCue } from "./cuecue";
@@ -84,6 +85,7 @@ export const projects: Project[] = [
   pitch2026,
   reptant,
   touchCollective,
+  touchCollectiveAltar,
   pureSpace,
   cueCue,
   dreamDeposit,

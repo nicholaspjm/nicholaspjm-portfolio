@@ -4,7 +4,7 @@ import type { Project } from "@/types/content";
 export const project: Project = {
   slug: "reptant",
   soon: true,
-  title: "Reptant",
+  title: "Visual Design for Reptant",
   section: "installation",
   year: "2025",
   date: "2025",

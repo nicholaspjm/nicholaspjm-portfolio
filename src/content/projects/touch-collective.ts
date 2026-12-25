@@ -14,6 +14,7 @@ export const project: Project = {
   categories: ["Workshop", "Teaching"],
   tags: ["TouchDesigner"],
   links: [
+    { href: "/work/touch-collective-altar/", label: "Touch Collective × Altar, 19 February 2026" },
     { href: "https://www.instagram.com/touchcollectivemelb/", label: "Instagram, @touchcollectivemelb" },
     { href: "https://touchcollective.carrd.co/", label: "touchcollective.carrd.co" },
     { href: "https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between", label: "Science Gallery Melbourne, on the Fringe workshop" },
@@ -38,7 +39,7 @@ export const project: Project = {
     {
       kind: "text",
       heading: "Talks and meetups",
-      paragraphs: ["Meetup, Naarm / Melbourne, 16 April 2026", "Talks and workshop, Altar Space, Naarm / Melbourne, 19 February 2026", "Jam, Six12, Naarm / Melbourne, 30 July 2025"],
+      paragraphs: ["Meetup, Naarm / Melbourne, 16 April 2026", "Touch Collective × Altar, talks and workshop, Naarm / Melbourne, 19 February 2026", "Jam, Six12, Naarm / Melbourne, 30 July 2025"],
     },
     {
       kind: "text",

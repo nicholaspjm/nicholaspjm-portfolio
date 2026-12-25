@@ -16,10 +16,10 @@ export const project: Project = {
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { src: "/images/projects/topia-festival/02.jpg" },
     { video: "/videos/projects/topia-festival/front-3.mp4" },
     { src: "/images/projects/topia-festival/04.jpg" },
     { src: "/images/projects/topia-festival/01.jpg" },
+    { src: "/images/projects/topia-festival/02.jpg" },
   ],
   blocks: [
     {

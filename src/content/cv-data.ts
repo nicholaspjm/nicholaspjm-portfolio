@@ -53,7 +53,7 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Pure Space 10th Anniversary × Step Count",
-    "detail": "Lighting for an all-night warehouse event.",
+    "detail": "Lighting design and fulfilment for an all-night warehouse event, all equipment supplied.",
     "place": "Naarm / Melbourne, 12 September",
     "link": {
       "href": "/work/pure-space-step-count/",
@@ -162,8 +162,8 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "tour",
     "year": "2025",
-    "title": "Reptant and 1800Play",
-    "detail": "Live visual design.",
+    "title": "Visual design for Reptant",
+    "detail": "Live visuals for Reptant and 1800Play.",
     "link": {
       "href": "/work/reptant/",
       "label": "project"
@@ -238,7 +238,7 @@ export const cvEntries: CVEntry[] = [
     "section": "installation",
     "year": "2026",
     "title": "WORM",
-    "detail": "Interactive piece that responds to a pulse sensor, shown at enter://altar by Platform Presents.",
+    "detail": "Interactive piece that responds to a pulse sensor on the finger, shown at enter://altar by Platform Presents.",
     "place": "Rikota, Marrickville, Sydney, 8 August",
     "link": {
       "href": "/work/worm/",
@@ -330,9 +330,9 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "performance",
     "year": "2026",
-    "title": "Ryozenji temple",
-    "detail": "Live visual performance, projected onto screens inside the temple hall.",
-    "place": "Shizuoka, Japan, 15 November",
+    "title": "Gokuraku Onkyokai (極楽音響会)",
+    "detail": "Live visuals and lighting with Soujin Okada, projected onto screens inside the temple hall.",
+    "place": "Ryozenji Temple, Fujieda, Japan, 15 November",
     "link": {
       "href": "/work/ryozenji-temple/",
       "label": "project"
@@ -342,7 +342,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "Pitch Music & Arts 2026",
-    "detail": "Visual design and live performance, solo.",
+    "detail": "Visual design and live performance, including sets with Far from God, Close to Heaven and with Second Skin.",
     "place": "Grampian Plains, Victoria, March",
     "link": {
       "href": "/work/pitch-2026/",
@@ -622,11 +622,11 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "teaching",
     "year": "2026",
-    "title": "Touch Collective at Altar Space",
-    "detail": "A night of talks, with a TouchDesigner workshop.",
-    "place": "Altar Space, Naarm / Melbourne, 19 February",
+    "title": "Touch Collective × Altar",
+    "detail": "Organised a night of artist talks, a TouchDesigner workshop and a live lighting demonstration.",
+    "place": "Altar, Naarm / Melbourne, 19 February",
     "link": {
-      "href": "/work/touch-collective/",
+      "href": "/work/touch-collective-altar/",
       "label": "project"
     }
   },

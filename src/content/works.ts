@@ -47,10 +47,10 @@ const all: Work[] = [
   { id: "a3", slug: "a3-festival", name: "A3 Festival 2025, Visual Design", role: "Visual design, live performance", text: "Main-stage visual design and live performance for A3 Festival 2025, Lardner Park, Victoria.", wide: "frames/hd/a3.jpg", clip: "a3-festival/img-5261.mp4", start: 12.6 },
   { id: "a326", slug: "a3-festival-2026", name: "A3 Festival 2026, Visual Design", role: "Visual design, live performance", text: "", still: "thumbs/a3-festival-2026/01.jpg", wide: "projects/a3-festival-2026/01.jpg" },
   { id: "topia", slug: "topia-festival", name: "TOPIA Festival, Visual Design", role: "Visual design, live performance", text: "", still: "projects/topia-festival/02.jpg", clip: "topia-festival/front-3.mp4" },
-  { id: "ryozenji", slug: "ryozenji-temple", name: "Ryozenji Temple, Visual Performance", role: "Live visual performance", text: "", still: "projects/ryozenji-temple/01.jpg", clip: "ryozenji-temple/during-the-set.mp4" },
+  { id: "ryozenji", slug: "ryozenji-temple", name: "Gokuraku Onkyokai, Visuals and Lighting", role: "Live visuals and lighting", text: "", still: "projects/ryozenji-temple/05.jpg", clip: "ryozenji-temple/during-the-set.mp4" },
   { id: "syserror", slug: "system-error", name: "SYS_ERROR, Visual Design", role: "Lead visual and spatial design", text: "", still: "projects/system-error/01.jpg", clip: "system-error/stage.mp4" },
   { id: "pitch26", slug: "pitch-2026", name: "Pitch Music & Arts 2026, Visual Design", role: "Visual design, live performance", text: "", still: "projects/pitch-2026/02.jpg", clip: "pitch-2026/installation.mp4" },
-  { id: "purespace", slug: "pure-space-step-count", name: "Pure Space × Step Count, Lighting", role: "Lighting", text: "", still: "projects/pure-space-step-count/01.jpg", clip: "pure-space-step-count/refraction.mp4" },
+  { id: "purespace", slug: "pure-space-step-count", name: "Pure Space × Step Count, Lighting", role: "Lighting design and fulfilment", text: "", still: "projects/pure-space-step-count/01.jpg", clip: "pure-space-step-count/refraction.mp4" },
   { id: "ftc26", slug: "for-the-cause-2026", name: "For The Cause 2026, Lighting", role: "Lighting, main-stage visuals", text: "Lighting and main-stage visuals for the festival For The Cause 2026, Boonwurrung Country.", still: "thumbs/for-the-cause-2026/IMG_1492.JPEG" },
   { id: "ftc25", slug: "for-the-cause-25", name: "For The Cause 2025, Visual Design", role: "Visual design", text: "Main-stage visual design for the festival For The Cause 2025, Boonwurrung Country.", wide: "frames/hd/ftc25.jpg", clip: "for-the-cause-25/orb-green.mp4", start: 5 },
   { id: "thread", slug: "thread-congee-club", name: "Thread & Congee Club, Visual Design", role: "Visual design, live performance", text: "Audio-reactive visual design, written in GLSL, for Thread and Congee Club's first birthday at Miscellania, Naarm / Melbourne.", wide: "frames/hd/thread.jpg", clip: "thread-congee-club/tdmovieout-82-1.mp4", start: 7.4 },
@@ -82,9 +82,9 @@ const all: Work[] = [
 ];
 
 /** What Touch Collective has put on, beside its own page in its section of the
- *  front page. They open that page and are not on the maps. */
+ *  front page. One without a page of its own opens that page; none are on the maps. */
 export const events: Work[] = [
-  { id: "tc-altar", slug: "touch-collective", name: "Altar Space, Talks and Workshop", role: "February", year: "2026", text: "", still: "posters/touch-collective/altar-talk.jpg" },
+  { id: "tc-altar", slug: "touch-collective-altar", name: "Touch Collective × Altar, Talks and Workshop", role: "Organiser", year: "2026", text: "", still: "projects/touch-collective-altar/01.jpg" },
   { id: "tc-meetup", slug: "touch-collective", name: "Touch Collective Meetup", role: "April", year: "2026", text: "", still: "projects/touch-collective/03.jpg" },
 ];
 
@@ -145,7 +145,7 @@ const entries: EntryGroup[] = [
   { title: "Presented at", kind: "place", words: [
     { name: "RISING festival, Melbourne", note: "visual design for Nū, 2026", works: "nu" },
     { name: "Meredith Music Festival", note: "visual design for Nū, 2026", works: "meredith" },
-    { name: "Ryozenji Temple, Japan", note: "visual performance, 2026", works: "ryozenji" },
+    { name: "Ryozenji Temple, Japan", note: "Gokuraku Onkyokai, 2026", works: "ryozenji" },
     { name: "A3 Festival", note: "visual design, 2025 and 2026", works: "a326 a3" },
     { name: "Pitch Music & Arts festival", note: "visual design, 2025 and 2026", works: "pitch26 pitchffg forgotten" },
     { name: "TOPIA Festival, Melbourne", note: "main-stage visual design, 2025", works: "topia" },

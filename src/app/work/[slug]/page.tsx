@@ -120,7 +120,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
         {(project.link || (project.links && project.links.length > 0)) && (
           <p className="links">
             {[...(project.link ? [project.link] : []), ...(project.links ?? [])].map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+              <a key={l.href} href={l.href} {...(l.href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
                 {l.label.toLowerCase()}
               </a>
             ))}

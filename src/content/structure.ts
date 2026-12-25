@@ -202,6 +202,12 @@ export const structure: {
       "title": "Touch Collective",
       "text": null
     },
+    "touch-collective-altar": {
+      "section": "sketch",
+      "hidden": false,
+      "title": "Touch Collective Altar",
+      "text": null
+    },
     "woven-touch": {
       "section": "sketch",
       "hidden": false,

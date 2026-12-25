@@ -18,6 +18,12 @@ export const project: Project = {
   images: [
     { src: "/images/projects/nu-meredith/01.jpg", caption: "During the performance" },
     { video: "/videos/projects/nu-meredith/stage-1.mp4", caption: "During the performance" },
+    { video: "/videos/projects/nu-meredith/show-green.mp4", caption: "From the show visuals" },
+    { video: "/videos/projects/nu-meredith/show-stripes.mp4", caption: "From the show visuals" },
+    { video: "/videos/projects/nu-meredith/show-sun.mp4", caption: "From the show visuals" },
+    { video: "/videos/projects/nu-meredith/show-pink.mp4", caption: "From the show visuals" },
+    { video: "/videos/projects/nu-meredith/show-forest.mp4", caption: "From the show visuals" },
+    { video: "/videos/projects/nu-meredith/show-sea.mp4", caption: "From the show visuals" },
   ],
   blocks: [
     {

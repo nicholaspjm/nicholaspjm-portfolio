@@ -422,7 +422,7 @@ body:has(.web) .foot-nav { display: none; }
    stay straight whatever the shapes. --r is the picture's shape. A wide first
    picture, and any set to L in the studio, has a row to itself. */
 .project-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
-.gallery-item { position: relative; margin: 0; line-height: 0; flex: var(--r) 1 calc(var(--r) * 260px); max-width: min(100%, calc(var(--r) * 82vh)); }
+.gallery-item { position: relative; margin: 0; line-height: 0; flex: var(--r) 1 calc(var(--r) * 460px); max-width: min(100%, calc(var(--r) * 90vh)); }
 .gallery-item.size-l, .gallery-item.lead { flex-basis: 100%; }
 .gallery-item img, .gallery-item video, .gallery-item .yt { display: block; width: 100%; height: auto; aspect-ratio: var(--r); border: 0; background: var(--fill); }
 .gallery-cap.editable-on:empty::before { content: "+ subtext"; opacity: 0.5; }

@@ -17,13 +17,18 @@ export const project: Project = {
   tags: ["TouchDesigner"],
   images: [
     { src: "/images/projects/system-error/01.jpg" },
+    { video: "/videos/projects/system-error/render-tunnel.mp4", caption: "Render" },
     { src: "/images/projects/system-error/04.jpg" },
     { video: "/videos/projects/system-error/crowd.mp4" },
+    { video: "/videos/projects/system-error/render-red.mp4", caption: "Render" },
     { src: "/images/projects/system-error/02.jpg", caption: "Detail of the screen" },
     { src: "/images/projects/system-error/03.jpg" },
+    { video: "/videos/projects/system-error/render-tables.mp4", caption: "Render" },
     { src: "/images/projects/system-error/05.jpg" },
     { video: "/videos/projects/system-error/stage.mp4" },
+    { video: "/videos/projects/system-error/render-points.mp4", caption: "Render" },
     { src: "/images/projects/system-error/06.jpg" },
+    { video: "/videos/projects/system-error/render-scope.mp4", caption: "Render" },
   ],
   blocks: [
     {
