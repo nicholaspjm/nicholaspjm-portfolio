@@ -8,10 +8,15 @@ export const project: Project = {
   section: "installation",
   year: "2026",
   date: "March 2026, Grampian Plains, Victoria",
-  credits: ["Client: Pitch Music & Arts", "Visuals for Far from God, Close to Heaven, and for Second Skin"],
+  credits: [
+    "Client: Pitch Music & Arts",
+    "Second Skin: Escape the Dream State",
+    "Dark Matter",
+    "Far from God, Close to Heaven, with Jye G: Ethereal Temperance",
+  ],
   weight: 0.7,
   summary:
-    "Visual design and live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria, including sets with Far from God, Close to Heaven and with Second Skin.",
+    "Visual design and live performance across three sets in the Pavilion at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
   role: "Visual design, live performance",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -28,7 +33,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visual design and live performance at Pitch Music & Arts 2026, Grampian Plains, Victoria, including sets with Far from God, Close to Heaven and with Second Skin.",
+        "Visual design and live performance across three sets in the Pavilion at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
       ],
     },
   ],

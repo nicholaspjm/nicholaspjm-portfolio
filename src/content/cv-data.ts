@@ -342,7 +342,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "Pitch Music & Arts 2026",
-    "detail": "Visual design and live performance, including sets with Far from God, Close to Heaven and with Second Skin.",
+    "detail": "Visual design and live performance across three sets in the Pavilion: Second Skin, Dark Matter, and Far from God, Close to Heaven.",
     "place": "Grampian Plains, Victoria, March",
     "link": {
       "href": "/work/pitch-2026/",
