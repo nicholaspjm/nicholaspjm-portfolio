@@ -216,7 +216,7 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "video",
     "year": "2025",
-    "title": "cheahdx and Purespace, album artwork",
+    "title": "cheahdx and Pure Space, album artwork",
     "detail": "Artwork and visual identity for the artist and the label, including cheahdx's debut EP, Visage.",
     "link": {
       "href": "/work/cheahdx-purespace/",

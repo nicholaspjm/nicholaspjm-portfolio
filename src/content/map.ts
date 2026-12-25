@@ -19,7 +19,7 @@ const labels: Record<string, string> = {
   a7x: "avenged sevenfold world tour", xx: "the xx festival tour", murph: "its murph weightless tour", ravyn: "ravyn lenae", nu: "nū, opening for saul williams",
   a326: "a3 festival 2026", a3: "a3 festival 2025", nabii: "nabii asia tour", threadtour: "thread asia tour", meredith: "nū at meredith", purespace: "pure space × step count", ryozenji: "ryozenji temple, japan", topia: "topia festival", syserror: "sys_error", gum: "biomimicry talk", ftc26: "for the cause 2026", ftc25: "for the cause 2025", thread: "thread & congee club", handclap: "hand clap album launch",
   live: "audiovisual performances", cat: "cat among animals", pitchffg: "far from god, close to heaven", pitch26: "pitch music & arts 2026",
-  nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / purespace",
+  nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / pure space",
   chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
   organica: "abstracted organica", autumn: "autumn contemplations", woven: "woven touch",
   cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", nts: "nts desktop", touchco: "touch collective",
