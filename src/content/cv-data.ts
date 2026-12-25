@@ -42,8 +42,8 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Nabii, Asia tour",
-    "detail": "Tour visual design for a timecoded, 14-song show.",
-    "place": "From Naarm / Melbourne, 10 September, to Tokyo",
+    "detail": "Tour visual design for a timecoded, 14-song show, with lighting for several dates.",
+    "place": "Australia, China, Korea and Japan, from 10 September",
     "link": {
       "href": "/work/nabii-asia-tour/",
       "label": "project"
@@ -70,6 +70,13 @@ export const cvEntries: CVEntry[] = [
       "href": "/work/avenged-sevenfold-world-tour/",
       "label": "project"
     }
+  },
+  {
+    "section": "tour",
+    "year": "2026",
+    "title": "enter://altar",
+    "detail": "Event lighting for Platform Presents.",
+    "place": "Rikota, Marrickville, Sydney, 8 August"
   },
   {
     "section": "tour",
@@ -163,7 +170,8 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2025",
     "title": "Visual design for Reptant",
-    "detail": "Live visuals for Reptant and 1800Play.",
+    "detail": "Live visuals, commissioned by 1800Play.",
+    "place": "Sub Club, Naarm / Melbourne",
     "link": {
       "href": "/work/reptant/",
       "label": "project"
@@ -237,8 +245,8 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "installation",
     "year": "2026",
-    "title": "WORM",
-    "detail": "Interactive piece that responds to a pulse sensor on the finger, shown at enter://altar by Platform Presents.",
+    "title": "Quickening",
+    "detail": "Interactive piece designed around a pulse sensor, shown at enter://altar by Platform Presents.",
     "place": "Rikota, Marrickville, Sydney, 8 August",
     "link": {
       "href": "/work/worm/",
@@ -320,7 +328,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "A3 Festival 2026",
-    "detail": "Visual design and live performance for an LED wall and six LED towers, with Joli Boardman and Studio John Fish.",
+    "detail": "Visual design, lasers and live performance for the main stage, with Joli Boardman. Stage by Studio John Fish.",
     "place": "Lardner Park, Victoria, November",
     "link": {
       "href": "/work/a3-festival-2026/",
@@ -364,7 +372,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2025",
     "title": "TOPIA Festival, main stage",
-    "detail": "Visual design and live performance for the festival by TESSELATE.",
+    "detail": "Live visual design for PGZ's set at the festival by TESSELATE.",
     "place": "Abbotsford Convent, Naarm / Melbourne, 26 September",
     "link": {
       "href": "/work/topia-festival/",

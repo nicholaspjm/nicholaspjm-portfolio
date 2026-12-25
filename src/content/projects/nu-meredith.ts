@@ -3,7 +3,6 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/nu-meredith/.
 export const project: Project = {
   slug: "nu-meredith",
-  soon: true,
   title: "Nū at Meredith Music Festival",
   section: "installation",
   year: "2026",
@@ -30,7 +29,9 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visual design for Nū's performance at Meredith Music Festival 2026. The performance took place in full daylight, with the visuals played live from the video desk facing the stage.",
+        "Visual design for Nū's performance at Meredith Music Festival 2026, played live in full daylight.",
+        "The visuals were soft and slow, one continuous image that moved between a few different aesthetics drawn from her vision for the set. Footage from her short film was worked into it.",
+        "Nū's live code was brought into the festival's screen system and shown over the camera feed on the side screens. At times the visuals pulled back and left the code on its own.",
       ],
     },
   ],

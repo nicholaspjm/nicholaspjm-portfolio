@@ -2,14 +2,14 @@ import type { Project } from "@/types/content";
 
 export const project: Project = {
   slug: "touch-collective",
-  soon: true,
   title: "Touch Collective, TouchDesigner Community",
   section: "sketch",
   year: "2026",
   date: "Since 2024, Naarm / Melbourne and online",
   credits: ["Melbourne Fringe workshop taught with Minnie Park"],
   weight: 0.6,
-  summary: "A TouchDesigner community in Naarm / Melbourne and online: workshops, artist talks and meetups.",
+  summary:
+    "A TouchDesigner community in Naarm / Melbourne and online: workshops, artist talks and meetups.",
   role: "Co-founder",
   categories: ["Workshop", "Teaching"],
   tags: ["TouchDesigner"],
@@ -33,7 +33,8 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Touch Collective runs TouchDesigner workshops, artist talks and live visual events in Naarm / Melbourne and online. The first workshop taught beginners to build an audio-reactive visual.",
+        "A TouchDesigner community in Naarm / Melbourne and online: workshops, artist talks and meetups. We started it in 2024 to make these tools and spaces easier to reach, without the cost of a university course.",
+        "It is also a way for people who work in the field to meet in person, when so much of the work happens online.",
       ],
     },
     {

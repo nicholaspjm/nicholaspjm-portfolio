@@ -3,7 +3,6 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/pitch-2026/.
 export const project: Project = {
   slug: "pitch-2026",
-  soon: true,
   title: "Pitch Music & Arts 2026",
   section: "installation",
   year: "2026",
@@ -32,6 +31,7 @@ export const project: Project = {
       lead: true,
       paragraphs: [
         "Visual design and live performance across three sets in the Pavilion at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
+        "I designed visuals for Second Skin's set. For “Dark Matter”, a collaboration with Jye G, 3D scans were translated into live visuals. With Far from God, Close to Heaven, I performed a live audiovisual set in TouchDesigner.",
       ],
     },
   ],

@@ -3,15 +3,14 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/a3-festival-2026/.
 export const project: Project = {
   slug: "a3-festival-2026",
-  soon: true,
   title: "A3 Festival 2026",
   section: "installation",
   year: "2026",
   date: "November 2026, Lardner Park, Victoria",
-  credits: ["Client: A3 Festival", "In collaboration with Joli Boardman and Studio John Fish", "LED wall and six LED towers"],
+  credits: ["Client: A3 Festival", "Screens and lasers with Joli Boardman", "Stage design: Studio John Fish", "LED wall and six LED towers"],
   weight: 0.75,
   summary:
-    "Visual design and live performance for an LED wall and six LED towers at A3 Festival 2026, Lardner Park, Victoria.",
+    "Visual design, lasers and live performance for the main stage of A3 Festival 2026, Lardner Park, Victoria.",
   role: "Visual design, live performance",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -25,8 +24,9 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visual design and live performance for an LED wall and six LED towers at A3 Festival 2026, Lardner Park, Victoria, made in collaboration with Joli Boardman and Studio John Fish.",
-        "The visuals were built in TouchDesigner and mapped across the wall and towers as one canvas, so a single image could run the full width of the stage and out into the crowd. They were played live from the desk across the weekend.",
+        "Visual design, lasers and live performance for the main stage of A3 Festival 2026, Lardner Park, Victoria, across all three days. Joli Boardman and I designed the screen content and ran the lasers, for a stage by Studio John Fish.",
+        "We developed a few core identities for the stage. Mine took on a data aesthetic, as a contrast to the more fluid designs. Earlier in each day we played with real-time systems, and later we moved into laser looks that carried on into the screens.",
+        "The whole show ran from TouchDesigner, with the lasers sent out to BEYOND, so lasers and screens stayed in sync.",
       ],
     },
   ],

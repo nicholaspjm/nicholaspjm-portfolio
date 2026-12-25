@@ -3,7 +3,6 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/system-error/.
 export const project: Project = {
   slug: "system-error",
-  soon: true,
   title: "SYS_ERROR",
   section: "installation",
   year: "2026",
@@ -11,7 +10,7 @@ export const project: Project = {
   credits: ["Client: Platform Presents", "The Industrique, Naarm / Melbourne", "Set and lighting: Jessica Dang"],
   weight: 0.7,
   summary:
-    "Visual and spatial design for Platform Presents' SYS_ERROR at The Industrique, Naarm / Melbourne.",
+    "Lead visual design for SYS_ERROR, a live audiovisual party by Platform Presents at The Industrique, Naarm / Melbourne.",
   role: "Lead visual and spatial design",
   categories: ["Club", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -35,7 +34,8 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "I led the visual and spatial design of SYS_ERROR, an audiovisual event by Platform Presents at The Industrique, Naarm / Melbourne, on 17 July 2026. Jessica Dang designed the set and lighting.",
+        "Lead visual design for SYS_ERROR, a live audiovisual party by Platform Presents at The Industrique, Naarm / Melbourne. I performed visuals on a large LED screen for the whole night, following the music and the room. Jessica Dang designed the set and lighting.",
+        "It was the first set where I fully developed a data-driven look. Live 3D scans of the venue were warped into the visuals.",
       ],
     },
   ],

@@ -2,14 +2,14 @@ import type { Project } from "@/types/content";
 
 export const project: Project = {
   slug: "touch-collective-altar",
-  soon: true,
   title: "Touch Collective × Altar",
   section: "sketch",
   year: "2026",
   date: "19 February 2026, Altar, Naarm / Melbourne",
   credits: ["Presented by Touch Collective and Altar"],
   weight: 0.5,
-  summary: "A night of TouchDesigner at Altar, Naarm / Melbourne: a workshop, three artist talks and a live lighting demonstration.",
+  summary:
+    "A night of TouchDesigner at Altar, Naarm / Melbourne: a workshop, three artist talks and a live lighting demonstration.",
   role: "Organiser",
   categories: ["Workshop", "Talk"],
   tags: ["TouchDesigner", "Unreal Engine"],
@@ -27,6 +27,14 @@ export const project: Project = {
     { src: "/images/projects/touch-collective-altar/02.jpg" },
   ],
   blocks: [
+    {
+      kind: "text",
+      lead: true,
+      paragraphs: [
+        "A night of TouchDesigner at Altar, Naarm / Melbourne: a workshop, three artist talks and a live lighting demonstration. I organised it for Touch Collective, with Joli from Altar's team.",
+        "Altar was a pop-up venue, and the idea was to bring the TouchDesigner community into it. The night opened with our first advanced workshop. The three talks showed three very different ways of using the software. It closed with the venue's whole sound and lighting system driven from a single TouchDesigner patch.",
+      ],
+    },
     { kind: "text", heading: "Workshop", paragraphs: ["Pixel2Photon, simulated real-time lighting control with TouchDesigner and Unreal Engine, led by niph"] },
     { kind: "text", heading: "Talks", paragraphs: ["Jess Dang", "D.Duan", "Brendan Harwood"] },
     { kind: "text", heading: "Lighting demonstration", paragraphs: ["Joli of InKāla, a TouchDesigner lighting piece made for the room"] },

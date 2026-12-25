@@ -3,7 +3,6 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/ryozenji-temple/.
 export const project: Project = {
   slug: "ryozenji-temple",
-  soon: true,
   title: "Gokuraku Onkyokai (極楽音響会)",
   section: "installation",
   year: "2026",
@@ -11,7 +10,7 @@ export const project: Project = {
   credits: ["Visuals and lighting with Soujin Okada"],
   weight: 0.75,
   summary:
-    "Live visuals and lighting for Gokuraku Onkyokai (極楽音響会) at Ryozenji Temple, Fujieda, Japan.",
+    "Live visuals and lighting for Gokuraku Onkyokai (極楽音響会), a night of music at Ryozenji Temple, Fujieda, Japan.",
   role: "Live visuals and lighting",
   categories: ["Performance", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -29,7 +28,10 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visuals and lighting, with Soujin Okada, for Gokuraku Onkyokai (極楽音響会) at Ryozenji Temple in Fujieda, Japan, on 15 November 2026. The visuals were projected onto screens hung inside the temple hall.",
+        "Live visuals and lighting for Gokuraku Onkyokai (極楽音響会), a night of music at Ryozenji Temple, Fujieda, Japan. It came about through a friend, Soujin Okada. We met in 2025 and decided to make an event together, and he had the rare chance to host one inside the temple.",
+        "The aim was to respect the history and sacredness of the space while inviting people, especially a new generation, to meet it in a new way. The visuals and lighting were there to support that.",
+        "I performed a live audiovisual set with Second Skin, and ran visuals and lighting in the main room for the whole evening. We placed lights around the temple and hung transparent sheets through the hall. The sheets carried the visuals and also worked as lights themselves, in sync with everything else.",
+        "There was no fixed visual design to follow. Much of the night was improvised, working out as we went what a party in a temple could be.",
       ],
     },
   ],

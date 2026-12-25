@@ -3,15 +3,14 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/topia-festival/.
 export const project: Project = {
   slug: "topia-festival",
-  soon: true,
   title: "TOPIA Festival, Main Stage",
   section: "installation",
   year: "2025",
   date: "September 2025, Naarm / Melbourne",
-  credits: ["Client: TESSELATE", "Abbotsford Convent, Naarm / Melbourne"],
+  credits: ["Client: TESSELATE", "Visuals for PGZ", "Abbotsford Convent, Naarm / Melbourne"],
   weight: 0.7,
   summary:
-    "Visual design and live performance for the main stage of TESSELATE's TOPIA Festival, Abbotsford Convent.",
+    "Live visual design for PGZ's set on the main stage of TESSELATE's TOPIA Festival, Abbotsford Convent, Naarm / Melbourne.",
   role: "Visual design, live performance",
   categories: ["Festival", "Live Visuals"],
   tags: ["TouchDesigner"],
@@ -26,7 +25,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Visual design and live performance for the main stage of TESSELATE's TOPIA Festival at Abbotsford Convent, Naarm / Melbourne, on 26 September 2025. The visuals were projected onto fabric hung around the stage.",
+        "Live visual design for PGZ's set on the main stage of TESSELATE's TOPIA Festival, Abbotsford Convent, Naarm / Melbourne. The visuals were projected onto fabric hung around the stage.",
       ],
     },
   ],

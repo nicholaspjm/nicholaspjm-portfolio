@@ -3,7 +3,6 @@ import type { Project } from "@/types/content";
 // Media auto-associates from content/installation & performance/reptant/.
 export const project: Project = {
   slug: "reptant",
-  soon: true,
   title: "Visual Design for Reptant",
   section: "installation",
   year: "2025",
@@ -11,7 +10,7 @@ export const project: Project = {
   credits: ["Client: Reptant", "1800Play"],
   weight: 0.6,
   summary:
-    "Live visual design for Reptant and 1800Play.",
+    "Live visual design for Reptant at Sub Club, Naarm / Melbourne, commissioned by 1800Play.",
   role: "Live visual design",
   categories: ["Live Visuals"],
   tags: ["TouchDesigner"],
@@ -24,7 +23,7 @@ export const project: Project = {
       kind: "text",
       lead: true,
       paragraphs: [
-        "Live visual design for Reptant and 1800Play, made in TouchDesigner.",
+        "Live visual design for Reptant at Sub Club, Naarm / Melbourne, commissioned by 1800Play. It is one of several nights I have made visuals for with them.",
       ],
     },
   ],
