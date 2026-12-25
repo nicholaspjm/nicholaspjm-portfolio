@@ -11,7 +11,7 @@ export const project: Project = {
   credits: [
     "Client: Pitch Music & Arts",
     "Second Skin: Escape the Dream State",
-    "Dark Matter",
+    "Dark Matter, with Jye G",
     "Far from God, Close to Heaven, with Jye G: Ethereal Temperance",
   ],
   weight: 0.7,
@@ -24,9 +24,7 @@ export const project: Project = {
     { video: "/videos/projects/pitch-2026/ffg-1.mp4", caption: "Render, Far from God, Close to Heaven" },
     { video: "/videos/projects/pitch-2026/ffg-2.mp4", caption: "Render, Far from God, Close to Heaven" },
     { src: "/images/projects/pitch-2026/03.jpg", caption: "Visuals desk, 7 March" },
-    { video: "/videos/projects/pitch-2026/pavilion-blue.mp4" },
     { src: "/images/projects/pitch-2026/02.jpg" },
-    { video: "/videos/projects/pitch-2026/installation.mp4" },
   ],
   blocks: [
     {
