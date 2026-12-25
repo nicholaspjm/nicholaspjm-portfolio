@@ -255,7 +255,7 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 .world-list { display: none; }
 .map-world > canvas { image-rendering: auto; pointer-events: auto; touch-action: pan-y; }
 /* a few more lines here than the works take */
-.web-world .web-list { line-height: clamp(13.5px, calc((100dvh - 96px) / 50), 18px); }
+.web-world .web-list { line-height: clamp(12px, calc((100dvh - 72px) / var(--lines)), 18px); }
 /* ring */
 .ringed > svg.at-line, .map-ring > svg.at-line { cursor: pointer; }
 .map-ring .e { opacity: 0.3; stroke-width: 0.7; transition: opacity 0.5s, stroke-width 0.5s; }
@@ -309,8 +309,8 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 body:has(.web) .foot-nav { display: none; }
 .page-frame:has(.web) { padding: 0; min-height: 0; }
 .web { position: relative; display: flex; height: max(420px, calc(100dvh - 47px)); overflow: hidden; font-size: 15px; line-height: 19px; }
-/* every work by year; as many lines as the window needs to hold them all */
-.web-list { flex: none; width: calc(var(--edge) + var(--p)); padding: 12px 6px 12px var(--edge); overflow-y: auto; font: calc(13.6px * var(--z))/1 var(--font-data); line-height: clamp(14.5px, calc((100dvh - 96px) / 44), 19px); }
+/* every work by year; --lines is how many there are, so that they all fit in the window */
+.web-list { flex: none; width: calc(var(--edge) + var(--p)); padding: 12px 6px 12px var(--edge); overflow-y: auto; scrollbar-width: none; font: calc(13.6px * var(--z))/1 var(--font-data); line-height: clamp(12px, calc((100dvh - 72px) / var(--lines)), 19px); }
 .web-list h2 { font-size: inherit; line-height: inherit; margin: 0; }
 .web-list div + div h2 { margin-top: 0.5em; }
 .web .web-list button { display: block; width: 100%; padding: 0 4px; margin-left: -4px; text-align: left; text-decoration: none; white-space: nowrap; }

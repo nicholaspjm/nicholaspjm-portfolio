@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { MapNode } from "@/content/map";
 import { places, tours } from "@/content/world";
@@ -137,6 +137,9 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
   const lights = shown ? places.filter((p) => p.works.includes(shown)).map((p) => p.id) : lit ? [lit] : [];
   const point = (id: string | null) => { if (world) setOver(id); else handle.current?.point(id); };
 
+  // how many lines the list is: names, a heading to each group, and half a line between groups
+  const groups = world ? areas.length + 2 : years.length, lines = (world ? 1 + tourIds.length + places.length : works.length) + groups + (groups - 1) / 2;
+
   // on a phone the list is under the map, which is where what was pressed can be seen
   const from = (id: string) => { pick(id === held ? null : id); if (small()) scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 
@@ -144,7 +147,7 @@ export function PracticeMap({ nodes, joins, works }: { nodes: MapNode[]; joins: 
 
   return (
     <div className={`web web-${look}`} data-look={look ?? undefined} data-by={by} data-names={look === "mould" ? ground : undefined}>
-      <div className="web-list">
+      <div className="web-list" style={{ "--lines": lines } as CSSProperties}>
         {world && (
           <div>
             <h2>Currently in</h2>

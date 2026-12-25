@@ -10,7 +10,7 @@
  */
 import http from "node:http";
 import { createReadStream, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -64,6 +64,16 @@ async function saveGallery({ slug, items }) {
   put(TEXT, JSON.stringify(text, null, 2) + "\n");
 }
 
+/** The moment picked, or if the clip is black there, the first after it (within 5 seconds) that is not. */
+function lit(video, at) {
+  for (let n = 0; n <= 50; n++) {
+    const t = Math.round(at * 10 + n) / 10;
+    const grey = execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", join(root, video), "-frames:v", "1", "-vf", "scale=32:18,format=gray", "-f", "rawvideo", "-"]);
+    if (grey.length && grey.reduce((a, b) => a + b, 0) / grey.length > 6) return t;
+  }
+  return at;
+}
+
 /** `picture` is one of the project's own files, `clip` what plays over it. */
 async function savePreview({ slug, picture, at, clip, reset }) {
   const p = await projectOf(slug), w = p.preview;
@@ -77,7 +87,7 @@ async function savePreview({ slug, picture, at, clip, reset }) {
       const i = item(picture);
       delete now.wide;
       if (i.src) { now.still = i.src.replace("/images/", ""); if (now.clip && w.still === `frames/${w.id}.jpg`) { delete now.clip; delete now.start; } }
-      else if (i.video) { delete now.still; delete now.yt; now.clip = i.video.replace("/videos/projects/", ""); now.start = Math.max(0, Math.round(Number(at || 0) * 10) / 10) || undefined; }
+      else if (i.video) { delete now.still; delete now.yt; now.clip = i.video.replace("/videos/projects/", ""); now.start = lit(`public${i.video}`, Math.max(0, Math.round(Number(at || 0) * 10) / 10)) || undefined; }
       else throw new Error("A YouTube video cannot be the picture");
     }
     if (clip !== undefined) {

@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 
 const says: Record<string, string> = {
-  "": "Visits from this browser are being measured.",
-  off: "Measuring is off in this browser.",
-  signal: "Measuring is off: your browser asks sites not to track you.",
-  region: "Measuring is off: it doesn't run in your country.",
-  bot: "Measuring is off in this browser.",
+  "": "Analytics are on in this browser.",
+  off: "Analytics are off in this browser.",
+  signal: "Analytics are off, as requested by this browser.",
+  region: "Analytics are off in this country.",
+  bot: "Analytics are off in this browser.",
 };
 
 /** Says whether this browser is measured, with a link to change it. The links
@@ -23,7 +23,7 @@ export function MeasureSwitch() {
   return (
     <p>
       {why !== null && <b>{says[why] ?? says.off} </b>}
-      {why === "off" ? <a href="/_m/on">Turn it on</a> : (why === null || why === "") && <a href="/_m/off">Turn it off in this browser</a>}
+      {why === "off" ? <a href="/_m/on">Turn on</a> : (why === null || why === "") && <a href="/_m/off">{why === null ? "Turn off analytics in this browser" : "Turn off"}</a>}
     </p>
   );
 }

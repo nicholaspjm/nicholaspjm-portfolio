@@ -52,6 +52,7 @@ export const previews: Record<string, Preview> = {
     "start": 1.2
   },
   "cat": {
-    "clip": "cat-among-animals/tdmovieout-7-1.mp4"
+    "clip": "cat-among-animals/tdmovieout-7-1.mp4",
+    "start": 0.2
   }
 };

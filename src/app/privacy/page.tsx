@@ -1,76 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 import { MeasureSwitch } from "@/components/layout/measure-switch";
 
 export const metadata: Metadata = pageMeta({
   title: "Privacy",
-  description: site.measure
-    ? "What nicholaspjm.com records about a visit, how to turn it off, what stays in your browser, and how the site owner's private Search Console reporting tool handles Google data."
-    : "What nicholaspjm.com collects (almost nothing), what stays in your browser, and how the site owner's private Search Console reporting tool handles Google data.",
+  description: "Privacy policy for nicholaspjm.com: analytics, hosting, embedded video and the use of Google data.",
   path: "/privacy/",
 });
 
 // The Google OAuth consent screen for the hub dashboard links here as its
-// privacy policy. Keep this URL live and keep the Search Console section accurate.
-const updated = site.measure ? "24 December 2026" : "22 December 2026";
+// privacy policy. Keep this URL live and keep the Google data section accurate.
+const updated = "26 December 2026";
 
-/** The wording for when visits are measured (site.measure). It has to stay true
- *  to measure/tracker.ts and measure/worker.ts: change them together. */
-function Measured() {
+/** Shown when visits are measured (site.measure). It has to stay true to
+ *  measure/tracker.ts and measure/worker.ts: change them together. */
+function Analytics() {
   return (
     <>
+      <h2 id="measuring">Analytics</h2>
       <p>
-        This is the personal portfolio of Nicholas Marriott. It has no
-        accounts, no forms and no advertising. It does record how visits go, so
-        I can tell whether the design works. It never records who you are.
-      </p>
-
-      <h2 id="measuring">How visits are measured</h2>
-      <p>
-        My own small script notes what happens during a visit: which pages and
-        works were on screen and for how long, what was pointed at or pressed,
-        whether my contact details were copied, how far the page was scrolled,
-        which site you came from, and whether anything was slow or broken. It
-        also notes your country, whether you&rsquo;re on a phone, a tablet or a
-        computer, the size of the window, and whether dark mode or reduced
-        motion is on. If you came from an app such as Instagram, it notes which
-        app. On a computer the map opens in one of three ways, picked by chance, and it notes
-        which, so I can see which one works best.
+        This website records how it is used in order to improve it: pages and
+        works viewed, interactions, referring site, country, device type,
+        display settings and technical performance. Names, email addresses, IP
+        addresses and typed text are not recorded, and visitors are not
+        identified or followed between visits or to other websites.
       </p>
       <p>
-        It does not record your name, email address, IP address, anything you
-        type, or which exact browser you use. It sets no cookies. A random
-        number ties one visit together. It is kept in the browser tab, and
-        replaced after 30 minutes without activity or the next day, so I
-        can&rsquo;t tell if you have been here before or follow you to other
-        sites.
-      </p>
-      <p>
-        Only I look at it, and only to improve this site. It is stored with
-        Cloudflare, which hosts the site, and on my own computer. Nobody else
-        gets it. Single visits are deleted after 90 days; after that I keep
-        only weekly totals.
-      </p>
-      <p>
-        It does not run in the EU, the rest of the European Economic Area or
-        the UK, or in browsers that send a &ldquo;do not track&rdquo; or Global
-        Privacy Control signal.
+        Records are stored with Cloudflare and by the site owner, are not sold
+        or shared, and are deleted after 90 days, leaving only weekly totals.
+        Visitors in the EEA and the UK, and browsers that send a Do Not Track or
+        Global Privacy Control signal, are not included. Opting out is
+        remembered with a single cookie.
       </p>
       <MeasureSwitch />
-      <p>
-        Turning it off saves one cookie that says &ldquo;off&rdquo; and nothing
-        else, so the choice is remembered.
-      </p>
-
-      <h2>Hosting</h2>
-      <p>
-        The site is served by Cloudflare. Like any web host, Cloudflare
-        handles basic request details (IP address, browser, page requested)
-        to deliver pages and block abuse. Its own cookie-free page counter also
-        runs here, and shows me totals such as visits per day and countries.
-      </p>
     </>
   );
 }
@@ -81,64 +44,33 @@ export default function PrivacyPage() {
       <h1>Privacy</h1>
 
       <div style={{ maxWidth: "64ch" }}>
-        {site.measure ? (
-          <Measured />
-        ) : (
-          <>
-            <p>
-              This is the personal portfolio of Nicholas Marriott. It has no
-              accounts, no forms, no advertising and no tracking scripts, and it
-              sets no cookies of its own.
-            </p>
+        {site.measure && <Analytics />}
 
-            <h2>Visits</h2>
-            <p>
-              The site is served by Cloudflare. Like any web host, Cloudflare
-              handles basic request details (IP address, browser, page requested)
-              to deliver pages and block abuse. I only see aggregate counts from
-              it, such as visits per day, pages viewed and countries. I can&rsquo;t
-              identify individual visitors.
-            </p>
-          </>
-        )}
-
-        <h2>Your browser</h2>
+        <h2>Hosting and embedded content</h2>
         <p>
-          If you switch to dark mode, that choice
-          is saved in your browser&rsquo;s local storage so it sticks next
-          time. It never leaves your device.
-        </p>
-        <p>
-          Some pages play YouTube videos in privacy-enhanced mode
-          (youtube-nocookie.com). They start without sound when they are on
-          screen or pointed at, and YouTube&rsquo;s own privacy policy applies
-          to them.
+          The website is hosted by Cloudflare, which processes request data,
+          including IP addresses, to deliver and protect it and to provide
+          aggregate visitor statistics. Embedded videos are served by YouTube in
+          privacy-enhanced mode and are subject to Google&rsquo;s privacy
+          policy. The light or dark display preference is stored only in the
+          browser.
         </p>
 
-        <h2>Search console reporting</h2>
+        <h2>Google data</h2>
         <p>
-          I use a private tool, run only on my own computer, that signs in to
-          my Google account with read-only access to Google Search Console. It
-          reads search performance for the sites and profiles I own
-          (nicholaspjm.com, and my Instagram and YouTube profiles) and shows
-          it on a personal dashboard.
-        </p>
-        <p>
-          That data stays on my computer. It is not sold, shared or used for
-          advertising, and the tool has no access to anyone else&rsquo;s
-          Google data. Its use of Google API data follows the{" "}
+          A private reporting tool, used only by the site owner, has read-only
+          access to Google Search Console data for the owner&rsquo;s own website
+          and profiles. The data is stored on the owner&rsquo;s computer and is
+          not sold, shared or used for advertising. Its use adheres to the{" "}
           <a href="https://developers.google.com/terms/api-services-user-data-policy">
             Google API Services User Data Policy
           </a>
-          , including the Limited Use requirements. Access can be revoked at
-          any time from the Google account&rsquo;s security settings.
+          , including the Limited Use requirements.
         </p>
 
         <h2>Contact</h2>
         <p>
-          Questions about any of this:{" "}
-          <a href={`mailto:${site.email}`}>{site.email}</a>. More about me on
-          the <Link href="/info">info</Link> page.
+          <a href={`mailto:${site.email}`}>{site.email}</a>
         </p>
 
         <p className="foot" style={{ marginTop: "0.8em" }}>

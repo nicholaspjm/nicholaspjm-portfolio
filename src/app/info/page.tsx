@@ -82,6 +82,12 @@ export default function InfoPage() {
             <dt>Based in</dt>
             <dd>Naarm / Melbourne, Australia</dd>
           </dl>
+          <h2>Website</h2>
+          <p>
+            Designed and developed by Nicholas Marriott, in Next.js and
+            TypeScript. The maps are drawn in code, and the organic map follows
+            the way slime mould grows.
+          </p>
         </section>
 
         <GrownPicture pictures={pictures} of={site.name} />
