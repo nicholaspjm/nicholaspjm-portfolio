@@ -175,5 +175,16 @@
   "imgcap.thread-asia-tour.01.jpg": "Chengdu, October 2026",
   "imgcap.thread-asia-tour.club.mp4": "Chengdu, October 2026",
   "imgcap.thread-asia-tour.purple.mp4": "Chengdu, October 2026",
-  "imgcap.thread-asia-tour.red.mp4": "Chengdu, October 2026"
+  "imgcap.thread-asia-tour.red.mp4": "Chengdu, October 2026",
+  "gallery.nabii-asia-tour": "eclipse.mp4:L,avatar.mp4:M,beams.mp4:M,butterflies.mp4:M,score.mp4:M,collage.mp4:M",
+  "hide.nabii-asia-tour": "butterflies.mp4",
+  "gallery.for-the-cause-25": "orb-green.mp4:L,orb-lime.mp4:M,orb-red.mp4:M,orb-teal.mp4:M,01.jpg:M,tdmovieout-63-1.mp4:L,tdmovieout-64.mp4:M,tdmovieout-69-1.mp4:M",
+  "gallery.pure-space-step-count": "01.jpg:L,refraction.mp4:M,07.jpg:M,hanging.mp4:M,fixtures.mp4:M,red-tall.mp4:M,floor.mp4:M,tinsel-magenta.mp4:M,laser.mp4:M,rig.mp4:M,04.jpg:M,amber.mp4:M,08.jpg:M,09.jpg:M,morning.mp4:M,06.jpg:M,red-wide.mp4:M,purple.mp4:M,green.mp4:M,haze.mp4:M,red.mp4:M",
+  "hide.pure-space-step-count": "laser.mp4,rig.mp4,09.jpg",
+  "gallery.system-error": "01.jpg:L,render-tunnel.mp4:M,04.jpg:M,crowd.mp4:M,render-red.mp4:M,02.jpg:M,03.jpg:M,render-tables.mp4:M,05.jpg:M,stage.mp4:M,render-points.mp4:M,06.jpg:M,render-scope.mp4:M",
+  "hide.system-error": "render-tables.mp4,render-points.mp4,render-scope.mp4",
+  "gallery.atmos-norla-dome": "img-1123.mp4:M,03.jpg:M,04.jpg:M,img-1141.mp4:M,05.jpg:M,01.jpg:M,02.jpg:M,IMG_1115.jpg:M,img-1110.mp4:M",
+  "hide.atmos-norla-dome": "01.jpg,IMG_1115.jpg",
+  "gallery.dream-deposit": "03.jpg:L,01.jpg:M,ticket-printer.mp4:M,04.jpg:M,05.jpg:M,06.jpg:M",
+  "hide.dream-deposit": "03.jpg,ticket-printer.mp4,04.jpg"
 }
