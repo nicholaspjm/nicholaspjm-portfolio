@@ -1,6 +1,6 @@
 import { site } from "@/content/site";
 import type { Project } from "@/types/content";
-import { abs, projectOgImage, projectStill } from "@/lib/seo";
+import { abs, hasCard, projectOgImage } from "@/lib/seo";
 
 /**
  * JSON-LD. This is what lets Google treat the site as *a person* rather than
@@ -184,7 +184,6 @@ export function ProfilePageSchema() {
 /** One project, credited back to the person entity. */
 export function ProjectSchema({ project }: { project: Project }) {
   const url = abs(`/work/${project.slug}/`);
-  const still = projectStill(project);
   // Categories and tags overlap on some works ("Live Coding" is often both),
   // and a repeated keyword in JSON-LD reads as padding.
   const keywords = [
@@ -205,7 +204,7 @@ export function ProjectSchema({ project }: { project: Project }) {
         isPartOf: { "@id": `${site.url}/#website` },
         inLanguage: "en-AU",
         ...(keywords.length ? { keywords: keywords.join(", ") } : {}),
-        ...(still ? { image: abs(projectOgImage(project.slug)) } : {}),
+        ...(hasCard(project) ? { image: abs(projectOgImage(project.slug)) } : {}),
         ...(project.role ? { creditText: project.role } : {}),
       }}
     />

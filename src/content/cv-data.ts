@@ -31,11 +31,11 @@ export const cvEntries: CVEntry[] = [
     "section": "tour",
     "year": "2026",
     "title": "Thread, Asia tour",
-    "detail": "Visual design and lighting for Thread's dates in Asia.",
-    "place": "Chengdu, China, October",
+    "detail": "Lighting and live visual design",
+    "place": "including Wigwam in Shanghai.",
     "link": {
-      "href": "/work/thread-asia-tour/",
-      "label": "project"
+      "href": "Shanghai and Chengdu, China, October",
+      "label": "/work/thread-asia-tour/"
     }
   },
   {
@@ -350,7 +350,7 @@ export const cvEntries: CVEntry[] = [
     "section": "performance",
     "year": "2026",
     "title": "Pitch Music & Arts 2026",
-    "detail": "Visual design and live performance across three sets in the Pavilion: Second Skin, Dark Matter, and Far from God, Close to Heaven.",
+    "detail": "Visual design and live performance across three sets in the Pavilion: Second Skin, Soft Porn, and Far from God, Close to Heaven.",
     "place": "Grampian Plains, Victoria, March",
     "link": {
       "href": "/work/pitch-2026/",

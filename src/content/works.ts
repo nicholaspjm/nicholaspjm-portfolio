@@ -7,6 +7,8 @@
  * project's own page or in content/cv.csv.
  */
 
+import { previews } from "./previews";
+
 export interface Work {
   id: string;
   /** Name, then what was made, each word with a capital. Keep to about 44 characters. */
@@ -38,7 +40,7 @@ export interface Work {
 const all: Work[] = [
   { id: "a7x", slug: "avenged-sevenfold-world-tour", name: "Avenged Sevenfold World Tour, Visual Design", role: "Tour visual design", text: "Visual design for Avenged Sevenfold's 2026 world tour, made for the production company See You Later.", still: "covers/avenged-sevenfold.jpg", clip: "avenged-sevenfold-world-tour/stage.mp4" },
   { id: "nabii", slug: "nabii-asia-tour", name: "Nabii Asia Tour, Visual Design", role: "Tour visual design", text: "Visual design for Nabii's 2026 EP tour across Australia, China, Korea and Japan.", clip: "nabii-asia-tour/eclipse.mp4", start: 3 },
-  { id: "threadtour", slug: "thread-asia-tour", name: "Thread Asia Tour, Visual Design", role: "Tour visual design", text: "", still: "projects/thread-asia-tour/01.jpg", clip: "thread-asia-tour/club.mp4" },
+  { id: "threadtour", slug: "thread-asia-tour", name: "Thread Asia Tour, Visuals and Lighting", role: "Lighting and live visual design", text: "Lighting and live visual design for Thread's 2026 Asia tour, including Wigwam in Shanghai and a night in Chengdu.", still: "projects/thread-asia-tour/shanghai-1.jpg", clip: "thread-asia-tour/shanghai-specks.mp4" },
   { id: "xx", slug: "the-xx-festival-tour", name: "The xx Festival Tour, Visual Design", role: "Tour visual design", text: "Audio-reactive visual design for The xx's 2026 festival tour, including the Coachella main stage.", still: "thumbs/the-xx-festival-tour/IMG_0307.JPG", wide: "projects/the-xx-festival-tour/IMG_0307.JPG" },
   { id: "murph", slug: "its-murph-weightless-tour", name: "Its Murph Weightless Tour, Visual Design", role: "Tour visual design", text: "Visual design for Its Murph's 2026 Weightless Tour across North America.", still: "projects/its-murph-weightless-tour/01.jpg", clip: "its-murph-weightless-tour/murphv2.mp4", start: 17.6 },
   { id: "ravyn", slug: "ravyn-lenae-sips-and-sounds", name: "Ravyn Lenae at Sips & Sounds, Visual Design", role: "Stage visual design", text: "Stage visual design for Ravyn Lenae's performance at Sips & Sounds Music Festival, Austin, Texas." },
@@ -83,13 +85,17 @@ const all: Work[] = [
 
 /** What Touch Collective has put on, beside its own page in its section of the
  *  front page. One without a page of its own opens that page; none are on the maps. */
-export const events: Work[] = [
+const nights: Work[] = [
   { id: "tc-altar", slug: "touch-collective-altar", name: "Touch Collective × Altar, Talks and Workshop", role: "Organiser", year: "2026", text: "A night of TouchDesigner at Altar, Naarm / Melbourne: a workshop, three artist talks and a live lighting demonstration.", still: "posters/touch-collective-altar/talk.jpg" },
   { id: "tc-meetup", slug: "touch-collective", name: "Touch Collective Meetup", role: "April", year: "2026", text: "", still: "projects/touch-collective/03.jpg" },
 ];
 
+/** A picture picked in the picture desk replaces the one written above. */
+const picked = (w: Work): Work => (previews[w.id] ? { ...w, still: undefined, wide: undefined, clip: undefined, start: undefined, yt: undefined, ...previews[w.id] } : w);
 /** A clip's picture is the frame it starts from, unless there is a sharper photograph of the same work. */
-export const works = all.map((w) => (w.clip && !w.still ? { ...w, still: `frames/${w.id}.jpg` } : w));
+const framed = (w: Work): Work => (w.clip && !w.still ? { ...w, still: `frames/${w.id}.jpg` } : w);
+export const works = all.map((w) => framed(picked(w)));
+export const events = nights.map((w) => framed(picked(w)));
 
 /** A name in its two halves: whose or what it is, and what was made. */
 export const halves = (name: string): [string, string] => { const i = name.lastIndexOf(", "); return i < 0 ? [name, ""] : [name.slice(0, i), name.slice(i + 2)]; };

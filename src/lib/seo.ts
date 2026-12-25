@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 import type { Project } from "@/types/content";
+import { events, works } from "@/content/works";
 
 /** Absolute URL on the canonical domain, whichever host is serving. */
 export const abs = (path: string) => new URL(path, site.url).href;
@@ -9,16 +10,16 @@ export const abs = (path: string) => new URL(path, site.url).href;
  *  generated, so CI never has to render text with fonts it may not have. */
 export const DEFAULT_OG_IMAGE = "/og-default.png";
 
-/** Where scripts/make-og-images.mjs writes a project's 1200x630 crop. */
+/** Where scripts/make-og-images.mjs writes a project's 1200x630 card. */
 export const projectOgImage = (slug: string) => `/og/${slug}.jpg`;
 
 /** True when this build is the GitHub Pages mirror rather than the domain. */
 export const isMirror = Boolean(process.env.NEXT_PUBLIC_BASE_PATH);
 
-/** First still a project carries. Projects that lead with a YouTube embed or
- *  a clip have no still, and fall back to the default card. */
-export function projectStill(project: Project): string | undefined {
-  return project.images?.find((im) => im.src)?.src;
+/** Whether a project has a picture for its card: the one it has on the front
+ *  page, or else its first still. Without either it gets the default card. */
+export function hasCard(project: Project): boolean {
+  return Boolean([...works, ...events].some((w) => w.slug === project.slug && w.still) || project.images?.some((im) => im.src));
 }
 
 type PageMetaInput = {

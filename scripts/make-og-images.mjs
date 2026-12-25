@@ -1,6 +1,7 @@
 /**
- * Builds public/og/<slug>.jpg — a 1200x630 share card per project, cropped
- * from the first still that project lists.
+ * Builds public/og/<slug>.jpg — a 1200x630 share card per project: its picture
+ * on the front page (public/images/stack), or the first still it lists when it
+ * is not there.
  *
  * Runs from prebuild/predev, after scan-images.mjs has published the optimized
  * images this reads from. Output is generated, not committed (see .gitignore).
@@ -14,7 +15,7 @@
  * on the Ubuntu CI runner. The text card (og-default.png) is committed instead.
  */
 import sharp from "sharp";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const PROJECTS_DIR = "src/content/projects";
@@ -65,13 +66,12 @@ function loadManifest() {
   return {};
 }
 
-const fresh = (out, src) => {
-  try {
-    return statSync(out).mtimeMs >= statSync(src).mtimeMs;
-  } catch {
-    return false;
-  }
-};
+/** slug -> its front page picture, read as text so that any version of node can. */
+const front = {};
+for (const [line, id] of readFileSync("src/content/works.ts", "utf8").matchAll(/^  \{ id: "([\w-]+)",.*$/gm)) {
+  const slug = line.match(/slug: "([^"]+)"/)?.[1], file = `public/images/stack/${id}-1440.webp`;
+  if (slug && !front[slug] && existsSync(file)) front[slug] = { file, whole: line.includes("whole: true") };
+}
 
 const manifest = loadManifest();
 
@@ -89,52 +89,34 @@ for (const file of readdirSync(PROJECTS_DIR)) {
 
 // Every project with any still at all: declared, or auto-associated from its
 // folder. Includes stub projects that exist as a folder with no code file.
-const slugs = new Set([...Object.keys(manifest), ...Object.keys(declared)]);
+const slugs = new Set([...Object.keys(manifest), ...Object.keys(declared), ...Object.keys(front)]);
 
 let made = 0;
-let skipped = 0;
 let missing = 0;
-
-const exists = (path) => {
-  try {
-    statSync(path);
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 for (const slug of slugs) {
   // Declared still first, then the auto-associated ones, and take the first
   // that is actually on disk. src/lib/seo.ts decides a project *has* a card
-  // from its metadata alone, so failing to write one here would leave the
+  // from its content alone, so failing to write one here would leave the
   // page advertising an image that 404s — worse than a different image.
   const candidates = [declared[slug], ...(manifest[slug] ?? [])].filter(Boolean);
-  const still = candidates.find((c) => exists(join("public", c.replace(/^\//, ""))));
+  const still = candidates.find((c) => existsSync(join("public", c.replace(/^\//, ""))));
 
   // No still at all (video- or embed-led work) — falls back to the site card.
-  if (!still) {
+  if (!still && !front[slug]) {
     if (candidates.length) missing += 1;
     continue;
   }
 
-  const src = join("public", still.replace(/^\//, ""));
-  const out = join(OUT_DIR, `${slug}.jpg`);
-
-  if (fresh(out, src)) {
-    skipped += 1;
-    continue;
-  }
-
-  const buf = await sharp(src)
-    .resize(W, H, { fit: "cover", position: "attention" })
+  const { file, whole } = front[slug] ?? { file: join("public", still.replace(/^\//, "")) };
+  // an app screen is shown whole, as it is on the front page
+  const buf = await sharp(file)
+    .resize(W, H, whole ? { fit: "contain", background: "#ffffff" } : { fit: "cover", position: "attention" })
+    .flatten({ background: "#ffffff" })
     .jpeg({ quality: 82, mozjpeg: true })
     .toBuffer();
-  writeFileSync(out, buf);
+  writeFileSync(join(OUT_DIR, `${slug}.jpg`), buf);
   made += 1;
 }
 
-console.log(
-  `og-images: ${made} built, ${skipped} already current` +
-    (missing ? `, ${missing} skipped (source image not published)` : ""),
-);
+console.log(`og-images: ${made} built` + (missing ? `, ${missing} skipped (source image not published)` : ""));

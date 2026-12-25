@@ -420,10 +420,12 @@ body:has(.web) .foot-nav { display: none; }
 
 /* Each row of the gallery shares one height and fills the width, so both edges
    stay straight whatever the shapes. --r is the picture's shape. A wide first
-   picture, and any set to L in the studio, has a row to itself. */
+   picture, and any set to L, has a row to itself; S is half the height of M.
+   scripts/pictures.html lays its pictures out by the same three rules. */
 .project-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
 .gallery-item { position: relative; margin: 0; line-height: 0; flex: var(--r) 1 calc(var(--r) * 460px); max-width: min(100%, calc(var(--r) * 90vh)); }
 .gallery-item.size-l, .gallery-item.lead { flex-basis: 100%; }
+.gallery-item.size-s { flex-basis: calc(var(--r) * 230px); max-width: min(100%, calc(var(--r) * 45vh)); }
 .gallery-item img, .gallery-item video, .gallery-item .yt { display: block; width: 100%; height: auto; aspect-ratio: var(--r); border: 0; background: var(--fill); }
 .gallery-cap.editable-on:empty::before { content: "+ subtext"; opacity: 0.5; }
 
@@ -838,6 +840,7 @@ body:has(.web) .foot-nav { display: none; }
   .project { display: block; }
   .media { margin-top: 26px; }
   .gallery-item { flex-basis: 100%; max-width: 100%; }
+  .gallery-item.size-s { flex-basis: calc(50% - 5px); max-width: calc(50% - 5px); }
   .more-work { margin-top: 44px; }
   .more-work .cell { grid-column: 1 / -1; }
   .work-rows li { grid-template-columns: 3em 1fr; font-size: 17px; }

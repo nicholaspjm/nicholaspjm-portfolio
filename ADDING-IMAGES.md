@@ -53,9 +53,12 @@ Drop originals at any size; the publish step optimizes automatically. Your
 files in `content/` are never touched, but what the site serves is resized
 and recompressed (max 1920px), photo PNGs become JPEGs, and small thumbnails
 are generated for the homepage rows and the visual page. Everything loads
-lazily, so pages stay fast no matter how much media a project carries. Fine-tuning (per-image size, reorder,
-subtext, hiding from /visual) lives in the local editor: `npm run studio` +
-the ✎ edit button.
+lazily, so pages stay fast no matter how much media a project carries.
+
+To pick a project's front page picture, or the size and order of what is on
+its page, or to hide some of it, run `npm run pictures` and open
+http://localhost:3012. Subtext and hiding from /visual live in the local
+editor: `npm run studio` + the ✎ edit button.
 
 ## Text
 

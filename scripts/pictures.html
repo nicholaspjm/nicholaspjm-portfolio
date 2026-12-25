@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Pictures</title>
+<style>
+  :root { --ink: #000; --soft: #666; --hair: #ccc; --link: #1d2ad8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.35 "Times New Roman", Times, serif; color: var(--ink); background: #fff; }
+  button, select { font: inherit; color: inherit; }
+  .link { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; }
+  .link:disabled { color: var(--soft); text-decoration: none; cursor: default; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 24px; align-items: baseline; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--ink); }
+  header #said { flex: 1; color: var(--soft); }
+  header #said.bad { color: #b00000; }
+  main { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  nav { position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto; padding: 14px 12px 40px 24px; border-right: 1px solid var(--hair); }
+  nav h2 { font-size: 15px; margin: 16px 0 4px; } nav h2:first-child { margin-top: 0; }
+  nav button { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: center; width: 100%; padding: 2px 0; border: 0; background: none; text-align: left; color: var(--link); cursor: pointer; line-height: 1.15; }
+  nav button span { text-decoration: underline; }
+  nav button[aria-current] { color: var(--ink); } nav button[aria-current] span { text-decoration: none; font-weight: bold; }
+  nav img, nav i { width: 48px; height: 32px; object-fit: cover; background: #eee; display: block; }
+  #page { padding: 18px 24px 80px; max-width: 1010px; }
+  h1 { font-size: 24px; font-weight: 400; margin: 0 0 14px; } h1 a { font-size: 15px; color: var(--link); margin-left: 12px; }
+  h3 { font-size: 15px; margin: 26px 0 8px; padding-top: 10px; border-top: 1px solid var(--ink); }
+  .front { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .front .shot { width: 300px; height: 200px; background: #eee; } .front .shot img { width: 100%; height: 100%; object-fit: cover; display: block; } .front .whole img { object-fit: contain; }
+  .front p { margin: 0 0 8px; }
+  /* the project page's own three rules (globals.css, .gallery-item) */
+  .gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  figure { margin: 0; flex: var(--r) 1 calc(var(--r) * 460px); max-width: min(100%, calc(var(--r) * 90vh)); position: relative; }
+  figure.L { flex-basis: 100%; }
+  figure.S { flex-basis: calc(var(--r) * 230px); max-width: min(100%, calc(var(--r) * 45vh)); }
+  .hidden figure { flex: 0 0 auto; width: 190px; max-width: none; } .hidden .pic { opacity: .5; }
+  figure.over { outline: 2px solid var(--link); outline-offset: 3px; } figure.drag { opacity: .35; }
+  .pic { display: block; width: 100%; aspect-ratio: var(--r); object-fit: cover; background: #eee; cursor: grab; }
+  .bar { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 0 2px; font-size: 14px; }
+  .bar .on { color: var(--ink); text-decoration: none; font-weight: bold; }
+  .bar .now { font-weight: bold; }
+  input[type=range] { display: block; width: 100%; margin: 4px 0 0; accent-color: var(--link); }
+  body.busy { cursor: progress; }
+  @media (max-width: 760px) { main { display: block; } nav { position: static; height: 38vh; border: 0; border-bottom: 1px solid var(--ink); } .front { grid-template-columns: 1fr; } }
+</style>
+<header><b>Pictures</b><span id="said" role="status">Loading</span><button class="link" id="live" disabled>Put it live</button></header>
+<main><nav aria-label="Projects"></nav><div id="page"></div></main>
+<script>
+const $ = (s) => document.querySelector(s), said = $("#said"), live = $("#live");
+let projects = [], here = null, stamp = Date.now(), busy = 0;
+const el = (tag, props = {}, ...kids) => { const { style, ...rest } = props, e = Object.assign(document.createElement(tag), rest); if (style) for (const k in style) e.style.setProperty(k, style[k]); e.append(...kids.filter((k) => k != null)); return e; };
+const link = (text, onclick, props = {}) => el("button", { type: "button", className: "link", textContent: text, onclick, ...props });
+const say = (text, bad) => { said.textContent = text; said.className = bad ? "bad" : ""; };
+const waiting = (n) => { live.disabled = !n; return n ? "Saved here, not live yet" : "Everything here is live"; };
+
+async function send(path, body, after) {
+  busy++; document.body.classList.add("busy"); say(path === "/publish" ? "Sending" : "Saving");
+  try {
+    const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    // a later change is already on its way, and its answer will be the newer one
+    if (d.projects && busy === 1) { projects = d.projects; stamp = Date.now(); draw(); }
+    const state = waiting(d.changed); say(d.said ?? state);
+    after?.();
+  } catch (e) { say(e.message, true); if (path !== "/publish") load(true); } finally { if (!--busy) document.body.classList.remove("busy"); }
+}
+const thumb = (p) => p.preview?.still ? `/images/stack/${p.preview.id}-720.webp?${stamp}` : null;
+const save = (p) => { draw(); send("/gallery", { slug: p.slug, items: p.items.map(({ key, size, hidden }) => ({ key, size, hidden })) }); };
+const move = (p, key, to, after) => { const from = p.items.findIndex((i) => i.key === key), [it] = p.items.splice(from, 1); p.items.splice(p.items.findIndex((i) => i.key === to) + (after ? 1 : 0), 0, it); save(p); };
+const isNow = (p, i) => { const w = p.preview; return w && (i.video ? w.still === `frames/${w.id}.jpg` && w.clip === i.video.replace("/videos/projects/", "") : i.src && w.still?.replace("thumbs/", "projects/") === i.src.replace("/images/", "")); };
+
+function tile(p, i) {
+  const shown = p.items.filter((x) => !x.hidden), n = shown.indexOf(i), f = el("figure", { className: i.hidden ? "" : i.size, style: { "--r": i.r }, draggable: !i.hidden });
+  let pic, range;
+  if (i.video) {
+    pic = el("video", { className: "pic", src: i.video, poster: i.poster ?? "", muted: true, loop: true, playsInline: true, preload: "none" });
+    pic.onmouseenter = () => { if (!range?.matches(":active")) pic.play().catch(() => {}); }; pic.onmouseleave = () => pic.pause();
+    if (p.preview && !i.hidden) {
+      range = el("input", { type: "range", min: 0, max: 1, step: "any", value: 0, title: "Find a frame" }); range.setAttribute("aria-label", "Find a frame");
+      range.onpointerdown = () => { f.draggable = false; pic.preload = "auto"; pic.pause(); }; range.onpointerup = () => { f.draggable = true; };
+      range.oninput = () => { pic.pause(); const to = () => { pic.currentTime = range.value * pic.duration; }; if (pic.readyState) to(); else { pic.addEventListener("loadedmetadata", to, { once: true }); pic.load(); } };
+      pic.ontimeupdate = () => { if (!pic.paused && pic.duration) range.value = pic.currentTime / pic.duration; };
+    }
+  } else pic = el("img", { className: "pic", loading: "lazy", alt: "", src: i.youtube ? `https://i.ytimg.com/vi/${i.youtube}/hqdefault.jpg` : i.hidden ? i.thumb : i.src });
+  pic.title = i.key; pic.draggable = false;
+  const bar = el("div", { className: "bar" });
+  if (!i.hidden) {
+    for (const s of ["S", "M", "L"]) { const b = link(s, () => { i.size = s; save(p); }, { title: { S: "Small", M: "Medium", L: "Full width" }[s] }); if (s === i.size) b.classList.add("on"); b.setAttribute("aria-pressed", s === i.size); bar.append(b); }
+    bar.append(link("◀", () => move(p, i.key, shown[n - 1].key), { disabled: !n, title: "Earlier", ariaLabel: "Earlier" }), link("▶", () => move(p, i.key, shown[n + 1].key, true), { disabled: n === shown.length - 1, title: "Later", ariaLabel: "Later" }));
+    if (p.preview && !i.youtube) {
+      if (isNow(p, i)) bar.append(el("span", { className: "now", textContent: "Front page picture" }));
+      if (i.video) bar.append(link("Use this frame", () => send("/preview", { slug: p.slug, picture: i.key, at: pic.currentTime || 0 })));
+      else if (!isNow(p, i)) bar.append(link("Use on front page", () => send("/preview", { slug: p.slug, picture: i.key })));
+    }
+  }
+  bar.append(link(i.hidden ? "Show" : "Hide", () => { i.hidden = !i.hidden; save(p); }));
+  f.ondragstart = (e) => { e.dataTransfer.setData("text/plain", i.key); e.dataTransfer.effectAllowed = "move"; f.classList.add("drag"); }; f.ondragend = () => f.classList.remove("drag");
+  if (!i.hidden) {
+    f.ondragover = (e) => { e.preventDefault(); f.classList.add("over"); }; f.ondragleave = () => f.classList.remove("over");
+    f.ondrop = (e) => { e.preventDefault(); f.classList.remove("over"); const key = e.dataTransfer.getData("text/plain"), from = p.items.findIndex((x) => x.key === key); if (from >= 0 && key !== i.key) move(p, key, i.key, from < p.items.indexOf(i)); };
+  }
+  f.append(pic, ...(range ? [range] : []), bar);
+  return f;
+}
+
+function front(p) {
+  const w = p.preview;
+  if (!w) return el("p", { textContent: "This project is not on the front page." });
+  const src = thumb(p), clips = p.items.filter((i) => i.video), plays = el("select");
+  plays.append(el("option", { value: "", textContent: "nothing" }), ...(w.yt ? [el("option", { value: "yt", textContent: "its YouTube video" })] : []), ...clips.map((i) => el("option", { value: i.key, textContent: i.key })));
+  plays.value = w.clip ? w.clip.split("/").pop() : w.yt ? "yt" : ""; plays.disabled = w.still === `frames/${w.id}.jpg` || !w.still;
+  plays.onchange = () => plays.value !== "yt" && send("/preview", { slug: p.slug, clip: plays.value });
+  return el("div", { className: "front" },
+    el("div", { className: w.whole ? "shot whole" : "shot" }, src ? el("img", { src, alt: "" }) : null),
+    el("div", {}, el("p", { textContent: w.name }), el("p", {}, el("label", {}, "Then plays ", plays)), w.picked ? link("Back to the original picture", () => send("/preview", { slug: p.slug, reset: true })) : null));
+}
+
+function draw() {
+  const nav = $("nav"), top = nav.scrollTop; let group;
+  nav.replaceChildren(...projects.flatMap((p) => {
+    const src = thumb(p) ?? p.items.find((i) => i.thumb)?.thumb ?? p.items[0]?.poster, b = el("button", { type: "button", onclick: () => { location.hash = p.slug; } }, src ? el("img", { src, alt: "", loading: "lazy" }) : el("i"), el("span", { textContent: p.title }));
+    if (p.slug === here) b.setAttribute("aria-current", "true");
+    const out = p.group === group ? [b] : [el("h2", { textContent: p.group }), b]; group = p.group; return out;
+  }));
+  nav.scrollTop = top;
+  const p = projects.find((x) => x.slug === here); if (!p) return;
+  const shown = p.items.filter((i) => !i.hidden), gone = p.items.filter((i) => i.hidden);
+  $("#page").replaceChildren(
+    el("h1", {}, p.title, el("a", { href: `https://nicholaspjm.com/work/${p.slug}/`, target: "_blank", rel: "noopener", textContent: "live page" })),
+    front(p),
+    el("h3", { textContent: "On its page" }), shown.length ? el("div", { className: "gallery" }, ...shown.map((i) => tile(p, i))) : el("p", { textContent: "No pictures" }),
+    ...(gone.length ? [el("h3", { textContent: "Hidden" }), el("div", { className: "gallery hidden" }, ...gone.map((i) => tile(p, i)))] : []));
+}
+const pick = () => { const want = decodeURIComponent(location.hash.slice(1)), next = projects.some((p) => p.slug === want) ? want : projects[0]?.slug; if (next !== here) { here = next; scrollTo(0, 0); } draw(); };
+async function load(quiet) { const r = await fetch("/data"), d = await r.json(); if (!r.ok) return say(d.error, true); projects = d.projects; stamp = Date.now(); const state = waiting(d.changed); if (!quiet) say(state); pick(); }
+addEventListener("hashchange", pick);
+live.onclick = () => send("/publish", {});
+load().catch(() => say("The desk is not running. Start it with: npm run pictures", true));
+</script>
+</html>

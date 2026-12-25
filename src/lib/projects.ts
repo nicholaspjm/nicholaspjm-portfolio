@@ -2,6 +2,7 @@ import type { Project, Block, TextBlock } from "@/types/content";
 import { projects as registry } from "@/content/projects/_index";
 import { projectImages, projectVideos } from "@/content/project-images";
 import { structure } from "@/content/structure";
+import { editableText } from "@/content/editable-text";
 
 /**
  * The content/ folder tree decides where a project lives on the site:
@@ -87,6 +88,14 @@ function withAutoMedia(p: Project): Project {
   return { ...p, images: [...explicit, ...addImgs, ...addVids] };
 }
 
+/** Drops what the picture desk has hidden: file names under hide.<slug>. */
+function withoutHidden(p: Project): Project {
+  const hidden = new Set((editableText[`hide.${p.slug}`] ?? "").split(",").filter(Boolean));
+  if (!hidden.size || !p.images) return p;
+  const name = (im: { src?: string; video?: string; youtube?: string }) => (im.src ?? im.video ?? im.youtube ?? "").split("/").pop()!;
+  return { ...p, images: p.images.filter((im) => !hidden.has(name(im))) };
+}
+
 /** Every project: code-defined ones plus pages synthesized from folders. */
 function allSources(): Project[] {
   return [...registry, ...stubProjects()];
@@ -94,7 +103,7 @@ function allSources(): Project[] {
 
 export function getAllProjects(): Project[] {
   return allSources()
-    .map((p) => withAutoMedia(applyStructure(p)))
+    .map((p) => withoutHidden(withAutoMedia(applyStructure(p))))
     .sort((a, b) => {
       // Sort newest year first; fall back to title.
       const ay = parseInt(a.year, 10) || 0;
@@ -110,7 +119,12 @@ export function getListedProjects(): Project[] {
 
 export function getProjectBySlug(slug: string): Project | undefined {
   const p = allSources().find((p) => p.slug === slug);
-  return p ? withAutoMedia(applyStructure(p)) : undefined;
+  return p ? withoutHidden(withAutoMedia(applyStructure(p))) : undefined;
+}
+
+/** Everything a project has, hidden or not, for the picture desk. */
+export function getAllMedia(): Project[] {
+  return allSources().map((p) => withAutoMedia(applyStructure(p)));
 }
 
 export function getAllProjectSlugs(): string[] {

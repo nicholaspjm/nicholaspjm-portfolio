@@ -10,7 +10,7 @@ export const project: Project = {
   credits: [
     "Client: Pitch Music & Arts",
     "Second Skin: Escape the Dream State",
-    "Dark Matter, with Jye G",
+    "Soft Porn (Jye G): Dark Matter",
     "Far from God, Close to Heaven, with Jye G: Ethereal Temperance",
   ],
   weight: 0.7,
@@ -31,7 +31,7 @@ export const project: Project = {
       lead: true,
       paragraphs: [
         "Visual design and live performance across three sets in the Pavilion at Pitch Music & Arts 2026, Grampian Plains, Victoria.",
-        "I designed visuals for Second Skin's set. For “Dark Matter”, a collaboration with Jye G, 3D scans were translated into live visuals. With Far from God, Close to Heaven, I performed a live audiovisual set in TouchDesigner.",
+        "I designed visuals for Second Skin's set. For Soft Porn's set, “Dark Matter”, 3D scans were translated into live visuals. With Far from God, Close to Heaven, I performed a live audiovisual set in TouchDesigner.",
       ],
     },
   ],

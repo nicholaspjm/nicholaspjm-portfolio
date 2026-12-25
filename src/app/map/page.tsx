@@ -7,6 +7,7 @@ export const metadata: Metadata = pageMeta({
   description:
     "How the work of Nicholas Marriott connects: tour and festival visuals, music video visuals, installations, performance and software, drawn around TouchDesigner and the techniques they share.",
   path: "/map/",
+  image: "/og-map.png",
 });
 
 export default function MapPage() {

@@ -22,6 +22,8 @@ interface Item {
   img: RowImage;
   key: string;
   size: Size;
+  /** its size was picked, so being first does not change it */
+  set?: boolean;
 }
 
 /** Width over height, so a row of mixed shapes can share one height. */
@@ -72,7 +74,7 @@ export function ProjectGallery({
     for (const k of order) {
       const img = byKey.get(k);
       if (img && !seen.has(k)) {
-        out.push({ img, key: k, size: sizes[k] ?? DEFAULT_SIZE });
+        out.push({ img, key: k, size: sizes[k] ?? DEFAULT_SIZE, set: k in sizes });
         seen.add(k);
       }
     }
@@ -202,7 +204,7 @@ export function ProjectGallery({
         return (
           <figure
             key={it.key}
-            className={`gallery-item size-${it.size.toLowerCase()}${i === 0 && ratioOf(img) > 1.2 ? " lead" : ""}`}
+            className={`gallery-item size-${it.size.toLowerCase()}${i === 0 && !it.set && ratioOf(img) > 1.2 ? " lead" : ""}`}
             style={{ "--r": ratioOf(img) } as CSSProperties}
           >
             {enlargeable ? (

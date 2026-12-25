@@ -90,7 +90,7 @@
   "rowhide.section.atmos-norla-dome": "01.jpg,02.jpg,03.mp4,IMG_1115.jpg,img-1110.mp4",
   "work.live-coding.summary": "A series of live audiovisual performances across 2024 and 2025, at dshut, Six12 and Oddany Gallery: sound and visuals built live in front of an audience.",
   "work.through-the-looking-glass-chadstone.title": "Through the Looking Glass",
-  "gallery.cheahdx-purespace": "IMG_0010.JPEG:L,TDMovieOut.55.JPEG:S,tdmovieout-81.mp4:L,tdmovieout-92.mp4:S",
+  "gallery.cheahdx-purespace": "IMG_0010.JPEG:L,TDMovieOut.55.JPEG:M,tdmovieout-81.mp4:L,tdmovieout-92.mp4:M",
   "imgsize.section.a3-festival": "S",
   "imgsize.section.abstracted-organica": "S",
   "imgsize.selected.atmos-norla-dome": "S",
@@ -165,5 +165,15 @@
   "imgcap.touch-collective-altar.workshop.mp4": "Workshop",
   "imgcap.touch-collective-altar.talk.mp4": "Artist talk",
   "gallery.worm": "orbs.mp4:L,altar-11.jpg:M,altar-10.jpg:M,red.mp4:L,altar-22.jpg:L",
-  "gallery.touch-collective": "01.jpg:M,altar-talk.mp4:M,altar-workshop.mp4:L,03.jpg:M,07.jpg:M,05.jpg:M"
+  "gallery.touch-collective": "01.jpg:M,altar-talk.mp4:M,altar-workshop.mp4:L,03.jpg:M,07.jpg:M,05.jpg:M",
+  "imgcap.thread-asia-tour.shanghai-1.jpg": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.shanghai-2.jpg": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.shanghai-3.jpg": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.shanghai-specks.mp4": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.shanghai-projection.mp4": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.shanghai-patterns.mp4": "Wigwam, Shanghai, 23 October 2026",
+  "imgcap.thread-asia-tour.01.jpg": "Chengdu, October 2026",
+  "imgcap.thread-asia-tour.club.mp4": "Chengdu, October 2026",
+  "imgcap.thread-asia-tour.purple.mp4": "Chengdu, October 2026",
+  "imgcap.thread-asia-tour.red.mp4": "Chengdu, October 2026"
 }

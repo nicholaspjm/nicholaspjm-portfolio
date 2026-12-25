@@ -27,6 +27,7 @@ export const places: Place[] = [
   { id: "shizuoka", name: "Shizuoka", area: "Asia", at: [138.38, 34.98], works: ["ryozenji"] },
   { id: "niigata", name: "Niigata", area: "Asia", at: [138.76, 36.79], works: ["xx"] },
   { id: "incheon", name: "Incheon", area: "Asia", at: [126.7, 37.46], works: ["xx"] },
+  { id: "shanghai", name: "Shanghai", area: "Asia", at: [121.47, 31.23], works: ["threadtour"] },
   { id: "chengdu", name: "Chengdu", area: "Asia", at: [104.07, 30.57], works: ["threadtour"] },
   { id: "foshan", name: "Foshan", area: "Asia", at: [113.12, 23.02], works: ["gum"] },
   { id: "bangkok", name: "Bangkok", area: "Asia", at: [100.5, 13.75], works: ["a7x"] },
@@ -72,6 +73,7 @@ export const tours: Record<string, string[]> = {
   a7x: ["rio", "kuala-lumpur", "tokyo", "bangkok", "jakarta", "singapore", "sydney", "brisbane", "melbourne", "auckland"],
   murph: ["raleigh", "vancouver", "charlotte", "st-petersburg"],
   nabii: ["melbourne", "tokyo"],
+  threadtour: ["chengdu", "shanghai"],
 };
 for (const [t, stops] of Object.entries(tours)) for (const id of stops) if (!places.find((p) => p.id === id)?.works.includes(t)) throw new Error(`world.ts: "${t}" is not at "${id}"`);
 
