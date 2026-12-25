@@ -41,5 +41,10 @@ export const previews: Record<string, Preview> = {
   "meredith": {
     "clip": "nu-meredith/show-pink.mp4",
     "start": 0.7
+  },
+  "murph": {
+    "still": "projects/its-murph-weightless-tour/IMG_0448.JPEG",
+    "clip": "its-murph-weightless-tour/murphv2.mp4",
+    "start": 17.6
   }
 };
