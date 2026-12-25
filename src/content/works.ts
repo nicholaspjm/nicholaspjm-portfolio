@@ -76,7 +76,7 @@ const all: Work[] = [
   { id: "gobo", slug: "gobo", name: "gobo, Lighting Control Software", role: "Software development", text: "Browser-based software for live-coding DMX stage lighting.", still: "dev/gobo/01.jpg" },
   { id: "nts", slug: "nts-desktop", name: "NTS Desktop, Unofficial Radio Player", role: "Software development", text: "An unofficial desktop player for NTS Radio, for Mac and Windows. Free, open source, and a fork of romeovs/nts-desktop. Not made or endorsed by NTS.", still: "dev/nts/01.jpg", whole: true },
   { id: "woven", slug: "woven-touch", name: "Woven Touch, Interactive Type Tool", role: "Real-time instrument, released tool", text: "A TouchDesigner instrument that weaves text, images, and 3D geometry into drooping woven thread. Real time, with gravity and click-drag interaction.", wide: "frames/hd/woven.jpg", clip: "woven-touch/thread-19.mp4" },
-  { id: "gum", slug: "crafting-new-worlds-with-biomimicry", name: "Biomimicry in TouchDesigner, Talk", role: "Talk, real-time simulations", text: "", still: "projects/crafting-new-worlds-with-biomimicry/01.jpg", clip: "crafting-new-worlds-with-biomimicry/lenia-sound.mp4" },
+  { id: "gum", slug: "crafting-new-worlds-with-biomimicry", name: "Biomimicry in TouchDesigner, Talk", role: "Talk, real-time simulations", text: "", still: "frames/gum.jpg", clip: "crafting-new-worlds-with-biomimicry/lenia-growth.mp4", start: 9 },
   { id: "touchco", slug: "touch-collective", name: "Touch Collective, Workshops", role: "Co-founder, teaching", text: "" },
 ];
 
