@@ -16,7 +16,12 @@ export const project: Project = {
   categories: ["Tour", "Visuals"],
   tags: ["TouchDesigner"],
   images: [
-    { video: "/videos/projects/nabii-asia-tour/notes.mp4", caption: "Tour visual" },
+    { video: "/videos/projects/nabii-asia-tour/eclipse.mp4", caption: "Tour visual, “Chase The Feeling”" },
+    { video: "/videos/projects/nabii-asia-tour/avatar.mp4", caption: "Tour visual, “Lonely”" },
+    { video: "/videos/projects/nabii-asia-tour/beams.mp4", caption: "Tour visual, “Leave It All Behind”" },
+    { video: "/videos/projects/nabii-asia-tour/butterflies.mp4", caption: "Tour visual, “Flash”" },
+    { video: "/videos/projects/nabii-asia-tour/score.mp4", caption: "Tour visual, “Sublime”" },
+    { video: "/videos/projects/nabii-asia-tour/collage.mp4", caption: "Tour visual, “A Million Kisses In Her Eyes”" },
   ],
   blocks: [
     {

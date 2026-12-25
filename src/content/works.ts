@@ -37,7 +37,7 @@ export interface Work {
 
 const all: Work[] = [
   { id: "a7x", slug: "avenged-sevenfold-world-tour", name: "Avenged Sevenfold World Tour, Visual Design", role: "Tour visual design", text: "", still: "covers/avenged-sevenfold.jpg", clip: "avenged-sevenfold-world-tour/stage.mp4" },
-  { id: "nabii", slug: "nabii-asia-tour", name: "Nabii Asia Tour, Visual Design", role: "Tour visual design", text: "", clip: "nabii-asia-tour/notes.mp4", start: 0.6 },
+  { id: "nabii", slug: "nabii-asia-tour", name: "Nabii Asia Tour, Visual Design", role: "Tour visual design", text: "", clip: "nabii-asia-tour/eclipse.mp4", start: 3 },
   { id: "threadtour", slug: "thread-asia-tour", name: "Thread Asia Tour, Visual Design", role: "Tour visual design", text: "", still: "projects/thread-asia-tour/01.jpg", clip: "thread-asia-tour/club.mp4" },
   { id: "xx", slug: "the-xx-festival-tour", name: "The xx Festival Tour, Visual Design", role: "Tour visual design", text: "Audio-reactive visual design for The xx's 2026 festival tour, including the Coachella main stage.", still: "thumbs/the-xx-festival-tour/IMG_0307.JPG", wide: "projects/the-xx-festival-tour/IMG_0307.JPG" },
   { id: "murph", slug: "its-murph-weightless-tour", name: "Its Murph Weightless Tour, Visual Design", role: "Tour visual design", text: "Visual design for Its Murph's 2026 Weightless Tour across North America.", still: "projects/its-murph-weightless-tour/01.jpg", clip: "its-murph-weightless-tour/murphv2.mp4", start: 17.6 },
