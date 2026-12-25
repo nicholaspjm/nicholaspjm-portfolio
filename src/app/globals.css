@@ -110,12 +110,7 @@ html { scroll-padding-top: var(--nav); }
 /* ---------------------------------------------------------------------------
    The front page: figure, stack and captions (src/components/index-view)
    ------------------------------------------------------------------------ */
-/* its words are a little larger than the rest of the site; the columns stay under the menu's */
-.iv { --z: 0.935; font-size: calc(14px * var(--z)); line-height: 1.4; }
-@media (max-height: 700px) { .iv { --z: 0.89; } }
-@media (min-width: 1700px) and (min-height: 900px) { .iv { --z: 1.035; } }
-@media (min-width: 2200px) and (min-height: 1150px) { .iv { --z: 1.26; } }
-@media (max-width: 899px) { .iv { --z: 1; } }
+.iv { font-size: calc(14px * var(--z)); line-height: 1.4; }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .fig path { fill: none; stroke: var(--ink); stroke-width: 0.5; opacity: 0.2; }
 .fig path.on { stroke-width: 0.9; opacity: 1; }
@@ -125,8 +120,8 @@ html[data-theme="dark"] .fig path:not(.on) { opacity: 0.42; }
 html[data-theme="dark"] .fig.busy path:not(.on) { opacity: 0.14; }
 .iv .q { color: var(--soft); }
 .iv .on.q { color: var(--ink); }
-/* the first screen is the figure's alone: what follows starts below it */
-.first-screen { min-height: calc(100dvh - 46px); }
+/* the first screen is the figure's alone: what follows starts below it, except the wide ring, which has as much room above it as below */
+.first-screen:not(:has(~ .joined.was)) { min-height: calc(100dvh - 46px); }
 .fig { position: relative; margin-top: 20px; min-height: 620px; }
 .fig .h { font-size: calc(14px * var(--z)); line-height: 1.15; white-space: nowrap; }
 .fig .k, .fig .p { white-space: nowrap; line-height: 1.15; }
@@ -295,11 +290,6 @@ html[data-theme="dark"] .ringed, html[data-theme="dark"] .land, html[data-theme=
 .shown { display: none; }
 .joined.was > .ringed { width: min(100%, calc(1180px * var(--z))); height: clamp(660px, calc(100dvh - 60px), 900px); margin: 0 auto; }
 .joined.was { margin-top: 64px; }
-/* it comes up as the page is scrolled to it */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) { .joined.was > .ringed { animation: arrive linear both; animation-timeline: view(); animation-range: entry 8% entry 55%; } }
-}
-@keyframes arrive { from { opacity: 0; } }
 .joined.was .beside { padding-top: 84px; }
 /* its names reach a little further to the left than to the right */
 .joined.was > .ringed { left: 6px; }

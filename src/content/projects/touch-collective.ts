@@ -14,6 +14,8 @@ export const project: Project = {
   categories: ["Workshop", "Teaching"],
   tags: ["TouchDesigner"],
   links: [
+    { href: "https://www.instagram.com/touchcollectivemelb/", label: "Instagram, @touchcollectivemelb" },
+    { href: "https://touchcollective.carrd.co/", label: "touchcollective.carrd.co" },
     { href: "https://melbourne.sciencegallery.com/news/artists-machines-and-the-space-between", label: "Science Gallery Melbourne, on the Fringe workshop" },
     { href: "https://derivative.ca/workshop/touchcollective-workshop-1-learn-build-your-first-audio-reactive-visual/72058", label: "The first workshop, on derivative.ca" },
   ],
@@ -22,6 +24,7 @@ export const project: Project = {
     { video: "/videos/projects/touch-collective/altar-talk.mp4" },
     { video: "/videos/projects/touch-collective/altar-workshop.mp4" },
     { src: "/images/projects/touch-collective/03.jpg" },
+    { src: "/images/projects/touch-collective/07.jpg" },
     { src: "/images/projects/touch-collective/05.jpg" },
   ],
   blocks: [
@@ -35,12 +38,13 @@ export const project: Project = {
     {
       kind: "text",
       heading: "Talks and meetups",
-      paragraphs: ["Meetup, Naarm / Melbourne, 16 April 2026", "Talks and workshop, Altar Space, Naarm / Melbourne, 19 February 2026"],
+      paragraphs: ["Meetup, Naarm / Melbourne, 16 April 2026", "Talks and workshop, Altar Space, Naarm / Melbourne, 19 February 2026", "Jam, Six12, Naarm / Melbourne, 30 July 2025"],
     },
     {
       kind: "text",
       heading: "Workshops",
       paragraphs: [
+        "With Platform Presents, The Mission to Seafarers, 2 October 2026",
         "Online, February and March 2026",
         "No Vacancy Gallery, 15 November 2025",
         "Melbourne Fringe Festival, Science Gallery Melbourne, 3 October 2025",

@@ -135,7 +135,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
   function build() {
     const W = root.clientWidth; if (W < 50) return;
     fig.classList.add("ready");
-    const css = getComputedStyle(document.documentElement), zed = (of: CSSStyleDeclaration) => parseFloat(of.getPropertyValue("--z")) || 1, z = zed(getComputedStyle(fig)), page = zed(css);
+    const css = getComputedStyle(document.documentElement), z = parseFloat(css.getPropertyValue("--z")) || 1;
     const most = (list: string[]) => Math.ceil(Math.max(...list.map((i) => node[i].offsetWidth))), wide = innerWidth >= 1260, side = wide ? most(places) + 4 : 0;
     const heads = Math.max(most([...kinds, ...techniques]), ...columns[0].map((g) => g.head?.offsetWidth ?? 0)) + 2, named = most(ids.filter((w) => node[w])) + 10;
     // One line height for the whole figure. The list of works and the picture
@@ -147,7 +147,7 @@ export function mount(root: HTMLElement, data: FigureData): () => void {
     fig.style.marginTop = Math.round(Math.max(18, Math.min(60, (spare - H) * 0.3))) + "px";
     // What the text does not need is shared between the picture and the air
     // beside it, so a wide window does not stretch the picture into a band.
-    const gap = wide ? 64 : 44, text = heads + named + side, menu = 252 * page, first = Math.max(menu - heads, 44);
+    const gap = wide ? 64 : 44, text = heads + named + side, menu = 252 * z, first = Math.max(menu - heads, 44);
     const free = W - text - first - gap * (side ? 2 : 1), pic = Math.min(free, H * 1.36), air = gap + (free - pic) / (side ? 2 : 1);
     const xL = heads, xP = heads + first, xA = xP + named + air, xN = side ? W - side : W;
     const xE = xP + named, xB = xA + pic;
