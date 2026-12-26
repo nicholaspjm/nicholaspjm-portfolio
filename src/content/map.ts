@@ -20,7 +20,7 @@ const labels: Record<string, string> = {
   a326: "a3 festival 2026", a3: "a3 festival 2025", nabii: "nabii asia tour", threadtour: "thread asia tour", meredith: "nū at meredith", purespace: "pure space × step count", ryozenji: "gokuraku onkyokai, japan", topia: "topia festival", syserror: "sys_error", gum: "biomimicry talk", ftc26: "for the cause 2026", ftc25: "for the cause 2025", thread: "thread & congee club", handclap: "hand clap album launch",
   live: "audiovisual performances", cat: "cat among animals", pitchffg: "far from god, close to heaven", pitch26: "pitch music & arts 2026",
   nin: "nine inch nails music video", odetari: "odetari music video", smoke: "smokedope2016 music video", nike: "nike air liquid max", cheahdx: "cheahdx / pure space",
-  chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", worm: "quickening", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
+  chadstone: "through the looking glass", hybrid: "hybrid 1.0", mach1: "mach1 festival", worm: "untitled interactive artwork", forgotten: "forgotten, once remembered", atmos: "atmos, norla dome",
   organica: "abstracted organica", autumn: "autumn contemplations", woven: "woven touch",
   cuecue: "cuecue", dream: "dream deposit", patchplot: "patchplot", gobo: "gobo", nts: "nts desktop", touchco: "touch collective",
 };
@@ -28,7 +28,7 @@ const labels: Record<string, string> = {
 /** The ring has room for the name alone. */
 const short: Record<string, string> = {
   "commercial-and-brand-work": "brand work", "live-audiovisual-performance": "live performance", "3d-scans-and-splats": "3d scans", "audio-reactive-visuals": "audio-reactive",
-  a7x: "avenged sevenfold", xx: "the xx", murph: "its murph", nu: "nū, saul williams", nabii: "nabii", threadtour: "thread, asia", purespace: "pure space", ryozenji: "gokuraku onkyokai", handclap: "hand clap", pitchffg: "far from god", pitch26: "pitch 2026", nin: "nine inch nails", odetari: "odetari", smoke: "smokedope2016", nike: "nike", cheahdx: "cheahdx", chadstone: "the looking glass", forgotten: "forgotten", atmos: "atmos",
+  a7x: "avenged sevenfold", xx: "the xx", murph: "its murph", nu: "nū, saul williams", nabii: "nabii", threadtour: "thread, asia", purespace: "pure space", ryozenji: "gokuraku onkyokai", handclap: "hand clap", worm: "untitled", pitchffg: "far from god", pitch26: "pitch 2026", nin: "nine inch nails", odetari: "odetari", smoke: "smokedope2016", nike: "nike", cheahdx: "cheahdx", chadstone: "the looking glass", forgotten: "forgotten", atmos: "atmos",
 };
 
 /** Joins between the words themselves. */

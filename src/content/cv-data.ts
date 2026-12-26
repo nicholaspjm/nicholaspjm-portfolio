@@ -245,7 +245,7 @@ export const cvEntries: CVEntry[] = [
   {
     "section": "installation",
     "year": "2026",
-    "title": "Quickening",
+    "title": "Untitled Interactive Artwork",
     "detail": "Interactive piece designed around a pulse sensor, shown at enter://altar by Platform Presents.",
     "place": "Rikota, Marrickville, Sydney, 8 August",
     "link": {

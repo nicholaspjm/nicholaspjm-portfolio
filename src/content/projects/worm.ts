@@ -2,7 +2,7 @@ import type { Project } from "@/types/content";
 
 export const project: Project = {
   slug: "worm",
-  title: "Quickening",
+  title: "Untitled Interactive Artwork: Platform Presents",
   section: "installation",
   year: "2026",
   date: "8 August 2026, enter://altar, Rikota, Sydney",
